@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Affaire du Cœur d’Orsay — Escape game à 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Special+Elite&family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f0d;--panel:#1c1815;--panel2:#25201b;--line:#3a3028;--gold:#c9a45c;--gold2:#e6c886;--cream:#f3e8d0;--ink:#2b2219;--muted:#9a8f80;--red:#b5483a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#2c2219 0%,#120f0d 65%) fixed;color:var(--cream);font-family:'EB Garamond',Georgia,serif;font-size:18px;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+/* header */
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(10,8,6,.75);backdrop-filter:blur(4px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-family:'Playfair Display';font-size:21px;color:var(--gold2)}
+.brand small{display:block;font-family:'EB Garamond';font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+.spacer{flex:1}
+.timer{font-family:'Special Elite';font-size:28px;color:var(--gold2);padding:2px 14px;border:1px solid var(--gold);border-radius:4px;min-width:118px;text-align:center}
+.timer.low{color:#ff8a72;border-color:#ff8a72;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:4px;transition:.15s}
+.btn:hover{background:var(--gold);color:#1a1410}
+.btn.solid{background:var(--gold);color:#1a1410;font-weight:600}
+.btn.solid:hover{background:var(--gold2)}
+.btn.ghost{border-color:#4a3f35;color:var(--muted)}
+.btn.ghost:hover{background:#2c251f;color:var(--cream)}
+.btn.big{font-size:20px;padding:12px 26px}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--muted)}
+/* layout */
+.layout{display:grid;grid-template-columns:1fr 290px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:6px 6px 0 0;font-family:'Playfair Display'}
+.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
+.tab.locked{opacity:.45}
+.tab.accuse{color:#ffb4a6;border-color:var(--red)}
+.room{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:24px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.room:before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,164,92,.15);border-radius:4px;pointer-events:none}
+.room h2{color:var(--gold2);margin:0 0 4px;font-size:30px}
+.room .desc{color:#c8bba6;font-style:italic;margin:0 0 20px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.obj{background:rgba(0,0,0,.25);border:1px solid #3d342b;border-radius:8px;padding:16px 10px 12px;text-align:center;color:var(--cream);transition:.18s;position:relative}
+.obj:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45);background:rgba(201,164,92,.06)}
+.obj svg{width:66px;height:66px;display:block;margin:0 auto 8px;color:var(--gold)}
+.obj .lbl{font-size:16px;line-height:1.2}
+.obj .badge{position:absolute;top:6px;right:8px;font-size:11px;font-family:'Special Elite';letter-spacing:.05em}
+.obj .badge.new{color:#1a1410;background:var(--gold2);padding:1px 6px;border-radius:3px}
+.obj.locked svg{color:#8b7a60}
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin:0 0 10px;color:var(--gold2);font-size:17px;letter-spacing:.03em}
+.inv{display:flex;flex-direction:column;gap:6px}
+.inv button{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #3d342b;color:var(--cream);padding:6px 8px;border-radius:6px;text-align:left}
+.inv button:hover{border-color:var(--gold)}
+.inv svg{width:28px;height:28px;color:var(--gold);flex:none}
+.empty{color:var(--muted);font-style:italic;font-size:15px}
+textarea{width:100%;min-height:150px;background:#f3e8d0;color:var(--ink);border:none;border-radius:3px;padding:10px;font-family:'Caveat';font-size:21px;line-height:1.25;resize:vertical;background-image:repeating-linear-gradient(transparent 0 25px,#d8c7a3 25px 26px)}
+.tip{font-size:15px;color:var(--muted);font-style:italic}
+.accuseBtn{width:100%;margin-top:4px;border-color:var(--red)!important;color:#ffcabf!important}
+.accuseBtn:hover{background:var(--red)!important;color:#fff!important}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(5,4,3,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--gold);border-radius:8px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:26px 28px;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+.modal.wide{max-width:960px}
+.xclose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:26px;line-height:1}
+.xclose:hover{color:var(--gold2)}
+.mtitle{margin:0 0 6px;color:var(--gold2);font-size:26px;padding-right:30px}
+.mdesc{color:#cdbfa8;font-style:italic;margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* paper */
+.paper{background:linear-gradient(170deg,#f8efdb,#eadbb8);color:var(--ink);padding:26px 30px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 70px rgba(130,90,30,.28);font-family:'Special Elite',monospace;font-size:17px;line-height:1.55;transform:rotate(-.5deg);margin:6px 0 10px}
+.paper.r2{transform:rotate(.6deg)}
+.paper h4{font-family:'Playfair Display';font-size:22px;margin:0 0 10px;text-align:center}
+.hand{font-family:'Caveat',cursive;font-size:27px;line-height:1.35}
+.hand.sm{font-size:24px}.hand.xs{font-size:21px}
+.right{text-align:right}.center{text-align:center}
+.lines p{margin:0}
+.typed p{margin:0 0 10px}
+.typed b{font-family:'EB Garamond';font-size:18px}
+.stamp{display:inline-block;border:2px solid #9b2b20;color:#9b2b20;padding:2px 10px;transform:rotate(-6deg);font-family:'Special Elite';letter-spacing:.1em}
+table.reg{width:100%;border-collapse:collapse;font-size:15px}
+table.reg td,table.reg th{border-bottom:1px dashed #a79470;padding:6px 4px;text-align:left;vertical-align:top}
+.prog{font-family:'EB Garamond';font-size:19px}
+.prog .t{display:inline-block;width:62px;font-family:'Special Elite';color:#7a2e1f}
+.prog p{margin:0 0 8px}
+/* locks */
+.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;background:#0f0c0a;border:1px solid #4a3f35;border-radius:8px;padding:4px}
+.wheel.cur{border-color:var(--gold2);box-shadow:0 0 12px rgba(230,200,134,.35)}
+.wheel button{background:none;border:none;color:var(--gold);font-size:18px;padding:4px 14px}
+.wheel button:hover{color:var(--gold2)}
+.wheel .ch{font-family:'Special Elite';font-size:38px;width:52px;text-align:center;color:var(--cream);background:linear-gradient(#2b241e,#46392c,#2b241e);border-radius:4px;padding:4px 0;cursor:pointer}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lockmsg{text-align:center;color:#ff9b88;min-height:24px;margin-top:8px}
+.hintline{text-align:center;color:var(--muted);font-size:15px;font-style:italic}
+/* piano */
+.staff{width:100%;height:auto;display:block}
+.pianoGrid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+@media(max-width:760px){.pianoGrid{grid-template-columns:1fr}}
+.keys{display:flex;justify-content:center;margin:18px auto 8px;background:#0b0907;padding:10px 10px 14px;border-radius:6px;border-top:6px solid #3b2a1c;max-width:560px}
+.key{flex:1;height:150px;background:linear-gradient(#fffdf6,#e9e1cf);border:1px solid #333;border-radius:0 0 6px 6px;margin:0 1px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#3a2d20;font-family:'EB Garamond';font-size:17px;transition:background .08s}
+.key:active,.key.hit{background:linear-gradient(#e6c886,#c9a45c)}
+.played{text-align:center;font-family:'Special Elite';color:var(--gold2);min-height:26px;letter-spacing:.05em}
+/* torn letter */
+.strips{display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto}
+.strip{background:linear-gradient(170deg,#f8efdb,#e8d8b4);color:var(--ink);font-family:'Caveat';font-size:24px;line-height:1.3;padding:16px 26px;cursor:pointer;transition:.15s;box-shadow:0 6px 14px rgba(0,0,0,.5);clip-path:polygon(0 6px,4% 0,9% 5px,15% 1px,22% 6px,30% 2px,37% 5px,45% 0,52% 6px,60% 1px,68% 5px,75% 0,83% 6px,90% 2px,96% 5px,100% 0,100% calc(100% - 5px),95% 100%,89% calc(100% - 6px),82% calc(100% - 1px),74% calc(100% - 6px),66% 100%,58% calc(100% - 5px),50% calc(100% - 1px),42% calc(100% - 6px),34% 100%,26% calc(100% - 5px),18% calc(100% - 1px),10% calc(100% - 6px),4% 100%,0 calc(100% - 4px))}
+.strip p{margin:0}
+.strip.sel{outline:3px solid var(--gold2);filter:brightness(1.08) drop-shadow(0 0 8px #e6c886)}
+.strip.done{cursor:default;margin-top:-4px}
+/* globe */
+.globewrap{display:flex;justify-content:center}
+.globewrap svg{width:min(340px,80vw);height:auto}
+.hs{fill:rgba(230,200,134,0);stroke:transparent;cursor:pointer;transition:.15s}
+.hs:hover{fill:rgba(230,200,134,.25);stroke:#e6c886;stroke-dasharray:4 3}
+/* coop */
+.coop{display:flex;align-items:center;gap:16px;margin:22px 0}
+.latch{width:130px;height:130px;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:none;background:#0f0c0a;transition:.1s;cursor:pointer}
+.latch b{font-family:'Special Elite';font-size:46px;color:var(--gold2)}
+.latch span{font-size:14px;color:var(--muted);text-align:center;padding:0 6px}
+.latch.on{background:var(--gold);transform:scale(.95)}
+.latch.on b,.latch.on span{color:#1a1410}
+.cbar{flex:1;height:18px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:#0f0c0a}
+#cfill{height:100%;width:0;background:linear-gradient(90deg,#c9a45c,#fff1c8)}
+/* loupe */
+.micro{font-size:4px;filter:blur(.6px);color:#5a4a36;letter-spacing:0;line-height:1;user-select:none}
+.lens{margin:12px auto 0;width:260px;height:260px;border-radius:50%;border:10px solid #2b2219;box-shadow:0 0 0 3px #c9a45c,inset 0 0 30px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.6);background:#f4ead2;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Caveat';font-size:23px;color:var(--ink);line-height:1.2}
+.cipher{font-family:'Special Elite';font-size:30px;letter-spacing:.18em;text-align:center;margin:14px 0;color:#1d1610}
+.abc{font-family:'Special Elite';font-size:14px;letter-spacing:.32em;text-align:center;border-top:1px solid #a79470;padding-top:8px;color:#5a4a36;word-break:break-all}
+/* accusation */
+.q{margin:0 0 18px}
+.q h4{margin:0 0 8px;font-family:'Playfair Display';color:var(--gold2);font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #4a3f35;border-radius:6px;padding:10px;cursor:pointer;background:rgba(0,0,0,.2);font-size:16px}
+.opt:hover{border-color:var(--gold)}
+.opt input{accent-color:#c9a45c;margin-top:4px}
+.opt:has(input:checked){border-color:var(--gold2);background:rgba(201,164,92,.12)}
+/* intro / end */
+.screen{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at center,#2c2219 0%,#0b0907 75%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+.screenInner{max-width:760px;width:100%;text-align:center}
+.deco{color:var(--gold);letter-spacing:.5em;font-size:14px}
+.screen h1{font-size:clamp(34px,6vw,58px);color:var(--gold2);margin:8px 0 2px;line-height:1.05}
+.screen .sub{font-family:'Special Elite';color:var(--muted);letter-spacing:.1em;margin-bottom:24px}
+.story{text-align:left}
+.rules{text-align:left;border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:rgba(0,0,0,.3);margin:18px 0;font-size:17px}
+.rules li{margin:4px 0}
+.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.names input{background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:10px 14px;border-radius:4px;font:inherit;width:230px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:12px 20px;border-radius:6px;opacity:0;transition:.3s;z-index:40;max-width:min(560px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stat{border:1px solid var(--gold);border-radius:8px;padding:10px 20px;min-width:150px}
+.stat b{display:block;font-family:'Special Elite';font-size:28px;color:var(--gold2)}
+.hintbox{border-left:3px solid var(--gold);padding:8px 14px;margin:10px 0;background:rgba(201,164,92,.07)}
+@keyframes glowIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.diamondWrap svg{width:200px;height:auto;animation:glowIn 1s ease-out;filter:drop-shadow(0 0 25px rgba(120,170,255,.7))}
+</style>
+</head>
+<body>
+
+<header class="top" id="topbar">
+  <div class="brand">L’Affaire du Cœur d’Orsay<small>Manoir de Valcourt · 14 nov. 1962</small></div>
+  <div class="spacer"></div>
+  <div class="timer" id="timer">45:00</div>
+  <button class="btn" data-act="hints">💡 Indice</button>
+  <button class="btn ghost" data-act="restart">↺</button>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <section class="room" id="room"></section>
+  </main>
+  <aside class="side">
+    <div class="card">
+      <h3>Les enquêteurs</h3>
+      <div id="team" style="font-size:17px"></div>
+      <p class="tip" style="margin:8px 0 0">Conseil : l’un lit à voix haute, l’autre manipule. Échangez à chaque pièce.</p>
+    </div>
+    <div class="card">
+      <h3>Inventaire</h3>
+      <div class="inv" id="inv"></div>
+    </div>
+    <div class="card">
+      <h3>Carnet de notes</h3>
+      <textarea id="notes" placeholder="Notez ici codes, soupçons, horaires…"></textarea>
+    </div>
+  </aside>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal" id="modal"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div>
+</div>
+
+<div class="screen" id="intro">
+  <div class="screenInner">
+    <div class="deco">◆ ◆ ◆</div>
+    <h1>L’Affaire du<br>Cœur d’Orsay</h1>
+    <div class="sub">MANOIR DE VALCOURT · 14 NOVEMBRE 1962 · 23H15</div>
+    <div class="paper story"><p style="margin-top:0">Ce soir, la comtesse Hortense de Valcourt recevait quatre invités. Peu avant 22 heures, le courant a sauté : trois minutes de noir complet.</p>
+    <p>Quand la lumière est revenue, la vitrine du salon était brisée. Le <b>Cœur d’Orsay</b>, un diamant bleu de 40 carats, avait disparu.</p>
+    <p style="margin-bottom:0">La comtesse se méfie de la police. Elle vous a enfermés dans son bureau avec tout ce qu’elle a pu réunir. Les gendarmes arrivent à minuit : <b>45 minutes</b> pour retrouver le diamant et démasquer le voleur.</p></div>
+    <ul class="rules">
+      <li>🕵️ Jeu coopératif à <b>2 joueurs sur un seul écran</b>.</li>
+      <li>📜 Cliquez sur les objets, lisez chaque document : tout peut servir.</li>
+      <li>✏️ Un crayon et du papier aident (ou le carnet de notes à droite).</li>
+      <li>💡 Bloqués ? Le bouton <b>Indice</b> aide, mais coûte des minutes.</li>
+      <li>🎵 Montez le son : un objet en a besoin.</li>
+    </ul>
+    <div class="names">
+      <input id="n1" maxlength="18" placeholder="Enquêteur·rice n°1">
+      <input id="n2" maxlength="18" placeholder="Enquêteur·rice n°2">
+    </div>
+    <button class="btn solid big" data-act="start">Ouvrir le dossier</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="end"><div class="screenInner" id="endInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const TOTAL=45*60, KEY='coeur_dorsay_v1';
+const $=s=>document.querySelector(s);
+function fresh(){return {p1:'',p2:'',start:0,penalty:0,flags:{},hints:{},hintsUsed:0,room:'bureau',notes:'',order:[2,0,3,1],seen:{},end:0,wrong:0}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||fresh();
+const F=()=>S.flags;
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dur=1.2,type='triangle',vol=.25,when=0){const c=ac();if(!c)return;const t=c.currentTime+when;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur);
+  if(type==='triangle'){const o2=c.createOscillator(),g2=c.createGain();o2.type='sine';o2.frequency.value=f*2;g2.gain.setValueAtTime(vol*.25,t);g2.gain.exponentialRampToValueAtTime(.001,t+dur*.6);o2.connect(g2).connect(c.destination);o2.start(t);o2.stop(t+dur)}}
+function sfx(k){if(k==='ok'){[523,659,784].forEach((f,i)=>tone(f,.5,'sine',.18,i*.09))}else if(k==='bad'){tone(110,.35,'square',.08);tone(98,.4,'square',.06,.08)}else if(k==='win'){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.9,'sine',.16,i*.13))}}
+
+/* ---------- utils ---------- */
+let toastT;
+function toast(m,ms=4200){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function remaining(){if(!S.start)return TOTAL;const now=S.end||Date.now();return Math.round(TOTAL-(now-S.start)/1000-S.penalty)}
+function fmt(s){const n=s<0;s=Math.abs(s);return (n?'−':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tick(){const r=remaining();const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<300&&!S.end);
+  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('🕛 Minuit sonne : les gendarmes sont là ! Le temps est écoulé… mais vous pouvez terminer l’enquête.',7000)}}
+setInterval(tick,500);
+
+/* ---------- modal ---------- */
+let MA={}, modalKey=null, onCloseCb=null;
+function modal(html,o={}){MA={};modalKey=null;onCloseCb=o.onClose||null;$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0}
+function closeModal(){$('#overlay').classList.add('hidden');MA={};modalKey=null;if(onCloseCb){const c=onCloseCb;onCloseCb=null;c()}}
+function doc(title,html,desc){modal(`<h3 class="mtitle">${title}</h3>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`)}
+
+/* ---------- icons ---------- */
+const I={
+letter:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="16" width="48" height="34" rx="2"/><path d="M8 18l24 18 24-18"/><circle cx="32" cy="38" r="6" fill="#9b2b20" stroke="#9b2b20"/></svg>`,
+list:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="8" width="36" height="48" rx="2"/><path d="M22 18h20M22 27h20M22 36h20M22 45h12"/><path d="M28 12h8" stroke-width="3"/></svg>`,
+clock:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="19" stroke-opacity=".4"/><path d="M32 32l-9-4M32 32l7-14" stroke-width="2.6"/><circle cx="32" cy="32" r="2" fill="currentColor"/></svg>`,
+drawer:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20h52M10 20v32M54 20v32"/><rect x="16" y="24" width="32" height="14" rx="1"/><circle cx="32" cy="31" r="2.5"/><path d="M32 33v3"/></svg>`,
+doc:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8h24l10 10v38H16z"/><path d="M40 8v10h10M22 26h22M22 33h22M22 40h22M22 47h14"/></svg>`,
+note:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14h40v28L40 54H12z"/><path d="M40 54V42h12"/><path d="M18 24c6-3 10 3 16 0s8-2 12 0M18 32c5-2 9 2 14 0"/></svg>`,
+door:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 58V20a16 16 0 0132 0v38z"/><path d="M10 58h44"/><circle cx="41" cy="38" r="2.5"/><rect x="22" y="22" width="20" height="12" rx="1" stroke-opacity=".5"/></svg>`,
+prog:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="8" width="36" height="48" rx="2"/><path d="M20 16h24" stroke-width="3"/><path d="M28 44V28l12-3v15"/><circle cx="25" cy="44" r="3.5" fill="currentColor"/><circle cx="37" cy="40" r="3.5" fill="currentColor"/></svg>`,
+vitrine:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 14h28v24H18z"/><path d="M22 38v18M42 38v18M16 56h32"/><path d="M28 20l4 6-3 4 6 5M36 18l-2 7 5 3" stroke-width="1.4"/><path d="M26 34h12" stroke-width="3"/></svg>`,
+photo:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="14" width="48" height="38" rx="2"/><rect x="13" y="19" width="38" height="28"/><circle cx="24" cy="29" r="4"/><circle cx="34" cy="28" r="4"/><circle cx="44" cy="30" r="4"/><path d="M17 47c2-8 12-8 14 0M28 47c2-8 12-8 14 0"/></svg>`,
+piano:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 36V22c0-8 10-12 22-10 14 2 20 8 26 14v10z"/><path d="M8 36h48v6H8z"/><path d="M14 36v6M20 36v6M26 36v6M32 36v6M38 36v6M44 36v6M50 36v6"/><path d="M12 42v12M52 42v12"/></svg>`,
+passage:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="8" width="44" height="48"/><path d="M10 24h44M10 40h44"/><path d="M15 9v14M19 9v14M24 9v14M30 12v11M35 9v14M15 25v14M21 25v14M27 28v11M40 25v14M46 25v14"/><path d="M54 8l6 4v40l-6 4" stroke-dasharray="3 2"/></svg>`,
+registre:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10h34a6 6 0 016 6v38H18a6 6 0 01-6-6z"/><path d="M12 48a6 6 0 016-6h34"/><path d="M24 22c0-4 12-4 12 0M23 22h4l2 6h2l2-6h4"/></svg>`,
+torn:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 8h36v20l-5 3-6-3-6 4-6-3-7 3-6-2z"/><path d="M14 36l6 2 7-3 6 3 6-4 6 3 5-3v24H14z" transform="translate(3 2) rotate(4 32 46)"/><path d="M20 16h22M20 22h16" stroke-width="1.4"/></svg>`,
+mallette:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="22" width="48" height="30" rx="3"/><path d="M24 22v-6h16v6"/><path d="M8 34h48"/><rect x="28" y="30" width="8" height="8" rx="1" fill="currentColor" fill-opacity=".3"/></svg>`,
+gant:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 56V34l-6-8c-2-3 2-6 5-3l5 6V12a3 3 0 016 0v16-20a3 3 0 016 0v20-17a3 3 0 016 0v18-12a3 3 0 016 0v22c0 8-4 13-8 17v2z"/><path d="M22 50h22" stroke-width="1.4"/></svg>`,
+carnet:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="8" width="36" height="48" rx="3"/><path d="M20 8v48"/><path d="M42 8v48" stroke-width="4" stroke-opacity=".6"/><path d="M25 20h12M25 26h10"/></svg>`,
+globe:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="28" r="18"/><ellipse cx="32" cy="28" rx="8" ry="18"/><path d="M14 28h36M17 19h30M17 37h30"/><path d="M12 22a22 22 0 0034 22"/><path d="M32 48v6M22 56h20"/></svg>`,
+loupe:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="26" cy="26" r="14"/><path d="M36 36l16 16" stroke-width="6" stroke-linecap="round"/><path d="M19 21a8 8 0 016-5" stroke-opacity=".6"/></svg>`,
+diamond:`<svg viewBox="0 0 64 64" fill="none" stroke="#8fb6ff" stroke-width="2"><path d="M14 24l8-10h20l8 10-18 26z" fill="#2a4f9a" fill-opacity=".5"/><path d="M14 24h36M22 14l4 10 6-10 6 10 4-10M26 24l6 26 6-26"/></svg>`
+};
+
+/* ---------- documents ---------- */
+function clockSVG(){let s=`<svg viewBox="0 0 200 200" width="230" style="display:block;margin:0 auto"><circle cx="100" cy="100" r="94" fill="#3b2a1c" stroke="#c9a45c" stroke-width="4"/><circle cx="100" cy="100" r="80" fill="#f3e8d0"/>`;
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?75:70;s+=`<line x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+78*Math.sin(a)}" y2="${100-78*Math.cos(a)}" stroke="#2b2219" stroke-width="${i%5?1:2.5}"/>`}
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${100+58*Math.sin(a)}" y="${100-58*Math.cos(a)+6}" text-anchor="middle" font-family="Playfair Display,serif" font-size="17" fill="#2b2219">${i}</text>`}
+  s+=`<text x="100" y="140" text-anchor="middle" font-family="Special Elite" font-size="8" fill="#7a5b3a">ÉLECTRIQUE · LEPAUTE</text>`;
+  s+=`<line x1="100" y1="100" x2="100" y2="58" stroke="#1d1610" stroke-width="6" stroke-linecap="round" transform="rotate(296 100 100)"/>`;
+  s+=`<line x1="100" y1="100" x2="100" y2="34" stroke="#1d1610" stroke-width="3.5" stroke-linecap="round" transform="rotate(312 100 100)"/>`;
+  s+=`<circle cx="100" cy="100" r="5" fill="#c9a45c"/></svg>`;return s}
+
+const NOTES=['Do','Ré','Mi','Fa','Sol','La','Si','Do aigu'];
+const FREQ=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+const MELODY=[0,0,0,1,2,1,0,2,1,1,0];
+function staff(seq,labels,bars=[]){const w=90+seq.length*44;let s=`<svg viewBox="0 0 ${w} ${labels?140:118}" class="staff">`;
+  for(let i=0;i<5;i++)s+=`<line x1="8" x2="${w-8}" y1="${40+i*12}" y2="${40+i*12}" stroke="#2b2219" stroke-width="1.2"/>`;
+  s+=`<text x="10" y="95" font-size="70" fill="#2b2219" font-family="serif">𝄞</text>`;
+  seq.forEach((p,k)=>{const x=82+k*44,y=100-p*6;
+    if(p===0)s+=`<line x1="${x-13}" x2="${x+13}" y1="100" y2="100" stroke="#2b2219" stroke-width="1.3"/>`;
+    s+=`<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.4" transform="rotate(-20 ${x} ${y})" fill="#2b2219"/><line x1="${x+7}" x2="${x+7}" y1="${y-1}" y2="${y-36}" stroke="#2b2219" stroke-width="1.6"/>`;
+    if(labels)s+=`<text x="${x}" y="132" text-anchor="middle" font-family="Caveat" font-size="19" fill="#8a2e1f">${p===7?'Do²':NOTES[p]}</text>`;
+    if(bars.includes(k))s+=`<line x1="${x+22}" x2="${x+22}" y1="40" y2="88" stroke="#2b2219" stroke-width="1.2"/>`;});
+  s+=`<line x1="${w-14}" x2="${w-14}" y1="40" y2="88" stroke="#2b2219" stroke-width="1.2"/><line x1="${w-9}" x2="${w-9}" y1="40" y2="88" stroke="#2b2219" stroke-width="3"/></svg>`;return s}
+
+const photoSVG=`<svg viewBox="0 0 520 330" style="width:100%;display:block;border:10px solid #f1e6cc;box-shadow:0 8px 24px rgba(0,0,0,.6);transform:rotate(-1.2deg)">
+<defs><radialGradient id="sep" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#d9bf93"/><stop offset="1" stop-color="#6e5232"/></radialGradient></defs>
+<rect width="520" height="330" fill="url(#sep)"/>
+<g fill="#4a3520" opacity=".45"><rect x="30" y="20" width="70" height="120"/><rect x="420" y="20" width="70" height="120"/></g>
+<g stroke="#3a2914" stroke-width="2" fill="none" opacity=".7"><path d="M260 0v30M230 30h60M235 30l-10 25M285 30l10 25M260 30v30"/></g>
+<g fill="#3a2914" opacity=".75"><circle cx="225" cy="57" r="4"/><circle cx="295" cy="57" r="4"/><circle cx="260" cy="62" r="4"/></g>
+<path d="M330 205c10-55 70-75 150-62l20 10v45H330z" fill="#21170d"/><rect x="330" y="198" width="170" height="12" fill="#2d2012"/>
+<g fill="#f2e7cf" opacity=".85"><rect x="336" y="199" width="10" height="9"/><rect x="350" y="199" width="10" height="9"/><rect x="364" y="199" width="10" height="9"/><rect x="378" y="199" width="10" height="9"/><rect x="392" y="199" width="10" height="9"/><rect x="406" y="199" width="10" height="9"/></g>
+<path d="M340 210v70M490 210v70" stroke="#21170d" stroke-width="6"/>
+<rect x="370" y="250" width="70" height="14" fill="#2d2012"/><path d="M376 264v30M434 264v30" stroke="#2d2012" stroke-width="5"/>
+<g fill="#1e140b"><circle cx="110" cy="128" r="22"/><path d="M68 330c0-120 20-170 42-170s42 50 42 170z"/>
+<circle cx="200" cy="118" r="21"/><ellipse cx="200" cy="94" rx="14" ry="12"/><path d="M160 330c5-130 20-175 40-175s35 45 40 175z"/>
+<circle cx="285" cy="124" r="20"/><path d="M276 104c-12-30 6-40 14-30" stroke="#1e140b" stroke-width="3" fill="none"/><path d="M248 330c4-125 18-170 37-170s33 45 37 170z"/></g>
+<g fill="#e9d9b5" opacity=".7"><circle cx="200" cy="168" r="2.5"/><circle cx="194" cy="166" r="2"/><circle cx="206" cy="166" r="2"/></g>
+<rect width="520" height="330" fill="#7a5530" opacity=".12"/></svg>`;
+
+const globeSVG=`<svg viewBox="0 0 300 340">
+<defs><radialGradient id="oc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#5d8c8f"/><stop offset="1" stop-color="#1d3a42"/></radialGradient></defs>
+<ellipse cx="150" cy="322" rx="70" ry="12" fill="#5a4326" stroke="#c9a45c" stroke-width="2"/>
+<path d="M150 268v48" stroke="#c9a45c" stroke-width="7"/>
+<circle cx="150" cy="150" r="105" fill="url(#oc)" stroke="#c9a45c" stroke-width="2"/>
+<g fill="#d7c08a" stroke="#8a6c3a" stroke-width="1"><path d="M82 82q22-18 40-4q6 22-10 36q-6 14 4 28q12 26-4 54q-16-10-16-36q-6-22-18-32q-12-26 4-46z"/>
+<path d="M168 92q28-12 46 4q12 22 0 42q-6 32-22 54q-16-16-16-42q-12-22-8-58z"/><path d="M220 210q14-4 22 6q-4 12-18 10z"/><path d="M135 60q20-8 34 2q-10 10-30 8z"/></g>
+<g fill="none" stroke="#f3e8d0" stroke-opacity=".28" stroke-width="1"><ellipse cx="150" cy="150" rx="40" ry="105"/><ellipse cx="150" cy="150" rx="80" ry="105"/><path d="M45 150h210M58 100h184M58 200h184"/></g>
+<path d="M150 150m-120 0a120 120 0 0 1 120-120a120 120 0 0 1 120 120a120 120 0 0 1-120 120" fill="none" stroke="#c9a45c" stroke-width="5"/>
+<circle cx="150" cy="30" r="5" fill="#c9a45c"/><circle cx="150" cy="270" r="5" fill="#c9a45c"/>
+<ellipse cx="150" cy="54" rx="22" ry="7" fill="none" stroke="#c9a45c" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="150" y="153" text-anchor="middle" font-family="Special Elite" font-size="9" fill="#f3e8d0" opacity=".6">ÉQUATEUR</text>
+<circle class="hs" data-act="spot" data-s="nord" cx="150" cy="52" r="20"/>
+<circle class="hs" data-act="spot" data-s="sud" cx="150" cy="246" r="20"/>
+<circle class="hs" data-act="spot" data-s="amerique" cx="103" cy="140" r="26"/>
+<circle class="hs" data-act="spot" data-s="afrique" cx="192" cy="150" r="26"/>
+<circle class="hs" data-act="spot" data-s="equateur" cx="150" cy="150" r="16"/>
+<ellipse class="hs" data-act="spot" data-s="socle" cx="150" cy="320" rx="70" ry="14"/></svg>`;
+
+const diamondSVG=`<svg viewBox="0 0 200 180"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe2ff"/><stop offset=".5" stop-color="#3a6fd8"/><stop offset="1" stop-color="#0e2a6b"/></linearGradient></defs>
+<path d="M30 60l35-40h70l35 40-70 105z" fill="url(#dg)" stroke="#e8f1ff" stroke-width="2"/>
+<g stroke="#e8f1ff" stroke-width="1.4" fill="none" opacity=".85"><path d="M30 60h140M65 20l15 40 20-40 20 40 15-40M80 60l20 105 20-105"/></g>
+<path d="M65 20l15 40-50 0z" fill="#fff" opacity=".25"/><path d="M100 20l20 40h-40z" fill="#fff" opacity=".15"/></svg>`;
+
+const STRIPS=[
+`<p class="right">Anvers, le 2 novembre 1962</p><p>Docteur Fontaine,</p>`,
+`<p>Votre dette envers moi atteint 40 000 francs.</p><p>Mon acheteur attend toujours « la pierre bleue ».</p>`,
+`<p>Apportez-la au rendez-vous du 20 novembre, sans faute.</p><p>Votre mallette passera la douane sans encombre :</p>`,
+`<p>son code est la date de ce rendez-vous (jour, mois).</p><p class="right">— J. Van Dael</p>`];
+const ROT=[-1.5,1.2,-.8,1.6];
+
+const D={
+lettre:()=>doc('Lettre de la comtesse',`<div class="paper hand lines"><p class="right xs">Manoir de Valcourt, 14 novembre</p><br>
+<p>L’heure est grave : on m’a volé le Cœur d’Orsay ce soir.</p>
+<p>On a coupé le courant, et en trois minutes ma vitrine était vide.</p>
+<p>Un de mes quatre invités est un voleur, j’en suis certaine.</p>
+<p>Personne ne quittera le manoir avant minuit et l’arrivée des gendarmes.</p>
+<p>Examinez tout : chez moi, rien n’est jamais laissé au hasard.</p><br>
+<p class="right">Hortense de Valcourt</p></div>`,'Posée bien en évidence sur le sous-main en cuir.'),
+invites:()=>doc('Liste des invités',`<div class="paper r2"><h4>Dîner du 14 novembre</h4>
+<p><b style="font-family:'EB Garamond';font-size:19px">Gaspard de Valcourt</b> — mon neveu. Charmant, mais criblé de dettes de jeu.</p>
+<p><b style="font-family:'EB Garamond';font-size:19px">Bérénice Laroche</b> — ma gouvernante depuis trente ans. Fidèle comme une ombre.</p>
+<p><b style="font-family:'EB Garamond';font-size:19px">Dr Émile Fontaine</b> — notre médecin de famille, pianiste à ses heures.</p>
+<p style="margin-bottom:0"><b style="font-family:'EB Garamond';font-size:19px">Liliane Morel</b> — soprano à l’Opéra. Elle ne quitte pas mon diamant des yeux.</p></div>`,'Annotée de la main de la comtesse.'),
+horloge:()=>doc('Horloge électrique',`<div style="padding:10px 0">${clockSVG()}</div><p class="hintline">Elle s’est arrêtée net quand le courant a sauté. Personne ne l’a touchée depuis.</p>`),
+temoignages:()=>doc('Témoignages',`<div class="paper typed"><h4>DÉCLARATIONS</h4><p class="center" style="font-size:14px;margin-top:-6px">recueillies par Anselme, majordome, à 22h05</p>
+<p><b>Gaspard :</b> « Au fumoir, seul. J’avais un coup de fil important à passer, je n’ai pas bougé. »</p>
+<p><b>Bérénice :</b> « En cuisine, avec Marcel. Demandez-lui. » <i style="font-size:14px">(Marcel confirme : elle n’a pas quitté ses fourneaux.)</i></p>
+<p><b>Dr Fontaine :</b> « J’accompagnais Mlle Morel au piano. Dans le noir, j’ai continué à jouer, de mémoire. »</p>
+<p style="margin-bottom:0"><b>Liliane :</b> « Je chantais. Quand tout s’est éteint, j’ai continué : on n’interrompt pas Mozart. »</p></div>`,'Trouvés dans le tiroir du bureau.'),
+majordome:()=>doc('Note du majordome',`<div class="paper r2 hand sm"><p style="margin:0">Madame,</p><p>Je me permets de vous rappeler, une fois encore, que l’horloge électrique du bureau <u>avance de 12 minutes</u>. Vous m’avez interdit d’y toucher : je n’y touche donc pas.</p><p class="right" style="margin:0">Votre dévoué Anselme</p></div>`),
+loupe:()=>doc('Loupe d’horloger',`<div class="center" style="color:var(--gold)">${I.loupe.replace('<svg','<svg width="120"')}</div><p class="hintline">Puissante. Idéale pour lire ce qui est écrit en tout petit. Elle s’utilisera d’elle-même quand un document le permettra.</p>`),
+programme:()=>doc('Programme de la soirée',`<div class="paper prog"><h4 style="font-style:italic">Soirée musicale</h4>
+<p><span class="t">20h00</span> Dîner</p>
+<p><span class="t">21h30</span> « Clair de lune » (Debussy) — <i>Dr Fontaine, piano seul</i></p>
+<p><span class="t">21h36</span> Pause — <i>le docteur sort « prendre l’air »</i></p>
+<p><span class="t">21h39</span> « Air de la Reine de la Nuit » (Mozart) — <i>Mlle Morel, <b>a cappella</b></i></p>
+<p><span class="t">21h50</span> Café, liqueurs et cigares</p>
+<p class="hand xs right" style="margin:8px 0 0;color:#7a2e1f">Mozart sans piano : quelle audace, ma chère Liliane !</p></div>`,'Sur un guéridon, à côté du piano.'),
+vitrine:()=>doc('La vitrine brisée',`<div class="center" style="color:var(--gold)">${I.vitrine.replace('<svg','<svg width="110"')}</div><div class="paper typed" style="margin-top:12px">
+<p>Le verre a été brisé d’un coup sec ; les éclats sont tombés <b>vers l’intérieur</b>.</p>
+<p>Pas une goutte de sang : le voleur s’était <b>protégé la main</b>.</p>
+<p style="margin-bottom:0">Le coussin de velours est vide.</p>
+<p class="hand xs right" style="margin:6px 0 0;color:#7a2e1f">Le diamant y était encore à 21h38, je l’ai vu en passant. — H.</p></div>`),
+photo:()=>{modal(`<h3 class="mtitle">Photographie souvenir</h3><p class="mdesc">Encore humide, sur le manteau de la cheminée.</p><div id="ph">${photoSVG}</div><div class="row"><button class="btn" data-act="flip">Retourner la photo</button></div>`);
+  let back=false;MA.flip=()=>{back=!back;$('#ph').innerHTML=back?`<div class="paper hand" style="min-height:230px;transform:rotate(1deg)"><p style="margin:0">Salon, 21h37.</p><p style="margin:0">De gauche à droite : M. Gaspard, Madame, Mlle Morel.</p><p style="margin:0">Le docteur n’est pas sur la photo : il était sorti « prendre l’air ».</p><p class="right" style="margin:0">— Anselme</p></div>`:photoSVG}},
+passage:()=>{go('biblio');},
+registre:()=>doc('Registre du téléphone',`<div class="paper typed"><h4>Standard du manoir — 14/11</h4>
+<table class="reg"><tr><th>Heure</th><th>Poste</th><th>Appel</th><th>Durée</th></tr>
+<tr><td>21h12</td><td>Salon</td><td>Mairie de Valcourt (Mme la Comtesse)</td><td>2 min</td></tr>
+<tr><td>21h37</td><td>Fumoir</td><td>Paris, TURbigo 42-17 — M. Ferrand, bookmaker (M. Gaspard)</td><td>14 min</td></tr>
+<tr><td>21h55</td><td>Bureau</td><td>Gendarmerie (Mme la Comtesse)</td><td>3 min</td></tr></table>
+<p style="font-size:14px;margin:12px 0 0"><i>NB : la ligne téléphonique est indépendante du courant. Elle a fonctionné pendant la coupure.</i></p></div>`,'Tenu par Anselme, rangé entre deux encyclopédies.'),
+gant:()=>doc('Gant de soirée',`<div class="center" style="color:#e9e1cf">${I.gant.replace('<svg','<svg width="120"')}</div><div class="paper typed" style="margin-top:12px"><p>Gant en chevreau blanc, <b>taille homme</b>.</p><p>Des <b>éclats de verre</b> sont pris dans les coutures.</p><p style="margin:0">Initiales brodées à l’intérieur : <b>É.F.</b></p></div>`,'Dans la mallette du docteur.'),
+carnet:()=>{const L=F().drawer;modal(`<h3 class="mtitle">Carnet noir</h3><p class="mdesc">Rendez-vous, ordonnances… et une page cornée.</p>
+<div class="paper"><p style="margin:0" class="hand xs">14/11 — Cachette provisoire :</p><div class="cipher">VRXV OH SROH QRUG</div><p class="hand xs right" style="margin:0 0 12px">(ne jamais l’écrire en clair)</p>
+<div class="abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+<p style="font-size:14px;margin:14px 0 4px">Au revers de la couverture, quelques mots minuscules :</p><div class="micro">J’écris mes secrets en avançant chaque lettre de trois rangs dans l’alphabet. — É.F.</div></div>
+<div class="row"><button class="btn" data-act="lens" ${L?'':'disabled'}>🔍 ${L?'Examiner à la loupe':'Il vous faudrait une loupe…'}</button></div><div id="lensBox"></div>`);
+  F().carnet=true;save();
+  MA.lens=()=>{$('#lensBox').innerHTML=`<div class="lens">« J’écris mes secrets en avançant chaque lettre de trois rangs dans l’alphabet. »<br>— É.F.</div>`}},
+};
+
+/* ---------- locks ---------- */
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIG='0123456789';
+function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
+  modal(`<h3 class="mtitle">${o.title}</h3><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
+  const draw=()=>{$('#wheels').innerHTML=v.map((x,i)=>`<div class="wheel ${i===cur?'cur':''}"><button data-act="up" data-i="${i}">▲</button><div class="ch" data-act="sel" data-i="${i}">${cs[x]}</div><button data-act="dn" data-i="${i}">▼</button></div>`).join('')};
+  const check=()=>{if(v.map(x=>cs[x]).join('')===o.answer){sfx('ok');closeModal();o.ok()}else{sfx('bad');const w=$('#wheels');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');$('#lockmsg').textContent='Le mécanisme résiste. Mauvaise combinaison.'}};
+  MA.up=t=>{const i=+t.dataset.i;v[i]=(v[i]+1)%cs.length;cur=i;draw()};
+  MA.dn=t=>{const i=+t.dataset.i;v[i]=(v[i]-1+cs.length)%cs.length;cur=i;draw()};
+  MA.sel=t=>{cur=+t.dataset.i;draw()};MA.tryit=check;
+  modalKey=e=>{const k=e.key.length===1?e.key.toUpperCase():e.key;const ix=cs.indexOf(k);
+    if(k.length===1&&ix>=0){v[cur]=ix;cur=Math.min(cur+1,o.len-1);draw();e.preventDefault()}
+    else if(k==='Backspace'||k==='ArrowLeft'){cur=Math.max(0,cur-1);draw();e.preventDefault()}
+    else if(k==='ArrowRight'){cur=Math.min(o.len-1,cur+1);draw()}
+    else if(k==='ArrowUp'){v[cur]=(v[cur]+1)%cs.length;draw();e.preventDefault()}
+    else if(k==='ArrowDown'){v[cur]=(v[cur]-1+cs.length)%cs.length;draw();e.preventDefault()}
+    else if(k==='Enter')check()};
+  draw()}
+
+/* ---------- piano ---------- */
+function piano(){let played=[];
+  modal(`<h3 class="mtitle">Le piano à queue</h3><p class="mdesc">Une partition est restée ouverte sur le pupitre.${F().passage?' (Le passage secret est déjà ouvert.)':''}</p>
+  <div class="pianoGrid"><div class="paper"><div class="hand sm center">Mélodie préférée de Madame</div>${staff(MELODY,false,[3,5,9])}<div class="hand xs right">Jouez-la, et la maison vous ouvrira ses secrets. — H.V.</div></div>
+  <div class="paper r2" style="padding:16px 18px"><div class="hand xs center">Aide-mémoire de solfège</div>${staff([0,1,2,3,4,5,6,7],true)}</div></div>
+  <div class="keys">${NOTES.map((n,i)=>`<button class="key" data-act="key" data-n="${i}">${n}</button>`).join('')}</div>
+  <div class="played" id="played">&nbsp;</div><div class="row"><button class="btn ghost" data-act="preset">Effacer</button></div>`,{wide:true});
+  const show=()=>{$('#played').textContent=played.length?played.map(i=>NOTES[i]).join(' · '):' '};
+  MA.key=t=>{const i=+t.dataset.n;tone(FREQ[i],1.4);t.classList.add('hit');setTimeout(()=>t.classList.remove('hit'),150);played.push(i);if(played.length>MELODY.length)played.shift();show();
+    if(played.join()===MELODY.join()&&!F().passage){F().passage=true;save();setTimeout(()=>{sfx('ok');closeModal();render();toast('🎶 Un déclic sourd… Une bibliothèque pivote dans le mur du salon : <b>un passage secret</b> s’ouvre !',6000)},900)}};
+  MA.preset=()=>{played=[];show()};
+  const map={'1':0,'2':1,'3':2,'4':3,'5':4,'6':5,'7':6,'8':7};
+  modalKey=e=>{if(map[e.key]!==undefined){const b=document.querySelector(`.key[data-n="${map[e.key]}"]`);MA.key(b)}}}
+
+/* ---------- torn letter ---------- */
+function dechiree(){let sel=-1;
+  modal(`<h3 class="mtitle">Lettre déchirée</h3><p class="mdesc" id="tdesc">${F().letter?'Les morceaux s’assemblent parfaitement.':'Retrouvée dans la cheminée froide, en quatre morceaux. Cliquez sur deux morceaux pour les échanger.'}</p><div id="strips" class="strips"></div>`);
+  const draw=()=>{const d=F().letter;$('#strips').innerHTML=S.order.map((pi,pos)=>`<div class="strip ${sel===pos?'sel':''} ${d?'done':''}" data-act="strip" data-p="${pos}" style="transform:rotate(${d?0:ROT[pi]}deg)">${STRIPS[pi]}</div>`).join('')};
+  MA.strip=t=>{if(F().letter)return;const p=+t.dataset.p;if(sel<0)sel=p;else{if(sel!==p){[S.order[sel],S.order[p]]=[S.order[p],S.order[sel]];save()}sel=-1;
+    if(S.order.join()==='0,1,2,3'){F().letter=true;save();sfx('ok');$('#tdesc').textContent='Les morceaux s’assemblent parfaitement.';toast('📜 La lettre est reconstituée !');render()}}draw()};
+  draw()}
+
+/* ---------- globe & coop ---------- */
+const WRONG={sud:'Le pôle Sud ne cache que de la poussière.',amerique:'Les Amériques : le parchemin craque, rien de plus.',afrique:'L’Afrique est bien collée. Rien.',equateur:'L’équateur n’est qu’une simple couture.',socle:'Le socle en laiton est massif. Pas de cachette.'};
+function globe(){
+  if(F().diamond)return doc('Globe terrestre',`<div class="globewrap">${globeSVG}</div>`,'Le compartiment du pôle Nord est ouvert… et vide.');
+  if(F().globe)return coop();
+  modal(`<h3 class="mtitle">Globe terrestre</h3><p class="mdesc" id="gmsg">${F().bag?'Un vieux globe en laiton et parchemin. Où chercher ? (Attention, chaque fausse piste fait perdre du temps.)':'Un vieux globe en laiton. Il tourne en grinçant.'}</p><div class="globewrap">${globeSVG}</div>`);
+  MA.spot=t=>{if(!F().carnet){$('#gmsg').textContent='Vous faites tourner le globe. Sans savoir quoi chercher, inutile de le démonter.';return}
+    const s=t.dataset.s;if(s==='nord'){sfx('ok');F().globe=true;save();coop()}else{S.penalty+=30;save();sfx('bad');$('#gmsg').textContent=WRONG[s]+' (−30 s)'}}}
+let coopOn=false,held={a:false,l:false},prog=0,lastT=0;
+function coop(){
+  modal(`<h3 class="mtitle">Le compartiment secret</h3><p class="mdesc">Sous la calotte du pôle Nord, un compartiment ! Il est retenu par deux loquets, aux deux extrémités de l’axe. Il faut les tirer <b>en même temps</b> pendant 3 secondes.</p>
+  <div class="coop"><div class="latch" id="la"><b>A</b><span>${esc(S.p1)}</span></div><div class="cbar"><div id="cfill"></div></div><div class="latch" id="ll"><b>L</b><span>${esc(S.p2)}</span></div></div>
+  <p class="hintline">${esc(S.p1)} maintient la touche <b>A</b>, ${esc(S.p2)} maintient la touche <b>L</b>.<br>Sur écran tactile : un doigt chacun sur un loquet.</p>`,{onClose:()=>{coopOn=false}});
+  held={a:false,l:false};prog=0;coopOn=true;lastT=performance.now();
+  [['la','a'],['ll','l']].forEach(([id,k])=>{const el=$('#'+id);
+    el.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>{held[k]=false}))});
+  requestAnimationFrame(loop)}
+function loop(t){if(!coopOn)return;const dt=t-lastT;lastT=t;const both=held.a&&held.l;
+  prog=both?prog+dt:Math.max(0,prog-dt*2);const f=$('#cfill');if(!f){coopOn=false;return}
+  f.style.width=Math.min(100,prog/30)+'%';$('#la').classList.toggle('on',held.a);$('#ll').classList.toggle('on',held.l);
+  if(prog>=3000){coopOn=false;F().diamond=true;save();sfx('win');render();
+    modal(`<h3 class="mtitle center">Le Cœur d’Orsay !</h3><div class="center diamondWrap" style="margin:16px 0">${diamondSVG}</div><p class="center">Le diamant bleu repose dans le compartiment, enveloppé dans un mouchoir de soie. Le voleur comptait le récupérer plus tard…</p><p class="center"><b>Il reste à confondre le coupable devant la comtesse.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Désigner le coupable</button></div>`);return}
+  requestAnimationFrame(loop)}
+
+/* ---------- accusation ---------- */
+const Q=[
+ {k:'who',t:'Qui a volé le Cœur d’Orsay ?',o:[['g','Gaspard de Valcourt, le neveu'],['b','Bérénice Laroche, la gouvernante'],['f','Dr Émile Fontaine, le médecin'],['l','Liliane Morel, la soprano']],a:'f'},
+ {k:'lie',t:'Quel mensonge a trahi le coupable ?',o:[['a','Prétendre avoir téléphoné depuis le fumoir'],['b','Prétendre avoir joué du piano pendant la coupure'],['c','Prétendre avoir chanté dans le noir'],['d','Prétendre être resté·e en cuisine']],a:'b'},
+ {k:'why',t:'Quel était son mobile ?',o:[['a','Rembourser un bookmaker parisien'],['b','Livrer la pierre à un receleur d’Anvers'],['c','Se venger de la comtesse'],['d','Financer sa retraite']],a:'b'}];
+function accuse(){
+  modal(`<h3 class="mtitle">Désigner le coupable</h3><p class="mdesc">La comtesse vous écoute, les quatre suspects alignés devant la cheminée. Une erreur coûte 3 minutes.</p>
+  ${Q.map(q=>`<div class="q"><h4>${q.t}</h4><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="row"><button class="btn solid big" data-act="verdict">J’accuse !</button></div><div class="lockmsg" id="accmsg"></div>`,{wide:true});
+  MA.verdict=()=>{const ans=Q.map(q=>{const c=document.querySelector(`input[name="${q.k}"]:checked`);return c?c.value:null});
+    if(ans.includes(null)){$('#accmsg').textContent='Répondez aux trois questions.';return}
+    const bad=ans.filter((a,i)=>a!==Q[i].a).length;
+    if(!bad){win()}else{S.penalty+=180;S.wrong++;save();sfx('bad');$('#accmsg').textContent=`La comtesse fronce les sourcils : ${bad} réponse${bad>1?'s':''} ne tien${bad>1?'nent':'t'} pas debout. (−3 min)`}}}
+function win(){S.end=S.end||Date.now();F().won=true;save();sfx('win');closeModal();
+  const r=remaining(),used=TOTAL-r;let grade;
+  if(r<0)grade='Enquêteurs tenaces — résolue après minuit, mais résolue !';else if(S.hintsUsed<=2&&used<35*60)grade='Commissaires de légende';else if(S.hintsUsed<=5)grade='Fins limiers';else grade='Détectives prometteurs';
+  $('#endInner').innerHTML=`<div class="deco">◆ ◆ ◆</div><h1>Affaire résolue</h1><div class="sub">${esc(S.p1)} &amp; ${esc(S.p2)} · ${grade.toUpperCase()}</div>
+  <div class="center diamondWrap">${diamondSVG}</div>
+  <div class="paper story"><p style="margin-top:0">Face au gant brodé à ses initiales, le <b>Dr Émile Fontaine</b> s’effondre.</p>
+  <p>Criblé de dettes envers Van Dael, un receleur d’Anvers, il avait tout prévu. À 21h36, il quitte le piano pour « prendre l’air » et sabote le compteur. Pendant que Liliane chante Mozart dans le noir, il brise la vitrine de sa main gantée.</p>
+  <p style="margin-bottom:0">Il cache le diamant sous le pôle Nord du globe : il connaissait cette cachette depuis qu’il soignait le défunt comte. Il comptait le récupérer avant son train pour Anvers… mais pas avant votre arrivée.</p></div>
+  <div class="stats"><div class="stat"><b>${fmt(Math.max(0,Math.round((S.end-S.start)/1000)))}</b>temps réel</div><div class="stat"><b>${S.hintsUsed}</b>indice${S.hintsUsed>1?'s':''}</div><div class="stat"><b>${fmt(r)}</b>chrono restant</div></div>
+  <button class="btn" data-act="restartYes">Rejouer</button>`;
+  $('#end').classList.remove('hidden')}
+
+/* ---------- hints ---------- */
+const STG={
+ drawer:{t:'Le tiroir du bureau',h:['La comtesse insiste : rien n’est laissé au hasard. Regardez la forme de sa lettre plutôt que son sens.','Lisez la première lettre de chaque ligne de la lettre (hors date et signature).','Le mot est LOUPE.'],c:[60,60,180]},
+ door:{t:'La porte du salon',h:['La plaque du cadenas parle de « l’heure du crime ». L’horloge du bureau s’est arrêtée au moment de la coupure.','L’horloge indique 9h52 (donc 21h52)… mais relisez la note du majordome trouvée dans le tiroir.','21h52 − 12 minutes = 21h40. Le code est 2140.'],c:[60,60,180]},
+ piano:{t:'Le piano du salon',h:['Il faut jouer au piano la mélodie de la partition. L’aide-mémoire de solfège donne le nom de chaque note selon sa place sur la portée.','Première note : sur la petite ligne sous la portée, c’est un Do. La mélodie commence par Do · Do · Do · Ré…','Do · Do · Do · Ré · Mi · Ré · Do · Mi · Ré · Ré · Do (« Au clair de la lune »).'],c:[60,60,180]},
+ letter:{t:'La lettre déchirée (bibliothèque)',h:['Reconstituez la lettre déchirée : la date et le destinataire en haut, la signature en bas.','Les phrases doivent s’enchaîner : la dette, puis la pierre, puis le rendez-vous, puis le code.','Ordre : « Anvers… » / « Votre dette… » / « Apportez-la… » / « son code… ».'],c:[60,60,180]},
+ bag:{t:'La mallette du docteur',h:['La lettre reconstituée parle du code de la mallette.','Le rendez-vous est le 20 novembre : le jour, puis le mois, en chiffres.','Le code est 2011.'],c:[60,60,180]},
+ globe:{t:'Le message chiffré',h:['Le carnet noir est chiffré. Son auteur explique sa méthode au revers de la couverture… en tout petit. Utilisez la loupe.','Chaque lettre a été avancée de 3 rangs : reculez de 3 pour la lire. V→S, R→O, X→U…','« SOUS LE POLE NORD » : cliquez sur le pôle Nord du globe.'],c:[60,60,180]},
+ coop:{t:'Les deux loquets',h:['Chaque joueur maintient sa touche (A et L) en même temps, sans relâcher, pendant 3 secondes.'],c:[0]},
+ accuse:{t:'L’accusation',h:['Confrontez les témoignages au programme de la soirée, à la photo et au registre du téléphone.','Qui affirme avoir joué du piano pendant la coupure ? Que dit le programme à 21h39 ?','Le Dr Fontaine : il prétend avoir accompagné Liliane au piano, alors qu’elle chantait a cappella. Mobile : sa dette envers le receleur d’Anvers.'],c:[60,60,180]}};
+function stage(){const f=F();if(!f.drawer)return'drawer';if(!f.salon)return'door';if(!f.passage)return'piano';if(!f.letter)return'letter';if(!f.bag)return'bag';if(!f.globe)return'globe';if(!f.diamond)return'coop';return'accuse'}
+function hints(){const st=stage(),H=STG[st],lv=S.hints[st]||0;
+  let h=`<h3 class="mtitle">💡 Indices</h3><p class="mdesc">Énigme en cours : <b>${H.t}</b></p>`;
+  for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===H.h.length-1&&H.h.length>1?'Solution':'Indice '+(i+1)}</b> — ${H.h[i]}</div>`;
+  if(lv<H.h.length){const sol=lv===H.h.length-1&&H.h.length>1,c=H.c[lv];h+=`<div class="row"><button class="btn ${sol?'':'solid'}" data-act="reveal">${sol?'Révéler la solution':'Révéler l’indice '+(lv+1)}${c?` (−${c/60} min)`:''}</button></div>`}
+  else h+=`<p class="hintline">Plus d’indice pour cette énigme.</p>`;
+  modal(h);MA.reveal=()=>{S.hints[st]=lv+1;S.penalty+=H.c[lv];if(H.c[lv])S.hintsUsed++;save();hints()}}
+
+/* ---------- world ---------- */
+const ROOMS={bureau:{n:'Le Bureau',d:'Boiseries sombres, odeur de cire et de tabac froid. La comtesse vous a enfermés ici avec ce qu’elle a pu rassembler.'},
+ salon:{n:'Le Grand Salon',d:'Le piano à queue, les fauteuils repoussés à la hâte et, au centre, la vitrine éventrée.'},
+ biblio:{n:'La Bibliothèque',d:'Derrière le passage secret, des milliers de livres… et les affaires que quelqu’un croyait à l’abri.'}};
+const OBJ=[
+ {id:'lettre',r:'bureau',n:'Lettre de la comtesse',i:'letter',o:D.lettre},
+ {id:'invites',r:'bureau',n:'Liste des invités',i:'list',o:D.invites},
+ {id:'horloge',r:'bureau',n:'Horloge électrique',i:'clock',o:D.horloge},
+ {id:'tiroir',r:'bureau',n:'Tiroir verrouillé',i:'drawer',show:()=>!F().drawer,lock:()=>true,o:()=>lock({title:'Tiroir du bureau',desc:'Un petit cadenas à cinq lettres.',cs:AZ,len:5,answer:'LOUPE',ok:()=>{F().drawer=true;save();render();toast('🗝️ Le tiroir s’ouvre : des <b>témoignages</b>, une <b>note du majordome</b>… et une <b>loupe</b> !',6000)}})},
+ {id:'temoignages',r:'bureau',n:'Témoignages',i:'doc',show:()=>F().drawer,o:D.temoignages},
+ {id:'majordome',r:'bureau',n:'Note du majordome',i:'note',show:()=>F().drawer,o:D.majordome},
+ {id:'porte',r:'bureau',n:()=>F().salon?'Porte du salon (ouverte)':'Porte du salon',i:'door',lock:()=>!F().salon,o:()=>F().salon?go('salon'):lock({title:'Porte du salon',desc:'Un cadenas à quatre chiffres. Sur la plaque de cuivre, gravé : « L’heure du crime ouvre la porte. »',cs:DIG,len:4,answer:'2140',ok:()=>{F().salon=true;save();go('salon');toast('🚪 La porte s’ouvre sur le Grand Salon.')}})},
+ {id:'programme',r:'salon',n:'Programme de la soirée',i:'prog',o:D.programme},
+ {id:'vitrine',r:'salon',n:'Vitrine brisée',i:'vitrine',o:D.vitrine},
+ {id:'photo',r:'salon',n:'Photographie',i:'photo',o:D.photo},
+ {id:'piano',r:'salon',n:'Piano à queue',i:'piano',o:piano},
+ {id:'passage',r:'salon',n:'Passage secret',i:'passage',show:()=>F().passage,o:D.passage},
+ {id:'registre',r:'biblio',n:'Registre du téléphone',i:'registre',o:D.registre},
+ {id:'dechiree',r:'biblio',n:'Lettre déchirée',i:'torn',o:dechiree},
+ {id:'mallette',r:'biblio',n:'Mallette « É.F. »',i:'mallette',lock:()=>!F().bag,o:()=>F().bag?doc('Mallette « É.F. »','<p>La mallette est ouverte. Vous en avez sorti un gant et un carnet.</p>'):lock({title:'Mallette de cuir « É.F. »',desc:'Une mallette de médecin, fermée par une serrure à quatre chiffres.',cs:DIG,len:4,answer:'2011',ok:()=>{F().bag=true;save();render();toast('💼 La mallette s’ouvre : un <b>gant blanc</b> et un <b>carnet noir</b>.',5000)}})},
+ {id:'gant',r:'biblio',n:'Gant blanc',i:'gant',show:()=>F().bag,o:D.gant},
+ {id:'carnet',r:'biblio',n:'Carnet noir',i:'carnet',show:()=>F().bag,o:D.carnet},
+ {id:'globe',r:'biblio',n:'Globe terrestre',i:'globe',o:globe}];
+const byId=id=>OBJ.find(o=>o.id===id);
+function openObj(id){if(id==='loupe')return D.loupe();if(id==='diamant')return doc('Le Cœur d’Orsay',`<div class="center diamondWrap">${diamondSVG}</div>`,'40 carats de bleu profond.');
+  const o=byId(id);if(!o)return;S.seen[id]=1;save();o.o();render()}
+function go(r){if(r==='salon'&&!F().salon)return toast('🔒 La porte du salon est verrouillée.');if(r==='biblio'&&!F().passage)return toast('Vous ne savez pas encore comment y accéder…');S.room=r;save();closeModal();render()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  const tabs=[['bureau',true],['salon',F().salon],['biblio',F().passage]];
+  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:'🔒 ???'}</button>`).join('')+(F().diamond&&!F().won?`<button class="tab accuse" data-act="accuse">⚖️ Accusation</button>`:'');
+  const R=ROOMS[S.room];
+  $('#room').innerHTML=`<h2>${R.n}</h2><p class="desc">${R.d}</p><div class="grid">${OBJ.filter(o=>o.r===S.room&&(!o.show||o.show())).map(o=>{const L=o.lock&&o.lock();const nm=typeof o.n==='function'?o.n():o.n;
+    return `<button class="obj ${L?'locked':''}" data-act="obj" data-id="${o.id}">${L?'<span class="badge">🔒</span>':(!S.seen[o.id]?'<span class="badge new">NOUVEAU</span>':'')}${I[o.i]}<div class="lbl">${nm}</div></button>`}).join('')}</div>`;
+  const inv=[];if(F().drawer)inv.push(['loupe','loupe','Loupe d’horloger']);if(F().letter)inv.push(['dechiree','torn','Lettre reconstituée']);if(F().bag){inv.push(['gant','gant','Gant blanc']);inv.push(['carnet','carnet','Carnet noir'])}if(F().diamond)inv.push(['diamant','diamond','Le Cœur d’Orsay']);
+  $('#inv').innerHTML=inv.length?inv.map(([id,ic,n])=>`<button data-act="obj" data-id="${id}">${I[ic]}<span>${n}</span></button>`).join('')+(F().diamond&&!F().won?`<button class="btn accuseBtn" data-act="accuse" style="justify-content:center">⚖️ Désigner le coupable</button>`:''):'<span class="empty">Vos poches sont vides.</span>';
+  $('#team').innerHTML=`🕵️ ${esc(S.p1)}<br>🕵️ ${esc(S.p2)}`;
+  if(document.activeElement!==$('#notes'))$('#notes').value=S.notes||'';
+  tick()}
+
+/* ---------- events ---------- */
+const ACT={
+ obj:t=>openObj(t.dataset.id),tab:t=>go(t.dataset.r),close:closeModal,hints,accuse,
+ start:()=>{S.p1=($('#n1').value.trim()||'Enquêteur 1');S.p2=($('#n2').value.trim()||'Enquêteur 2');S.start=Date.now();save();ac();$('#intro').classList.add('hidden');render();setTimeout(()=>openObj('lettre'),400)},
+ restart:()=>{modal(`<h3 class="mtitle">Recommencer ?</h3><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`)},
+ restartYes:()=>{S=fresh();save();closeModal();$('#end').classList.add('hidden');$('#intro').classList.remove('hidden');$('#n1').value='';$('#n2').value='';render()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;const fn=MA[a]||ACT[a];if(fn)fn(t,e)});
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{
+  if(coopOn){const k=e.key.toLowerCase();if(k==='a'||k==='l'){held[k]=true;e.preventDefault();return}}
+  if($('#overlay').classList.contains('hidden'))return;
+  if(e.key==='Escape'){closeModal();return}
+  if(modalKey)modalKey(e)});
+document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a'||k==='l')held[k]=false});
+window.addEventListener('blur',()=>{held={a:false,l:false}});
+$('#notes').addEventListener('input',e=>{S.notes=e.target.value;save()});
+
+/* ---------- boot ---------- */
+if(S.start){$('#intro').classList.add('hidden');if(F().won){S.end=S.end||Date.now();}}
+render();
+if(F().won){win()}
+})();
+</script>
+</body>
+</html>
