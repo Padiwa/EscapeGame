@@ -32,3 +32,9 @@ Une fois le poste central ouvert, un joueur peut descendre aux machines pendant 
 ## L'épreuve à deux
 
 Chaque joueur a un rôle différent : l'un envoie l'air pour garder la bonne vitesse de remontée, l'autre tient la barre pour garder le sous-marin droit. On ne remonte que si les deux réussissent en même temps.
+
+## Jouer sur la télé, avec les téléphones
+
+Le jeu peut aussi se lancer depuis la [plateforme](../plateforme/README.md), de 2 à 6 joueurs : le sous-marin s'affiche sur la télé, et chacun agit depuis son téléphone. On y déplace son curseur dans les décors, on tape les codes des cadenas, on lit les documents sur son propre écran.
+
+Pour la remontée, les joueurs sont répartis à tour de rôle entre la barre de plongée et la chasse d'air, dans l'ordre où ils ont rejoint la partie. Chacun maintient son poste sur son téléphone et y voit sa propre jauge.
