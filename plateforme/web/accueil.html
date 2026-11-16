@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#100f0d;--fond-2:#1a1815;--trait:#34302a;--encre:#efe8dc;--encre-2:#a99f90;--accent:#f0b45a;--accent-encre:#1a1205;
+  --titre:"Fraunces",Georgia,serif;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.5 var(--font);overflow-x:clip}
+.page{max-width:1280px;margin-inline:auto;padding:clamp(24px,5vw,64px) clamp(16px,4vw,48px)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:40px}
+h1{font:600 clamp(2.2rem,5vw,3.6rem)/1.05 var(--titre);margin:0;overflow-wrap:break-word;min-width:0}
+header p{margin:8px 0 0;color:var(--encre-2);max-width:40rem}
+.astuce{color:var(--encre-2);font-size:.9rem;margin:0}
+h2{font-size:1rem;font-weight:600;color:var(--encre-2);margin:40px 0 14px}
+.jeux{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.jeu{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--trait);border-radius:10px;background:var(--fond-2)}
+.jeu.multi{border-color:var(--accent)}
+.jeu h3{font:600 1.45rem/1.15 var(--titre);margin:0;overflow-wrap:break-word}
+.jeu p{margin:0;color:var(--encre-2)}
+.jeu .infos{font-size:.9rem}
+.jeu .acts{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--trait);background:none;color:var(--encre);font:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--encre-2)}
+.btn.principal{background:var(--accent);border-color:var(--accent);color:var(--accent-encre)}
+.btn.principal:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn[aria-busy=true]{opacity:.6}
+.erreur{color:#ff8a80;margin-top:16px}
+.vide{color:var(--encre-2)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Escape games</h1>
+      <p>Choisissez une enquête. Les jeux marqués « télé et téléphones » s’affichent sur cet écran, et chaque joueur rejoint la partie avec son téléphone.</p>
+    </div>
+    <p class="astuce">Touche F11 pour passer en plein écran.</p>
+  </header>
+  <main id="liste"><p class="vide">Chargement du catalogue…</p></main>
+  <p class="erreur" id="erreur" role="alert" hidden></p>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function carte(j){
+  return `<article class="jeu ${j.multi?'multi':''}"><h3>${esc(j.titre)}</h3><p>${esc(j.resume||'')}</p>
+  <p class="infos">${esc(j.joueurs||'2')} joueurs, ${esc(j.duree||'45 min')}${j.multi?', télé et téléphones':', sur un seul écran'}</p>
+  <div class="acts">${j.multi?`<button class="btn principal" type="button" data-lancer="${esc(j.dossier)}">Lancer sur la télé</button><a class="btn" href="${esc(j.lien)}">Jouer sur un seul écran</a>`:`<a class="btn" href="${esc(j.lien)}">Jouer</a>`}</div></article>`}
+fetch('/api/jeux').then(r=>r.json()).then(jeux=>{
+  const m=jeux.filter(j=>j.multi),s=jeux.filter(j=>!j.multi);
+  $('#liste').innerHTML=(m.length?`<h2>Télé et téléphones</h2><div class="jeux">${m.map(carte).join('')}</div>`:'')+(s.length?`<h2>Sur un seul écran</h2><div class="jeux">${s.map(carte).join('')}</div>`:'')||'<p class="vide">Aucun jeu trouvé : chaque dossier de jeu doit contenir un fichier jeu.json.</p>';
+}).catch(()=>{$('#liste').innerHTML='';const e=$('#erreur');e.hidden=false;e.textContent='Impossible de lire le catalogue. Le serveur est-il lancé ?'});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lancer]');if(!b)return;
+  b.setAttribute('aria-busy','true');
+  try{const r=await fetch('/api/salles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jeu:b.dataset.lancer})});
+    const s=await r.json();if(!r.ok)throw new Error(s.erreur||'erreur');location.href=s.lancer}
+  catch(err){b.removeAttribute('aria-busy');const el=$('#erreur');el.hidden=false;el.textContent='La partie n’a pas pu être créée : '+err.message}});
+})();
+</script>
+</body>
+</html>

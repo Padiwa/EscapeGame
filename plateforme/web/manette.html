@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c1210">
+<title>Manette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#0c1210;--fond-2:#141d1a;--fond-3:#1d2925;--trait:#2c3b36;--encre:#e6efe9;--encre-2:#9fb3aa;
+  --accent:#7ee2a8;--accent-encre:#06140c;--alerte:#ff8787;--papier:#efe9dc;--papier-encre:#2a2620;
+  --moi:#7ee2a8;--r:10px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-main:"Caveat",cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.haut{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--fond-2);border-bottom:1px solid var(--trait)}
+.haut .moi{width:14px;height:14px;border-radius:3px;background:var(--moi);flex:none}
+.haut .qui{min-width:0;flex:1}
+.haut .qui b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.haut .qui small{color:var(--encre-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrono{font:700 1.35rem/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.etat{padding:8px 14px;background:#5c1d1d;color:#fff;font-size:.9rem}
+.etat[hidden]{display:none}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.panneau{flex:1;padding:14px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.panneau[hidden]{display:none}
+h1{font-size:1.5rem;margin:0}
+h2{font-size:1.15rem;margin:0}
+h3{font-size:.95rem;margin:0 0 8px;color:var(--encre-2);font-weight:600}
+p{margin:0}
+.ligne{color:var(--encre-2)}
+.ligne.forte{color:var(--encre)}
+label.champ{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input[type=text]{font:inherit;font-size:1.1rem;padding:12px;border-radius:var(--r);border:1px solid var(--trait);background:var(--fond-3);color:var(--encre);width:100%}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 14px;border-radius:var(--r);border:1px solid var(--trait);background:var(--fond-3);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active{background:var(--trait)}
+.btn.plein{background:var(--accent);color:var(--accent-encre);border-color:var(--accent);font-weight:700}
+.btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.btn[disabled]{opacity:.4}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.grille.large{grid-template-columns:minmax(0,1fr)}
+.groupe{display:flex;flex-direction:column}
+.onglets{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--fond-2);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+.onglets button{background:none;border:0;padding:14px 4px;color:var(--encre-2);font-weight:600;cursor:pointer}
+.onglets button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.onglets[hidden]{display:none}
+/* pavé */
+.pave{flex:1;min-height:260px;border-radius:14px;border:1px dashed var(--trait);background:repeating-linear-gradient(45deg,var(--fond-2),var(--fond-2) 12px,var(--fond) 12px,var(--fond) 24px);touch-action:none;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--encre-2);padding:20px;user-select:none;-webkit-user-select:none}
+.pave.glisse{border-color:var(--accent);border-style:solid;color:var(--accent)}
+.paveActs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* clavier */
+.clavier{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--trait);border-radius:var(--r);background:var(--fond-2)}
+.clavier .rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* tenir */
+.tenir{display:flex;flex-direction:column;gap:12px}
+.tenirBtn{min-height:44vh;border-radius:18px;border:2px solid var(--accent);background:var(--fond-3);font-size:1.4rem;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tenirBtn.on{background:var(--accent);color:var(--accent-encre)}
+.tenirBtns{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.jauge{display:flex;flex-direction:column;gap:6px}
+.jauge .barre{position:relative;height:30px;border-radius:6px;background:var(--fond-3);border:1px solid var(--trait);overflow:hidden}
+.jauge .zone{position:absolute;top:0;bottom:0;background:rgba(126,226,168,.28);border-inline:2px solid var(--accent)}
+.jauge .aig{position:absolute;top:-2px;bottom:-2px;width:4px;translate:-50% 0;background:#fff;box-shadow:0 0 0 1px #000}
+.jauge .aig.mal{background:var(--alerte)}
+.grandNombre{font:700 2.2rem/1 ui-monospace,monospace;text-align:center}
+.consigne{padding:10px 12px;border-radius:var(--r);background:var(--fond-3);font-weight:600}
+.consigne.good{color:var(--accent)}.consigne.bad,.consigne.warn{color:var(--alerte)}
+/* toast */
+.toast{position:fixed;left:12px;right:12px;bottom:76px;z-index:20;max-width:36rem;margin-inline:auto;padding:12px 14px;border-radius:var(--r);background:var(--encre);color:var(--fond);box-shadow:0 6px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+/* lecture d'un document */
+.lecteur{position:fixed;inset:0;z-index:30;background:var(--fond);display:flex;flex-direction:column}
+.lecteur[hidden]{display:none}
+.lecteur .barreL{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--trait);background:var(--fond-2)}
+.lecteur .barreL h2{flex:1;min-width:0}
+.lecteur .corps{flex:1;overflow:auto;padding:14px;overscroll-behavior:contain}
+.doc h2.mtitle{display:none}
+.doc .mdesc{color:var(--encre-2);margin-bottom:10px;font-style:italic}
+.doc .paper{background:var(--papier);color:var(--papier-encre);padding:16px;border-radius:4px;margin-bottom:10px}
+.doc .paper h3{color:var(--papier-encre);font-size:1rem}
+.doc .paper p{margin:0 0 8px}
+.doc .hand{font-family:var(--font-main);font-size:1.35rem;line-height:1.3}
+.doc .typed{font-family:ui-monospace,"Courier New",monospace;font-size:.88rem}
+.doc .hlist{margin:6px 0 8px;padding-left:1.1em}
+.doc table.reg{border-collapse:collapse;width:100%}
+.doc table.reg td{border-bottom:1px solid rgba(0,0,0,.15);padding:4px 6px;vertical-align:top}
+.doc table.reg td:first-child{white-space:nowrap;font-weight:700}
+.doc svg{max-width:100%;height:auto}
+.doc .flags,.doc .fchart{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;align-items:end}
+.doc .fchart>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.8rem}
+.doc .flags svg,.doc .fchart svg{width:100%}
+.doc .gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doc .bigIcon{display:flex;justify-content:center;margin:6px 0 12px;color:var(--encre-2)}
+.doc .bigIcon svg{max-width:120px}
+.doc .center{text-align:center}
+.doc .sign{text-align:right}
+.doc .hintline{color:var(--encre-2);font-size:.9rem}
+.vide{color:var(--encre-2)}
+.liste{display:flex;flex-direction:column;gap:8px}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="haut" id="haut" hidden>
+  <span class="moi" id="moi"></span>
+  <div class="qui"><b id="nom">…</b><small id="role"></small></div>
+  <span class="chrono" id="chrono" role="timer"></span>
+</header>
+<div class="etat" id="etat" role="status" hidden></div>
+
+<main>
+  <!-- rejoindre -->
+  <section class="panneau" id="pRejoindre">
+    <h1 id="titreJeu">Rejoindre la partie</h1>
+    <p class="ligne">La partie s’affiche sur la télé. Votre téléphone sert à agir, à déplacer votre curseur et à lire les documents.</p>
+    <form id="fRejoindre" class="liste">
+      <label class="champ" id="lCode" hidden>Code de la salle<input type="text" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD"></label>
+      <label class="champ">Votre prénom<input type="text" id="prenom" maxlength="18" autocomplete="given-name" placeholder="Prénom" required></label>
+      <button class="btn plein" type="submit">Rejoindre</button>
+      <p class="ligne" id="msgRejoindre" role="status"></p>
+    </form>
+  </section>
+
+  <!-- actions -->
+  <section class="panneau" id="pActions" hidden>
+    <div id="tenir"></div>
+    <div id="ctxHaut" class="liste"></div>
+    <div id="clavierBox"></div>
+    <div id="ctx"></div>
+  </section>
+
+  <!-- pavé -->
+  <section class="panneau" id="pPave" hidden>
+    <p class="ligne">Glissez le doigt pour déplacer votre curseur sur la télé. Touchez pour cliquer. Restez appuyé un instant avant de glisser pour attraper un objet. Deux doigts pour faire défiler.</p>
+    <div class="pave" id="pave" aria-label="Pavé tactile">Pavé tactile</div>
+    <div class="paveActs"><button class="btn" id="bClic" type="button">Cliquer</button><button class="btn" id="bTenirClic" type="button" aria-pressed="false">Attraper</button></div>
+  </section>
+
+  <!-- documents -->
+  <section class="panneau" id="pDocs" hidden>
+    <h2>Vos documents</h2>
+    <p class="ligne">Les documents découverts pendant la partie, à lire sur votre téléphone sans gêner la télé.</p>
+    <div class="liste" id="docs"></div>
+  </section>
+</main>
+
+<nav class="onglets" id="onglets" role="tablist" hidden>
+  <button role="tab" data-p="pActions" aria-selected="true">Actions</button>
+  <button role="tab" data-p="pPave" aria-selected="false">Pavé</button>
+  <button role="tab" data-p="pDocs" aria-selected="false">Documents</button>
+</nav>
+
+<div class="lecteur" id="lecteur" role="dialog" aria-modal="true" aria-labelledby="lTitre" hidden>
+  <div class="barreL"><h2 id="lTitre">Document</h2><button class="btn" id="lFermer" type="button">Fermer</button></div>
+  <div class="corps"><div class="doc" id="lCorps"></div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const params=new URLSearchParams(location.search);
+let salle=(params.get('salle')||'').toUpperCase().trim();
+let ws=null,moi=null,vue=null,teleOk=false,ferme=false;
+
+/* identité gardée par salle : un rechargement reprend la même place */
+const cleId=c=>'manette:'+c;
+function memo(c){try{return JSON.parse(localStorage.getItem(cleId(c))||'null')}catch(_){return null}}
+function garder(c,v){try{localStorage.setItem(cleId(c),JSON.stringify(v))}catch(_){}}
+function nouvelId(){const a=new Uint8Array(10);crypto.getRandomValues(a);return Array.from(a,b=>(b%36).toString(36)).join('')}
+
+function etat(t){const e=$('#etat');e.hidden=!t;e.textContent=t||''}
+
+/* ---------- rejoindre ---------- */
+async function infoSalle(c){try{const r=await fetch('/api/salles/'+encodeURIComponent(c));return r.ok?r.json():null}catch(_){return null}}
+async function initRejoindre(){
+  if(!salle){$('#lCode').hidden=false}
+  else{const s=await infoSalle(salle);if(s)$('#titreJeu').textContent=s.titre;else{$('#lCode').hidden=false;$('#msgRejoindre').textContent='Cette salle n’existe plus. Entrez le code affiché sur la télé.'}}
+  const m=salle&&memo(salle);
+  if(m){$('#prenom').value=m.nom;connecter(m)}
+}
+$('#fRejoindre').addEventListener('submit',async e=>{e.preventDefault();
+  const c=($('#code').value||salle).toUpperCase().trim();const nom=$('#prenom').value.trim();
+  if(!c){$('#msgRejoindre').textContent='Entrez le code de la salle.';return}
+  if(!nom){$('#msgRejoindre').textContent='Entrez votre prénom.';return}
+  const s=await infoSalle(c);if(!s){$('#msgRejoindre').textContent='Salle introuvable. Vérifiez le code sur la télé.';return}
+  salle=c;history.replaceState(null,'','?salle='+c);
+  const m=memo(c)||{id:nouvelId()};m.nom=nom;garder(c,m);connecter(m)});
+
+function connecter(m){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/ws?salle=${encodeURIComponent(salle)}&role=joueur&id=${m.id}&nom=${encodeURIComponent(m.nom)}`);
+  ws.onmessage=e=>{let x;try{x=JSON.parse(e.data)}catch(_){return}
+    if(x.t==='bienvenue'){moi=x;teleOk=x.tele;document.documentElement.style.setProperty('--moi',x.couleur);$('#nom').textContent=x.nom;document.title=x.titre;
+      $('#pRejoindre').hidden=true;$('#haut').hidden=false;$('#onglets').hidden=false;onglet(ongletCourant);etat(teleOk?'':'La télé n’est pas encore connectée.');envoyer({a:'vue?'})}
+    else if(x.t==='plein'){ferme=true;$('#msgRejoindre').textContent='La partie est complète.'}
+    else if(x.t==='tele'){teleOk=x.ok;etat(x.ok?'':'La télé est déconnectée. Elle va revenir…')}
+    else if(x.t==='msg'&&x.d){const d=x.d;
+      if(d.t==='vue'){vue=d.v;rendre()}
+      else if(d.t==='toast')toast(d.texte)
+      else if(d.t==='doc')lire(d.titre,d.html)}};
+  ws.onclose=()=>{if(ferme)return;if(moi)etat('Connexion perdue, reconnexion…');setTimeout(()=>connecter(memo(salle)||m),1500)};
+}
+function envoyer(d){if(ws&&ws.readyState===1)ws.send(JSON.stringify(d))}
+const vibrer=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
+
+/* ---------- onglets ---------- */
+let ongletCourant='pActions';
+function onglet(id){ongletCourant=id;document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id?'true':'false'));
+  ['pActions','pPave','pDocs'].forEach(p=>$('#'+p).hidden=p!==id)}
+$('#onglets').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)onglet(b.dataset.p)});
+
+/* ---------- rendu de la vue envoyée par la télé ---------- */
+let sigCtx='',sigHaut='',sigTenir='',sigDocs='';
+function rendre(){const v=vue||{};
+  $('#chrono').textContent=v.chrono||'';$('#role').textContent=v.role||v.titreJeu||'';
+  // postes à tenir (épreuve à plusieurs)
+  const tn=v.tenir||null,st=JSON.stringify(tn&&{l:tn.boutons,t:tn.titre});
+  if(st!==sigTenir){sigTenir=st;const el=$('#tenir');
+    if(!tn){el.innerHTML='';relacherTout()}else{
+      el.innerHTML=`<div class="tenir"><h2>${esc(tn.titre)}</h2>${tn.texte?`<p class="ligne">${esc(tn.texte)}</p>`:''}<div id="jauges"></div><div class="tenirBtns">${tn.boutons.map(b=>`<button class="tenirBtn" type="button" data-k="${esc(b.k)}">${esc(b.l)}</button>`).join('')}</div></div>`;
+      el.querySelectorAll('.tenirBtn').forEach(brancherTenir);if(ongletCourant!=='pActions')onglet('pActions')}}
+  if(tn)majJauges(tn);
+  // contexte : titre et textes, clavier (jamais redessiné pendant la frappe), puis boutons
+  const c=v.ctx||{},sh=JSON.stringify([c.titre,c.lignes,v.lecture]);
+  if(sh!==sigHaut){sigHaut=sh;$('#ctxHaut').innerHTML=`${c.titre?`<h2>${esc(c.titre)}</h2>`:''}${(c.lignes||[]).map((l,i)=>`<p class="ligne ${i===0?'':'forte'}">${esc(l)}</p>`).join('')}
+      ${v.lecture?`<button class="btn plein" type="button" data-doc="${esc(v.lecture)}">Lire ce document sur mon téléphone</button>`:''}`}
+  if(!!v.clavier!==!!$('#saisie'))$('#clavierBox').innerHTML=v.clavier?clavierHtml():'';
+  const sc=JSON.stringify([c.groupes,!!tn]);
+  if(sc!==sigCtx){sigCtx=sc;
+    $('#ctx').innerHTML=`<div class="liste">${(c.groupes||[]).map(g=>`<div class="groupe"><h3>${esc(g.l)}</h3><div class="grille ${g.boutons.some(b=>b.l.length>28)?'large':''}">${g.boutons.map(b=>`<button class="btn ${b.on?'on':''}" type="button" data-k="${esc(b.k)}" ${b.off?'disabled':''}>${esc(b.l)}</button>`).join('')}</div></div>`).join('')}
+      ${!(c.groupes||[]).length&&!v.clavier&&!c.titre?'<p class="vide">En attente de la télé…</p>':''}</div>`}
+  // documents
+  const sd=JSON.stringify(v.docs||[]);
+  if(sd!==sigDocs){sigDocs=sd;$('#docs').innerHTML=(v.docs||[]).length?v.docs.map(d=>`<button class="btn" type="button" data-doc="${esc(d.k)}">${esc(d.l)}</button>`).join(''):'<p class="vide">Aucun document pour l’instant.</p>'}
+}
+function clavierHtml(){return `<div class="clavier"><label class="champ">Taper sur le cadenas<input type="text" id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Lettres ou chiffres"></label>
+  <div class="rang"><button class="btn" type="button" data-key="Backspace">Effacer</button><button class="btn" type="button" data-key="ArrowLeft">Gauche</button><button class="btn plein" type="button" data-key="Enter">Valider</button></div></div>`}
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]:not(.tenirBtn)');if(k&&!k.disabled){vibrer(15);envoyer({a:'clic',k:k.dataset.k});return}
+  const t=e.target.closest('[data-key]');if(t){vibrer(15);envoyer({a:'touche',k:t.dataset.key});return}
+  const d=e.target.closest('[data-doc]');if(d){envoyer({a:'doc',k:d.dataset.doc})}});
+/* saisie : chaque caractère tapé part comme une touche, puis le champ se vide */
+document.addEventListener('input',e=>{if(e.target.id!=='saisie')return;const v=e.target.value;e.target.value='';for(const ch of v)envoyer({a:'touche',k:ch})});
+document.addEventListener('keydown',e=>{if(e.target.id!=='saisie')return;if(e.key==='Enter'||e.key==='Backspace'){e.preventDefault();envoyer({a:'touche',k:e.key})}});
+
+/* ---------- maintenir un poste ---------- */
+const tenus=new Set();
+function brancherTenir(b){const k=b.dataset.k;
+  const on=e=>{e.preventDefault();if(tenus.has(k))return;tenus.add(k);b.classList.add('on');vibrer(20);envoyer({a:'tenir',k,on:true});try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{if(!tenus.has(k))return;tenus.delete(k);b.classList.remove('on');envoyer({a:'tenir',k,on:false})};
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+function relacherTout(){for(const k of tenus)envoyer({a:'tenir',k,on:false});tenus.clear()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)relacherTout()});
+function majJauges(tn){const el=$('#jauges');if(!el)return;
+  el.innerHTML=`${tn.profondeur!=null?`<div class="grandNombre">${esc(tn.profondeur)} m</div>`:''}${(tn.jauges||[]).map(j=>`<div class="jauge"><span>${esc(j.l)}</span><div class="barre"><div class="zone" style="left:${j.zone[0]}%;width:${j.zone[1]-j.zone[0]}%"></div><div class="aig ${j.v<j.zone[0]||j.v>j.zone[1]?'mal':''}" style="left:${Math.max(0,Math.min(100,j.v))}%"></div></div></div>`).join('')}${tn.consigne?`<p class="consigne ${esc(tn.etat||'')}">${esc(tn.consigne)}</p>`:''}`}
+
+/* ---------- pavé tactile ---------- */
+const pave=$('#pave');let pts=new Map(),acc={dx:0,dy:0,def:0},raf=0,glisse=false,appuiT=0,depart=null,bouge=0,attrape=false;
+function flush(){raf=0;if(acc.dx||acc.dy){envoyer({a:'pv',dx:Math.round(acc.dx),dy:Math.round(acc.dy)});acc.dx=acc.dy=0}if(acc.def){envoyer({a:'pdef',dy:Math.round(acc.def)});acc.def=0}}
+const planif=()=>{if(!raf)raf=requestAnimationFrame(flush)};
+pave.addEventListener('pointerdown',e=>{e.preventDefault();pave.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){depart={x:e.clientX,y:e.clientY,t:Date.now()};bouge=0;clearTimeout(appuiT);
+    appuiT=setTimeout(()=>{if(bouge<8&&pts.size===1&&!glisse){glisse=true;pave.classList.add('glisse');pave.textContent='Objet attrapé : glissez, puis levez le doigt';vibrer(40);envoyer({a:'pbas'})}},420)}
+  else clearTimeout(appuiT)});
+pave.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(pts.size>=2){acc.def+=dy/pts.size;planif();return}
+  bouge+=Math.hypot(dx,dy);acc.dx+=dx;acc.dy+=dy;planif()});
+const fin=e=>{if(!pts.has(e.pointerId))return;const n=pts.size;pts.delete(e.pointerId);clearTimeout(appuiT);flush();
+  if(n===1){if(glisse){glisse=false;pave.classList.remove('glisse');pave.textContent='Pavé tactile';envoyer({a:'phaut'})}
+    else if(depart&&bouge<10&&Date.now()-depart.t<350){vibrer(12);envoyer({a:'ptap'})}}};
+pave.addEventListener('pointerup',fin);pave.addEventListener('pointercancel',fin);
+$('#bClic').addEventListener('click',()=>{vibrer(12);envoyer({a:'ptap'})});
+$('#bTenirClic').addEventListener('click',e=>{attrape=!attrape;e.currentTarget.setAttribute('aria-pressed',attrape);e.currentTarget.classList.toggle('on',attrape);e.currentTarget.textContent=attrape?'Lâcher':'Attraper';envoyer({a:attrape?'pbas':'phaut'})});
+
+/* ---------- toast et lecteur ---------- */
+let tT=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),5000)}
+function lire(titre,html){$('#lTitre').textContent=titre;$('#lCorps').innerHTML=html;$('#lecteur').hidden=false;$('#lecteur .corps').scrollTop=0;$('#lFermer').focus()}
+$('#lFermer').addEventListener('click',()=>{$('#lecteur').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lecteur').hidden)$('#lecteur').hidden=true});
+
+initRejoindre();
+})();
+</script>
+</body>
+</html>
