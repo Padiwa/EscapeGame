@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Nuit du Phare de Kerroc’h — Escape game à 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Special+Elite&family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#120f0d;--panel:#1c1815;--panel2:#25201b;--line:#3a3028;--gold:#c9a45c;--gold2:#e6c886;--cream:#f3e8d0;--ink:#2b2219;--muted:#9a8f80;--red:#b5483a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#2c2219 0%,#120f0d 65%) fixed;color:var(--cream);font-family:'EB Garamond',Georgia,serif;font-size:18px;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+/* header */
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(10,8,6,.75);backdrop-filter:blur(4px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-family:'Playfair Display';font-size:21px;color:var(--gold2)}
+.brand small{display:block;font-family:'EB Garamond';font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+.spacer{flex:1}
+.timer{font-family:'Special Elite';font-size:28px;color:var(--gold2);padding:2px 14px;border:1px solid var(--gold);border-radius:4px;min-width:118px;text-align:center}
+.timer.low{color:#ff8a72;border-color:#ff8a72;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:4px;transition:.15s}
+.btn:hover{background:var(--gold);color:#1a1410}
+.btn.solid{background:var(--gold);color:#1a1410;font-weight:600}
+.btn.solid:hover{background:var(--gold2)}
+.btn.ghost{border-color:#4a3f35;color:var(--muted)}
+.btn.ghost:hover{background:#2c251f;color:var(--cream)}
+.btn.big{font-size:20px;padding:12px 26px}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--muted)}
+/* layout */
+.layout{display:grid;grid-template-columns:1fr 290px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:6px 6px 0 0;font-family:'Playfair Display'}
+.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
+.tab.locked{opacity:.45}
+.tab.accuse{color:#ffb4a6;border-color:var(--red)}
+.room{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:24px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.room:before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,164,92,.15);border-radius:4px;pointer-events:none}
+.room h2{color:var(--gold2);margin:0 0 4px;font-size:30px}
+.room .desc{color:#c8bba6;font-style:italic;margin:0 0 20px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.obj{background:rgba(0,0,0,.25);border:1px solid #3d342b;border-radius:8px;padding:16px 10px 12px;text-align:center;color:var(--cream);transition:.18s;position:relative}
+.obj:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45);background:rgba(201,164,92,.06)}
+.obj svg{width:66px;height:66px;display:block;margin:0 auto 8px;color:var(--gold)}
+.obj .lbl{font-size:16px;line-height:1.2}
+.obj .badge{position:absolute;top:6px;right:8px;font-size:11px;font-family:'Special Elite';letter-spacing:.05em}
+.obj .badge.new{color:#1a1410;background:var(--gold2);padding:1px 6px;border-radius:3px}
+.obj.locked svg{color:#8b7a60}
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin:0 0 10px;color:var(--gold2);font-size:17px;letter-spacing:.03em}
+.inv{display:flex;flex-direction:column;gap:6px}
+.inv button{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #3d342b;color:var(--cream);padding:6px 8px;border-radius:6px;text-align:left}
+.inv button:hover{border-color:var(--gold)}
+.inv svg{width:28px;height:28px;color:var(--gold);flex:none}
+.empty{color:var(--muted);font-style:italic;font-size:15px}
+textarea{width:100%;min-height:150px;background:#f3e8d0;color:var(--ink);border:none;border-radius:3px;padding:10px;font-family:'Caveat';font-size:21px;line-height:1.25;resize:vertical;background-image:repeating-linear-gradient(transparent 0 25px,#d8c7a3 25px 26px)}
+.tip{font-size:15px;color:var(--muted);font-style:italic}
+.accuseBtn{width:100%;margin-top:4px;border-color:var(--red)!important;color:#ffcabf!important}
+.accuseBtn:hover{background:var(--red)!important;color:#fff!important}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(5,4,3,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--gold);border-radius:8px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:26px 28px;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+.modal.wide{max-width:960px}
+.xclose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:26px;line-height:1}
+.xclose:hover{color:var(--gold2)}
+.mtitle{margin:0 0 6px;color:var(--gold2);font-size:26px;padding-right:30px}
+.mdesc{color:#cdbfa8;font-style:italic;margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* paper */
+.paper{background:linear-gradient(170deg,#f8efdb,#eadbb8);color:var(--ink);padding:26px 30px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 70px rgba(130,90,30,.28);font-family:'Special Elite',monospace;font-size:17px;line-height:1.55;transform:rotate(-.5deg);margin:6px 0 10px}
+.paper.r2{transform:rotate(.6deg)}
+.paper h4{font-family:'Playfair Display';font-size:22px;margin:0 0 10px;text-align:center}
+.hand{font-family:'Caveat',cursive;font-size:27px;line-height:1.35}
+.hand.sm{font-size:24px}.hand.xs{font-size:21px}
+.right{text-align:right}.center{text-align:center}
+.lines p{margin:0}
+.typed p{margin:0 0 10px}
+.typed b{font-family:'EB Garamond';font-size:18px}
+.stamp{display:inline-block;border:2px solid #9b2b20;color:#9b2b20;padding:2px 10px;transform:rotate(-6deg);font-family:'Special Elite';letter-spacing:.1em}
+table.reg{width:100%;border-collapse:collapse;font-size:15px}
+table.reg td,table.reg th{border-bottom:1px dashed #a79470;padding:6px 4px;text-align:left;vertical-align:top}
+.prog{font-family:'EB Garamond';font-size:19px}
+.prog .t{display:inline-block;width:62px;font-family:'Special Elite';color:#7a2e1f}
+.prog p{margin:0 0 8px}
+/* locks */
+.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;background:#0f0c0a;border:1px solid #4a3f35;border-radius:8px;padding:4px}
+.wheel.cur{border-color:var(--gold2);box-shadow:0 0 12px rgba(230,200,134,.35)}
+.wheel button{background:none;border:none;color:var(--gold);font-size:18px;padding:4px 14px}
+.wheel button:hover{color:var(--gold2)}
+.wheel .ch{font-family:'Special Elite';font-size:38px;width:52px;text-align:center;color:var(--cream);background:linear-gradient(#2b241e,#46392c,#2b241e);border-radius:4px;padding:4px 0;cursor:pointer}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lockmsg{text-align:center;color:#ff9b88;min-height:24px;margin-top:8px}
+.hintline{text-align:center;color:var(--muted);font-size:15px;font-style:italic}
+/* piano */
+.staff{width:100%;height:auto;display:block}
+.pianoGrid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+@media(max-width:760px){.pianoGrid{grid-template-columns:1fr}}
+.keys{display:flex;justify-content:center;margin:18px auto 8px;background:#0b0907;padding:10px 10px 14px;border-radius:6px;border-top:6px solid #3b2a1c;max-width:560px}
+.key{flex:1;height:150px;background:linear-gradient(#fffdf6,#e9e1cf);border:1px solid #333;border-radius:0 0 6px 6px;margin:0 1px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#3a2d20;font-family:'EB Garamond';font-size:17px;transition:background .08s}
+.key:active,.key.hit{background:linear-gradient(#e6c886,#c9a45c)}
+.played{text-align:center;font-family:'Special Elite';color:var(--gold2);min-height:26px;letter-spacing:.05em}
+/* torn letter */
+.strips{display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto}
+.strip{background:linear-gradient(170deg,#f8efdb,#e8d8b4);color:var(--ink);font-family:'Caveat';font-size:24px;line-height:1.3;padding:16px 26px;cursor:pointer;transition:.15s;box-shadow:0 6px 14px rgba(0,0,0,.5);clip-path:polygon(0 6px,4% 0,9% 5px,15% 1px,22% 6px,30% 2px,37% 5px,45% 0,52% 6px,60% 1px,68% 5px,75% 0,83% 6px,90% 2px,96% 5px,100% 0,100% calc(100% - 5px),95% 100%,89% calc(100% - 6px),82% calc(100% - 1px),74% calc(100% - 6px),66% 100%,58% calc(100% - 5px),50% calc(100% - 1px),42% calc(100% - 6px),34% 100%,26% calc(100% - 5px),18% calc(100% - 1px),10% calc(100% - 6px),4% 100%,0 calc(100% - 4px))}
+.strip p{margin:0}
+.strip.sel{outline:3px solid var(--gold2);filter:brightness(1.08) drop-shadow(0 0 8px #e6c886)}
+.strip.done{cursor:default;margin-top:-4px}
+/* globe */
+.globewrap{display:flex;justify-content:center}
+.globewrap svg{width:min(340px,80vw);height:auto}
+.hs{fill:rgba(230,200,134,0);stroke:transparent;cursor:pointer;transition:.15s}
+.hs:hover{fill:rgba(230,200,134,.25);stroke:#e6c886;stroke-dasharray:4 3}
+/* coop */
+.coop{display:flex;align-items:center;gap:16px;margin:22px 0}
+.latch{width:130px;height:130px;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:none;background:#0f0c0a;transition:.1s;cursor:pointer}
+.latch b{font-family:'Special Elite';font-size:46px;color:var(--gold2)}
+.latch span{font-size:14px;color:var(--muted);text-align:center;padding:0 6px}
+.latch.on{background:var(--gold);transform:scale(.95)}
+.latch.on b,.latch.on span{color:#1a1410}
+.cbar{flex:1;height:18px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:#0f0c0a}
+#cfill{height:100%;width:0;background:linear-gradient(90deg,#c9a45c,#fff1c8)}
+/* loupe */
+.micro{font-size:4px;filter:blur(.6px);color:#5a4a36;letter-spacing:0;line-height:1;user-select:none}
+.lens{margin:12px auto 0;width:260px;height:260px;border-radius:50%;border:10px solid #2b2219;box-shadow:0 0 0 3px #c9a45c,inset 0 0 30px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.6);background:#f4ead2;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Caveat';font-size:23px;color:var(--ink);line-height:1.2}
+.cipher{font-family:'Special Elite';font-size:30px;letter-spacing:.18em;text-align:center;margin:14px 0;color:#1d1610}
+.abc{font-family:'Special Elite';font-size:14px;letter-spacing:.32em;text-align:center;border-top:1px solid #a79470;padding-top:8px;color:#5a4a36;word-break:break-all}
+/* accusation */
+.q{margin:0 0 18px}
+.q h4{margin:0 0 8px;font-family:'Playfair Display';color:var(--gold2);font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #4a3f35;border-radius:6px;padding:10px;cursor:pointer;background:rgba(0,0,0,.2);font-size:16px}
+.opt:hover{border-color:var(--gold)}
+.opt input{accent-color:#c9a45c;margin-top:4px}
+.opt:has(input:checked){border-color:var(--gold2);background:rgba(201,164,92,.12)}
+/* intro / end */
+.screen{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at center,#2c2219 0%,#0b0907 75%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+.screenInner{max-width:760px;width:100%;text-align:center}
+.deco{color:var(--gold);letter-spacing:.5em;font-size:14px}
+.screen h1{font-size:clamp(34px,6vw,58px);color:var(--gold2);margin:8px 0 2px;line-height:1.05}
+.screen .sub{font-family:'Special Elite';color:var(--muted);letter-spacing:.1em;margin-bottom:24px}
+.story{text-align:left}
+.rules{text-align:left;border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:rgba(0,0,0,.3);margin:18px 0;font-size:17px}
+.rules li{margin:4px 0}
+.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.names input{background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:10px 14px;border-radius:4px;font:inherit;width:230px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:12px 20px;border-radius:6px;opacity:0;transition:.3s;z-index:40;max-width:min(560px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stat{border:1px solid var(--gold);border-radius:8px;padding:10px 20px;min-width:150px}
+.stat b{display:block;font-family:'Special Elite';font-size:28px;color:var(--gold2)}
+.hintbox{border-left:3px solid var(--gold);padding:8px 14px;margin:10px 0;background:rgba(201,164,92,.07)}
+@keyframes glowIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.diamondWrap svg{width:200px;height:auto;animation:glowIn 1s ease-out;filter:drop-shadow(0 0 25px rgba(120,170,255,.7))}
+
+:root{--gold:#d8b45e;--gold2:#f0d89a}
+body{background:radial-gradient(ellipse at top,#16303a 0%,#060d11 65%) fixed}
+.room{background:linear-gradient(180deg,#14262d,#0c171c)}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.flags div{text-align:center;font-family:'Special Elite';font-size:15px}
+.flags svg{width:66px;height:44px;display:block;margin:0 auto 2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tide td,.tide th{text-align:center}
+.jugs{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:14px 0}
+.jug{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:8px;border-radius:8px;border:2px solid transparent}
+.jug.sel{border-color:var(--gold2);background:rgba(216,180,94,.1)}
+.jug b{font-family:'Special Elite';color:var(--gold2)}
+.jug span{font-size:13px;color:var(--muted)}
+.sel3{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media(max-width:700px){.sel3{grid-template-columns:repeat(2,1fr)}}
+.sel3 label{display:block;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;text-align:center;margin-bottom:4px}
+.sel3 select{width:100%;background:#0a1418;color:var(--cream);border:1px solid var(--gold);border-radius:4px;padding:8px;font:inherit}
+.rh svg{width:100%;display:block;border:2px solid #24414b;border-radius:6px;background:#050b0e}
+.polybe{border-collapse:collapse;margin:8px auto}
+.polybe td,.polybe th{width:38px;height:34px;border:1px solid #8a7a5a;text-align:center;font-family:'Special Elite'}
+.polybe th{color:#7a2e1f;border:none}
+.logpage{min-height:300px}
+.chart svg{width:100%;display:block;background:#e9dfc2}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">La Nuit du Phare de Kerroc’h<small>Finistère · 16 novembre 1923</small></div>
+  <div class="spacer"></div>
+  <div class="timer" id="timer">45:00</div>
+  <button class="btn" data-act="hints">💡 Indice</button>
+  <button class="btn ghost" data-act="restart">↺</button>
+</header>
+
+<div class="layout">
+  <main><div class="tabs" id="tabs"></div><section class="room" id="room"></section></main>
+  <aside class="side">
+    <div class="card"><h3>Les gardiens de relève</h3><div id="team" style="font-size:17px"></div><p class="tip" style="margin:8px 0 0">Rien n’est indiqué sur les cadenas. Chaque mauvais essai coûte 20 secondes.</p></div>
+    <div class="card"><h3>Inventaire</h3><div class="inv" id="inv"></div></div>
+    <div class="card"><h3>Carnet de notes</h3><textarea id="notes" placeholder="Codes, heures, soupçons…"></textarea></div>
+  </aside>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div></div>
+
+<div class="screen" id="intro" style="background:radial-gradient(ellipse at center,#16303a 0%,#03070a 75%)">
+  <div class="screenInner">
+    <div class="deco">⚓ ◆ ⚓</div>
+    <h1>La Nuit du Phare<br>de Kerroc’h</h1>
+    <div class="sub">FINISTÈRE · 16 NOVEMBRE 1923 · 22H15 · TEMPÊTE</div>
+    <div class="paper story"><p style="margin-top:0">Ce soir à 20h41, le sémaphore a signalé que le phare de Kerroc’h s’était éteint. Le gardien, Yann Le Bihan, ne répond plus. On vous a débarqués sur l’îlot en pleine tempête, comme gardiens de relève.</p>
+    <p>À <b>23 heures</b>, le vapeur <i>Ville-de-Morlaix</i> doit passer au ras des récifs avec deux cents passagers à bord. Sans le feu, il ira droit sur les rochers. Cet hiver, chaque épave de la côte a été pillée…</p>
+    <p style="margin-bottom:0">Vous avez <b>45 minutes</b> pour rallumer le phare avec <b>son vrai signal</b>, retrouver le gardien et démasquer le naufrageur.</p></div>
+    <ul class="rules">
+      <li>⚓ Coopératif, <b>2 joueurs, un seul écran</b>. Niveau : <b>très difficile</b>.</li>
+      <li>🔒 <b>Les cadenas sont muets</b> : à vous de trouver d’où vient chaque code. Un mauvais essai coûte <b>20 secondes</b>.</li>
+      <li>📖 Certains documents ont plusieurs pages, et un même document peut servir plusieurs fois.</li>
+      <li>🎶 Final à deux, en rythme. Montez le son.</li>
+      <li>✏️ Papier et crayon <b>indispensables</b>.</li>
+    </ul>
+    <div class="names"><input id="n1" maxlength="18" placeholder="Gardien·ne n°1"><input id="n2" maxlength="18" placeholder="Gardien·ne n°2"></div>
+    <button class="btn solid big" data-act="start">Débarquer sur l’îlot</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="end" style="background:radial-gradient(ellipse at center,#16303a 0%,#03070a 75%)"><div class="screenInner" id="endInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const TOTAL=45*60,KEY='kerroch_v1';
+const $=s=>document.querySelector(s);
+function fresh(){return {p1:'',p2:'',start:0,penalty:0,flags:{},hints:{},hintsUsed:0,room:'logement',notes:'',seen:{},end:0,wrong:0,jug:[8,0,0],res:0}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||fresh();
+const F=()=>S.flags;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* audio */
+let AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dur=1,type='sine',vol=.2,when=0){const c=ac();if(!c)return;const t=c.currentTime+when;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur)}
+function sfx(k){if(k==='ok')[523,659,784].forEach((f,i)=>tone(f,.5,'sine',.16,i*.09));else if(k==='bad'){tone(110,.35,'square',.07);tone(98,.4,'square',.05,.08)}else if(k==='win')[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.9,'sine',.15,i*.13));else if(k==='click')tone(1800,.04,'square',.04);else if(k==='clack')tone(320,.12,'square',.08)}
+
+/* utils */
+let toastT;
+function toast(m,ms=4500){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function remaining(){if(!S.start)return TOTAL;const now=S.end||Date.now();return Math.round(TOTAL-(now-S.start)/1000-S.penalty)}
+function fmt(s){const n=s<0;s=Math.abs(s);return (n?'−':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function pen(sec){S.penalty+=sec;save();tick()}
+function tick(){const r=remaining();const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<300&&!S.end);
+  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('🚢 23 heures… Temps écoulé ! Vous pouvez finir l’enquête hors chrono.',7000)}}
+setInterval(tick,500);
+
+/* modal */
+let MA={},modalKey=null,onCloseCb=null;
+function modal(html,o={}){MA={};modalKey=null;onCloseCb=o.onClose||null;$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0}
+function closeModal(){$('#overlay').classList.add('hidden');MA={};modalKey=null;if(onCloseCb){const c=onCloseCb;onCloseCb=null;c()}}
+function doc(title,html,desc,wide){modal(`<h3 class="mtitle">${title}</h3>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`,{wide})}
+
+
+
+/* icons */
+const sv=b=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">${b}</svg>`;
+const I={
+telegram:sv(`<rect x="8" y="14" width="48" height="36" rx="2"/><path d="M14 24h36M14 30h28M14 36h32M14 42h20"/><path d="M14 18h12" stroke-width="3"/>`),
+logbook:sv(`<path d="M12 10h34a6 6 0 016 6v38H18a6 6 0 01-6-6z"/><path d="M12 48a6 6 0 016-6h34"/><path d="M22 18l6 6M28 18l-6 6M34 20h12M22 30h24" stroke-opacity=".8"/>`),
+tide:sv(`<rect x="10" y="8" width="44" height="48" rx="2"/><path d="M14 30q6-10 12 0t12 0 12 0" /><path d="M16 44h32M16 50h20" stroke-opacity=".6"/>`),
+chart:sv(`<rect x="6" y="10" width="52" height="44" rx="2"/><path d="M6 24h52M6 38h52M20 10v44M34 10v44M48 10v44" stroke-opacity=".35"/><path d="M14 46q8-10 16-4t14-12" /><circle cx="30" cy="30" r="3" fill="currentColor"/>`),
+envelope:sv(`<rect x="8" y="16" width="48" height="34" rx="2"/><path d="M8 18l24 18 24-18"/><path d="M40 40h10v6H40z" fill="#2b4a8b"/>`),
+safe:sv(`<rect x="10" y="10" width="44" height="44" rx="3"/><circle cx="32" cy="32" r="10"/><path d="M32 24v4M32 36v4M24 32h4M36 32h4"/>`),
+trap:sv(`<rect x="8" y="22" width="48" height="30"/><path d="M8 32h48M8 42h48" stroke-opacity=".5"/><circle cx="32" cy="37" r="4"/><path d="M28 22v-6h8v6" />`),
+stairs:sv(`<path d="M8 56h12V44h12V32h12V20h12V8"/><path d="M8 56V44M20 44V32M32 32V20M44 20V8" stroke-opacity=".4"/>`),
+book:sv(`<path d="M32 16c-6-4-16-5-22-3v38c6-2 16-1 22 3 6-4 16-5 22-3V13c-6-2-16-1-22 3z"/><path d="M32 16v38"/><path d="M38 24l8-4M38 30l8-4M14 24l10 2" stroke-opacity=".7"/>`),
+flags:sv(`<path d="M12 8v50"/><rect x="14" y="10" width="20" height="12" fill="#c0392b" stroke="none"/><rect x="14" y="24" width="20" height="12" fill="#f1c40f" stroke="none"/><rect x="14" y="38" width="20" height="12" fill="#2b5aa8" stroke="none"/>`),
+window:sv(`<rect x="12" y="8" width="40" height="48" rx="20"/><path d="M32 8v48M12 32h40" stroke-opacity=".6"/><path d="M40 16v30" stroke-width="1.5"/><rect x="41" y="18" width="6" height="4" fill="#c0392b" stroke="none"/><rect x="41" y="24" width="6" height="4" fill="#2b5aa8" stroke="none"/>`),
+register:sv(`<rect x="10" y="20" width="44" height="24" rx="3"/><path d="M18 20v-6h28v6"/><path d="M18 30h4M26 30h10M40 30h4" stroke-width="3"/>`),
+lantern:sv(`<path d="M24 14h16l4 8v24l-4 6H24l-4-6V22z"/><path d="M28 8h8v6"/><path d="M32 26q4 6 0 12q-4-6 0-12" fill="#f1c40f" stroke="#f1c40f"/>`),
+door:sv(`<path d="M16 58V12h32v46z"/><path d="M10 58h44"/><rect x="22" y="18" width="20" height="14" rx="1" stroke-opacity=".6"/><circle cx="42" cy="38" r="2.5"/>`),
+keeper:sv(`<circle cx="32" cy="18" r="8"/><path d="M14 56c2-14 8-22 18-22s16 8 18 22"/><path d="M20 40l24 10M44 40l-24 10" stroke="#c0a060"/>`),
+oil:sv(`<path d="M20 18h24v38H20z"/><path d="M26 18v-8h12v8"/><path d="M20 34h24" stroke-opacity=".5"/><path d="M50 26q4 6 0 12" stroke="#f1c40f"/>`),
+valve:sv(`<path d="M8 36h48" stroke-width="6"/><circle cx="32" cy="36" r="8"/><path d="M32 28v-12M24 16h16" stroke-width="3"/><path d="M50 44q2 6 -2 10" stroke="#f1c40f"/>`),
+rope:sv(`<path d="M12 50c10-30 30-30 40 0" stroke-width="4"/><path d="M16 42c8 4 24 4 32 0" stroke-dasharray="3 3"/>`),
+card:sv(`<rect x="10" y="12" width="44" height="40" rx="2"/><path d="M10 20h44M10 28h44M10 36h44M10 44h44M18 12v40M26 12v40M34 12v40M42 12v40M50 12v40" stroke-opacity=".4"/>`),
+key:sv(`<circle cx="18" cy="32" r="10"/><circle cx="18" cy="32" r="4"/><path d="M28 32h28M48 32v8M54 32v6"/>`),
+mantle:sv(`<path d="M24 50V22q8-10 16 0v28z" fill="currentColor" fill-opacity=".2"/><path d="M24 30h16M24 38h16M24 46h16" stroke-opacity=".6"/>`),
+dial:sv(`<circle cx="32" cy="32" r="22"/><path d="M32 32l12-10"/><path d="M32 10v4M54 32h-4M32 54v-4M10 32h4"/><circle cx="32" cy="32" r="3" fill="currentColor"/>`),
+burner:sv(`<path d="M22 54h20l-4-14H26z"/><path d="M28 40V30h8v10"/><path d="M32 30q6-8 0-18q-6 10 0 18" fill="#f1c40f" stroke="#f1c40f"/>`),
+lamp:sv(`<path d="M24 16h16v8H24z"/><path d="M22 24h20l-2 22H24z"/><path d="M26 46h12v8H26z"/><path d="M32 30v8" stroke="#f1c40f"/>`),
+note:sv(`<path d="M12 18l36-6 4 30-36 8z"/><path d="M18 26l24-4M19 32l22-3M20 38l14-2" stroke-opacity=".7"/>`)
+};
+
+/* ---------- signal flags ---------- */
+const FL={R:'#c0392b',Y:'#f1c40f',B:'#2b5aa8',W:'#fafafa',K:'#1a1a1a'};
+const FLAG={
+A:`<rect width="30" height="40" fill="${FL.W}"/><path d="M30 0H60L45 20L60 40H30Z" fill="${FL.B}"/>`,
+B:`<path d="M0 0H60L45 20L60 40H0Z" fill="${FL.R}"/>`,
+C:`<rect width="60" height="40" fill="${FL.B}"/><rect y="8" width="60" height="24" fill="${FL.W}"/><rect y="16" width="60" height="8" fill="${FL.R}"/>`,
+D:`<rect width="60" height="40" fill="${FL.Y}"/><rect y="10" width="60" height="20" fill="${FL.B}"/>`,
+E:`<rect width="60" height="20" fill="${FL.B}"/><rect y="20" width="60" height="20" fill="${FL.R}"/>`,
+F:`<rect width="60" height="40" fill="${FL.W}"/><path d="M30 2L58 20L30 38L2 20Z" fill="${FL.R}"/>`,
+H:`<rect width="30" height="40" fill="${FL.W}"/><rect x="30" width="30" height="40" fill="${FL.R}"/>`,
+I:`<rect width="60" height="40" fill="${FL.Y}"/><circle cx="30" cy="20" r="11" fill="${FL.K}"/>`,
+K:`<rect width="30" height="40" fill="${FL.Y}"/><rect x="30" width="30" height="40" fill="${FL.B}"/>`,
+L:`<rect width="60" height="40" fill="${FL.Y}"/><rect x="30" width="30" height="20" fill="${FL.K}"/><rect y="20" width="30" height="20" fill="${FL.K}"/>`,
+M:`<rect width="60" height="40" fill="${FL.B}"/><path d="M0 0L60 40M60 0L0 40" stroke="${FL.W}" stroke-width="9"/>`,
+N:`<rect width="60" height="40" fill="${FL.W}"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>(r+c)%2?'':`<rect x="${c*15}" y="${r*10}" width="15" height="10" fill="${FL.B}"/>`).join('')).join('')}`,
+P:`<rect width="60" height="40" fill="${FL.B}"/><rect x="20" y="12" width="20" height="16" fill="${FL.W}"/>`,
+R:`<rect width="60" height="40" fill="${FL.R}"/><rect x="25" width="10" height="40" fill="${FL.Y}"/><rect y="15" width="60" height="10" fill="${FL.Y}"/>`,
+S:`<rect width="60" height="40" fill="${FL.W}"/><rect x="20" y="12" width="20" height="16" fill="${FL.B}"/>`,
+T:`<rect width="20" height="40" fill="${FL.R}"/><rect x="20" width="20" height="40" fill="${FL.W}"/><rect x="40" width="20" height="40" fill="${FL.B}"/>`,
+U:`<rect width="60" height="40" fill="${FL.W}"/><rect width="30" height="20" fill="${FL.R}"/><rect x="30" y="20" width="30" height="20" fill="${FL.R}"/>`,
+V:`<rect width="60" height="40" fill="${FL.W}"/><path d="M0 0L60 40M60 0L0 40" stroke="${FL.R}" stroke-width="9"/>`,
+W:`<rect width="60" height="40" fill="${FL.B}"/><rect x="10" y="7" width="40" height="26" fill="${FL.W}"/><rect x="21" y="14" width="18" height="12" fill="${FL.R}"/>`,
+X:`<rect width="60" height="40" fill="${FL.W}"/><rect x="25" width="10" height="40" fill="${FL.B}"/><rect y="15" width="60" height="10" fill="${FL.B}"/>`,
+Z:`<path d="M0 0L30 20L0 40Z" fill="${FL.K}"/><path d="M0 0H60L30 20Z" fill="${FL.Y}"/><path d="M60 0V40L30 20Z" fill="${FL.B}"/><path d="M0 40H60L30 20Z" fill="${FL.R}"/>`};
+const flag=(l,w=66,h=44)=>`<svg viewBox="0 0 60 40" width="${w}" height="${h}">${FLAG[l]}<rect width="60" height="40" fill="none" stroke="#555" stroke-width=".8"/></svg>`;
+
+/* ---------- documents ---------- */
+const LOG=[
+`<p class="hand xs right" style="margin:0">— page 1 —</p><p style="margin:0"><b>2 novembre.</b> Vent d’ouest, force 6. Manchons de rechange livrés.</p><p style="margin:0">Changé encore le code de mon coffre. Désormais : l’heure de la basse mer du soir, à Kerroc’h, le jour même. Au moins, ça m’obligera à relire l’annuaire tous les jours !</p><p style="margin:0"><b>8 novembre.</b> Le Ti-Corentin a encore confondu le feu de Roc’h Du avec le nôtre sur la carte. Il faudra qu’il apprenne à lire les longitudes.</p>`,
+`<p class="hand xs right" style="margin:0">— page 2 —</p><p style="margin:0"><b>12 novembre.</b> Troisième épave pillée sur la côte cet hiver. Des feux de naufrageurs ont été vus sur la grève.</p><p style="margin:0"><b>15 novembre.</b> Hissé le mot de passe de la cave sur la drisse du mât, du haut vers le bas. Corentin n’y comprendra rien, lui qui ne sait pas lire les pavillons.</p><p style="margin:0">Mon carnet secret est caché sous la lampe tempête de la chambre de veille. Ma grille est dans mon coffre.</p>`,
+`<p class="hand xs right" style="margin:0">— page 3 —</p><p style="margin:0"><b>16 novembre.</b> Tempête qui se lève. Corentin part en congé par le bateau de 17h.</p><p style="margin:0">17h52 — Feu allumé.</p><p style="margin:0">19h05 — Soizic monte la soupe par la chaussée. Elle repart à 19h25.</p><p style="margin:0">19h40 — Corne de brume essayée, tout va bien.</p><p style="margin:0">20h10 — Du bruit en bas, à la cave… Je descends voir.</p><p style="margin:0;color:#7a2e1f">(la page s’arrête là)</p>`];
+const D={
+telegram:()=>doc('Ordre de relève',`<div class="paper typed" style="background:linear-gradient(#efe6c4,#e2d4a8)"><h4>PONTS ET CHAUSSÉES — SERVICE DES PHARES</h4><p style="font-size:14px">Brest, le 16 novembre 1923, 21h50</p>
+<p style="margin:0">FEU DE KERROC’H ÉTEINT DEPUIS 20H41 STOP GARDIEN LE BIHAN SANS RÉPONSE STOP RALLUMER AVEC LA CARACTÉRISTIQUE RÉGLEMENTAIRE ET RIEN D’AUTRE STOP UN FEU ERRONÉ EST AUSSI DANGEREUX QU’UN FEU ÉTEINT STOP VAPEUR VILLE-DE-MORLAIX AU RAS DES RÉCIFS À 23H STOP</p></div>`,'Remis par le patron du canot qui vous a débarqués.'),
+journal:()=>{let p=2;modal(`<h3 class="mtitle">Journal du gardien</h3><p class="mdesc">Ouvert sur la table de la cuisine, à la dernière page écrite.</p><div class="paper hand sm logpage" id="lg"></div><div class="row"><button class="btn" data-act="pp">◀ Page précédente</button><button class="btn" data-act="np">Page suivante ▶</button></div>`);
+  const draw=()=>{$('#lg').innerHTML=LOG[p]};MA.pp=()=>{p=Math.max(0,p-1);draw()};MA.np=()=>{p=Math.min(2,p+1);draw()};draw()},
+annuaire:()=>doc('Annuaire des marées — Brest, novembre 1923',`<div class="paper typed" style="font-size:15px"><table class="reg tide"><tr><th>Date</th><th colspan="2">Pleine mer</th><th colspan="2">Basse mer</th><th>Coef.</th></tr><tr><th></th><th>matin</th><th>soir</th><th>matin</th><th>soir</th><th></th></tr>
+<tr><td>Jeu. 15</td><td>00h09</td><td>12h28</td><td>06h21</td><td>18h36</td><td>88</td></tr>
+<tr><td>Ven. 16</td><td>00h51</td><td>13h12</td><td>07h04</td><td>19h22</td><td>94</td></tr>
+<tr><td>Sam. 17</td><td>01h33</td><td>13h55</td><td>07h48</td><td>20h06</td><td>97</td></tr></table>
+<p style="font-size:13px;margin:10px 0 0"><b>Ports secondaires :</b> Le Conquet, ajouter 10 min · Kerroc’h, ajouter 25 min · Roc’h Du, retrancher 5 min.</p>
+<p style="font-size:13px;margin:4px 0 0"><b>Chaussée de Kerroc’h :</b> praticable à pied de 1 h 15 avant à 1 h 15 après la basse mer. Au-delà, la mer la recouvre très vite.</p></div>`,'Accroché à un clou, près du baromètre.',true),
+carte:()=>{const X=lo=>40+(8-lo)*60,Y=la=>300-(la-40)*45;let o=`<svg viewBox="0 0 560 340">`;
+  for(let lo=0;lo<=8;lo++){o+=`<line x1="${X(lo)}" y1="20" x2="${X(lo)}" y2="300" stroke="#7a6a4a" stroke-width=".6" stroke-dasharray="3 3"/><text x="${X(lo)}" y="318" text-anchor="middle" font-family="Special Elite" font-size="12" fill="#2b2219">4°0${lo}'</text>`}
+  for(let la=40;la<=46;la++){o+=`<line x1="40" y1="${Y(la)}" x2="520" y2="${Y(la)}" stroke="#7a6a4a" stroke-width=".6" stroke-dasharray="3 3"/><text x="34" y="${Y(la)+4}" text-anchor="end" font-family="Special Elite" font-size="12" fill="#2b2219">48°${la}'</text>`}
+  o+=`<path d="M40 22 Q120 60 160 30 L200 22 Z" fill="#c9b78a"/><path d="M40 300 L40 210 Q90 230 110 200 Q150 260 220 250 Q230 290 300 300Z" fill="#c9b78a" stroke="#7a6a4a"/><text x="70" y="285" font-family="Playfair Display" font-style="italic" font-size="16" fill="#2b2219">Côte</text>`;
+  o+=`<path d="M${X(5)} ${Y(43)} Q${X(5.6)} ${Y(42)} 140 235" stroke="#7a6a4a" stroke-width="3" stroke-dasharray="2 4" fill="none"/><text x="${X(5.6)+6}" y="${Y(42)+8}" font-family="Caveat" font-size="15" fill="#2b2219">chaussée</text>`;
+  [[5,43,'Kerroc’h'],[2,45,'Roc’h Du']].forEach(([lo,la,n])=>{o+=`<circle cx="${X(lo)}" cy="${Y(la)}" r="11" fill="#e9dfc2" stroke="#2b2219"/><path d="M${X(lo)-4} ${Y(la)+6}L${X(lo)} ${Y(la)-9}L${X(lo)+4} ${Y(la)+6}Z" fill="#2b2219"/><path d="M${X(lo)} ${Y(la)-9} l12 -10" stroke="#c0392b" stroke-width="2"/><text x="${X(lo)+14}" y="${Y(la)+18}" font-family="Playfair Display" font-size="15" fill="#2b2219">${n}</text>`});
+  ['M 300 140 l8 4 l-6 6 z','M 380 200 l10 2 l-4 8z','M 230 100 l8 6 l-8 4z','M 450 120 l6 8 l-10 0z'].forEach(d=>o+=`<path d="${d}" fill="#2b2219"/>`);
+  o+=`<text x="300" y="130" font-family="Caveat" font-size="15" fill="#7a2e1f">récifs</text><path d="M500 40 v30 M495 50 l5 -10 l5 10" stroke="#2b2219" fill="none"/><text x="500" y="85" text-anchor="middle" font-family="Special Elite" font-size="12">N</text></svg>`;
+  doc('Carte marine',`<div class="paper chart" style="padding:10px">${o}<p class="hand xs center" style="margin:6px 0 0">Longitudes ouest (méridien de Greenwich).</p></div>`,'Punaisée au mur de la cuisine.',true)},
+enveloppe:()=>doc('Enveloppe du gendarme',`<div class="paper typed" style="font-size:15px"><h4>Premiers témoignages — bourg de Kerroc’h, 21h30</h4>
+<p><b>Soizic Le Goff, aubergiste :</b> « Comme chaque soir, j’ai monté la soupe au gardien. Je suis partie de l’auberge à 18h45, rentrée vers 19h45. Ensuite, j’ai servi six clients jusqu’à 23h. »</p>
+<p><b>Maël Kerhervé, pêcheur :</b> « Je n’ai pas bougé du café du port de 19h à 22h. Demandez au patron. »</p>
+<p><b>Le patron du café :</b> « Maël ? Il était là, oui… Sauf qu’il est sorti une petite heure, vers 19h50, “voir son bateau”. Il est revenu vers 20h50, trempé jusqu’aux genoux. »</p>
+<p><b>L’abbé Prigent :</b> « De 20h à 21h, j’étais au chevet de la veuve Le Du, à la pointe. Vers 20h, j’ai vu une lanterne avancer sur la chaussée vers le phare. Vers 20h45, elle revenait. »</p>
+<p style="margin:0"><b>Note :</b> aucun bateau n’est sorti du port ce soir, avec cette mer. Le canot de Corentin Guéguen, l’aide-gardien, est resté amarré.</p></div>`,'Remise par le gendarme sur le quai, avant votre départ.',true),
+pavillons:()=>doc('Code international des signaux',`<div class="paper" style="padding:16px"><div class="flags">${Object.keys(FLAG).map(l=>`<div>${flag(l)}${l}</div>`).join('')}</div></div>`,'Planche encadrée au mur de la chambre de veille.',true),
+fenetre:()=>doc('Par la fenêtre',`<svg viewBox="0 0 400 420" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:200px 200px 6px 6px;border:8px solid #24414b">
+<rect width="400" height="420" fill="#1c2e36"/>${[...Array(40)].map((_,i)=>`<path d="M${(i*53)%400} ${(i*97)%420} l-6 14" stroke="#7a9aa8" stroke-opacity=".35"/>`).join('')}
+<rect x="0" y="350" width="400" height="70" fill="#2a3a30"/><line x1="200" y1="20" x2="200" y2="360" stroke="#5a4a3a" stroke-width="7"/><line x1="206" y1="30" x2="206" y2="330" stroke="#aaa" stroke-width="1.2"/>
+${['B','R','U','M','E'].map((l,i)=>`<g transform="translate(207 ${40+i*56}) skewY(${i%2?3:-3})">${FLAG[l]}</g>`).join('')}
+<text x="200" y="400" text-anchor="middle" font-family="Special Elite" font-size="14" fill="#b8c8cf">le mât de signaux, sous la pluie</text></svg>`,'La vitre ruisselle. Dehors, dans la tempête, un mât de signaux.'),
+registre:()=>doc('Registre du télégraphe',`<div class="paper typed" style="font-size:15px"><table class="reg"><tr><th>Heure</th><th>Message</th></tr>
+<tr><td>17h20</td><td>Sémaphore : avis de tempête, force 9.</td></tr>
+<tr><td>20h15</td><td>De Brest, Corentin Guéguen au gardien : « Bien arrivé. Rentre demain par le bateau de 8h. »</td></tr>
+<tr><td>20h41</td><td>Sémaphore : FEU DE KERROC’H ÉTEINT. Répondez !</td></tr>
+<tr><td>21h05</td><td>Sémaphore : Répondez ! Répondez !</td></tr></table></div>`,'À côté de l’appareil Morse.'),
+livre:()=>doc('Livre des feux — Côtes du Finistère',`<div class="paper typed" style="font-size:14px"><p style="margin:0 0 8px"><i>La colonne des noms a été arrachée. Il ne reste que les positions et les caractéristiques.</i></p><table class="reg">
+<tr><th>Position</th><th>Feu</th><th>Signal de brume</th></tr>
+<tr><td>48°45' N — 4°02' W</td><td>2 éclats rouges groupés, toutes les 10 s</td><td>1 son</td></tr>
+<tr><td>48°41' N — 4°03' W</td><td>2 éclats blancs groupés, toutes les 15 s</td><td>3 sons</td></tr>
+<tr><td>48°43' N — 4°05' W</td><td>3 éclats blancs groupés, toutes les 15 s</td><td>2 sons</td></tr>
+<tr><td>48°43' N — 4°03' W</td><td>3 éclats verts groupés, toutes les 20 s</td><td>2 sons</td></tr>
+<tr><td>48°44' N — 4°06' W</td><td>4 éclats blancs groupés, toutes les 20 s</td><td>1 son</td></tr>
+<tr><td>48°34' N — 4°05' W</td><td>1 éclat blanc, toutes les 5 s</td><td>2 sons</td></tr></table></div>`,'Un gros registre relié de toile, sur l’étagère.',true),
+carnet:()=>doc('Carnet secret du gardien',`<div class="paper"><p class="hand xs" style="margin:0 0 8px">Pour la porte d’en haut :</p><p style="font-family:'Special Elite';font-size:24px;letter-spacing:.12em;text-align:center;margin:0">33 13 35 44 15 14 35 15</p><p style="font-family:'Special Elite';font-size:24px;letter-spacing:.12em;text-align:center;margin:6px 0 0">15 22 45 34 15</p></div>`,'Glissé sous le socle de la lampe tempête.'),
+grille:()=>doc('Carte de la grille',`<div class="paper"><table class="polybe"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${[1,2,3,4,5].map(r=>`<tr><th>${r}</th>${'<td></td>'.repeat(5)}</tr>`).join('')}</table>
+<p class="hand xs center" style="margin:6px 0 0">D’abord, le nom de ce que je garde. Puis le reste de l’alphabet, dans l’ordre, sans J et sans répéter de lettre.<br>Ligne d’abord, colonne ensuite.</p></div>`,'Dans le coffre du gardien.'),
+gardien:()=>doc('Yann Le Bihan',`<div class="center" style="color:var(--gold)">${I.keeper.replace('<svg','<svg width="100"')}</div><div class="paper typed"><p>Le gardien est étendu au pied de l’escalier de la cave, ligoté, une bosse sur le crâne. Il respire, mais ne reprend pas connaissance.</p><p>Ses liens : une ligne de pêche en chanvre goudronné, nouée d’un nœud de pêcheur.</p><p style="margin:0">Dans sa poche de vareuse : un <b>manchon</b> neuf pour le brûleur.</p></div>`),
+purge:()=>doc('Robinet de purge',`<div class="paper typed"><p>Le tuyau qui monte le pétrole à la lanterne a été purgé : le robinet est grand ouvert, et une flaque grasse s’étale sur les dalles.</p><p style="margin:0">La lampe là-haut n’a plus une goutte. Il faudra lui remonter du pétrole : <b>exactement 4 litres</b>, ni plus ni moins, d’après la plaque du brûleur.</p></div>`)
+};
+
+/* ---------- locks (silent, -20 s) ---------- */
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',DIG='0123456789';
+function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
+  modal(`<h3 class="mtitle">${o.title}</h3><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée. Mauvais essai : −20 s.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
+  const draw=()=>{$('#wheels').innerHTML=v.map((x,i)=>`<div class="wheel ${i===cur?'cur':''}"><button data-act="up" data-i="${i}">▲</button><div class="ch" data-act="sel" data-i="${i}">${cs[x]}</div><button data-act="dn" data-i="${i}">▼</button></div>`).join('')};
+  const check=()=>{if(v.map(x=>cs[x]).join('')===o.answer){sfx('ok');closeModal();o.ok()}else{sfx('bad');pen(20);const w=$('#wheels');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');$('#lockmsg').textContent='Le mécanisme résiste. (−20 s)'}};
+  MA.up=t=>{const i=+t.dataset.i;v[i]=(v[i]+1)%cs.length;cur=i;draw()};MA.dn=t=>{const i=+t.dataset.i;v[i]=(v[i]-1+cs.length)%cs.length;cur=i;draw()};MA.sel=t=>{cur=+t.dataset.i;draw()};MA.tryit=check;
+  modalKey=e=>{const k=e.key.length===1?e.key.toUpperCase():e.key;const ix=cs.indexOf(k);
+    if(k.length===1&&ix>=0){v[cur]=ix;cur=Math.min(cur+1,o.len-1);draw();e.preventDefault()}else if(k==='Backspace'||k==='ArrowLeft'){cur=Math.max(0,cur-1);draw();e.preventDefault()}
+    else if(k==='ArrowRight'){cur=Math.min(o.len-1,cur+1);draw()}else if(k==='ArrowUp'){v[cur]=(v[cur]+1)%cs.length;draw();e.preventDefault()}else if(k==='ArrowDown'){v[cur]=(v[cur]-1+cs.length)%cs.length;draw();e.preventDefault()}else if(k==='Enter')check()};
+  draw()}
+
+/* ---------- jugs ---------- */
+const CAP=[8,5,3],JN=['Bidon','Mesure','Mesure'];
+function jugSVG(v,cap,w){const H=cap*18+10,lvl=v/cap;return `<svg viewBox="0 0 ${w} ${H+4}" width="${w}" height="${H+4}"><rect x="2" y="2" width="${w-4}" height="${H}" rx="5" fill="#0a1418" stroke="#d8b45e" stroke-width="2"/><rect x="5" y="${2+H-3-(H-6)*lvl}" width="${w-10}" height="${(H-6)*lvl}" rx="3" fill="#c79a2e" opacity=".85"/>${[...Array(cap)].map((_,i)=>`<line x1="${w-14}" x2="${w-4}" y1="${2+H-3-(H-6)*(i+1)/cap}" y2="${2+H-3-(H-6)*(i+1)/cap}" stroke="#d8b45e" stroke-opacity=".5"/>`).join('')}</svg>`}
+function petrole(){
+  if(F().petrole)return doc('Réserve de pétrole','<p>Le réservoir de la lanterne a reçu ses 4 litres exactement.</p>');
+  let sel=-1;
+  modal(`<h3 class="mtitle">Réserve de pétrole</h3><p class="mdesc">Un bidon plein de 8 litres et deux mesures vides, de 5 et 3 litres, sans graduation intermédiaire. Le réservoir de la lanterne doit recevoir <b>exactement 4 litres</b>. Cliquez sur un récipient, puis sur celui où verser.</p>
+  <div class="jugs" id="jg"></div><div class="row"><button class="btn ghost" data-act="jr">Tout reverser dans le bidon</button></div><div class="lockmsg" id="jmsg" style="color:var(--muted)"></div>`);
+  const draw=()=>{$('#jg').innerHTML=S.jug.map((v,i)=>`<div class="jug ${sel===i?'sel':''}" data-act="jg" data-i="${i}">${jugSVG(v,CAP[i],[90,70,60][i])}<b>${v} L</b><span>${JN[i]} ${CAP[i]} L</span></div>`).join('')+`<div class="jug ${sel===3?'sel':''}" data-act="jg" data-i="3">${jugSVG(S.res,10,80).replace(/<line[^>]*>/g,'')}<b>${S.res?S.res+' L':'vide'}</b><span>Réservoir de la lanterne</span></div>`};
+  MA.jg=t=>{const i=+t.dataset.i;if(sel<0){if(i===3)return;sel=i}else if(sel===i){sel=-1}else{if(i===3){S.res+=S.jug[sel];S.jug[sel]=0;
+        if(S.res>4){sfx('bad');pen(60);$('#jmsg').textContent='Trop de pétrole ! Le réservoir déborde, il faut tout vidanger et recommencer. (−1 min)';S.jug=[8,0,0];S.res=0}
+        else if(S.res===4){sfx('ok');F().petrole=true;save();setTimeout(()=>{closeModal();render();toast('🛢️ Le réservoir de la lanterne contient exactement 4 litres.',5000)},700)}}
+      else{const m=Math.min(S.jug[sel],CAP[i]-S.jug[i]);S.jug[sel]-=m;S.jug[i]+=m;sfx('click')}sel=-1;save()}draw()};
+  MA.jr=()=>{S.jug=[8,0,0];if(S.res<4)S.res=0;save();draw()};draw()}
+
+/* ---------- characteristic ---------- */
+function cadran(){
+  if(F().carac)return doc('Cadran de caractéristique','<p>Réglé : 3 éclats blancs groupés, toutes les 15 secondes. Brume : 2 sons.</p>');
+  modal(`<h3 class="mtitle">Cadran de caractéristique</h3><p class="mdesc">Le mécanisme d’occultation tourne autour de la lampe. Une plaque gravée : « Régler sur la caractéristique de CE phare. Toute erreur sera signalée par le sémaphore. »</p>
+  <div class="sel3"><div><label>Couleur</label><select id="c0"><option>—</option><option>blanc</option><option>rouge</option><option>vert</option></select></div>
+  <div><label>Éclats par groupe</label><select id="c1"><option>—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+  <div><label>Période</label><select id="c2"><option>—</option><option>5 s</option><option>10 s</option><option>15 s</option><option>20 s</option></select></div>
+  <div><label>Sons de brume</label><select id="c3"><option>—</option><option>1</option><option>2</option><option>3</option></select></div></div>
+  <div class="row"><button class="btn solid" data-act="cset">Verrouiller le réglage</button></div><div class="lockmsg" id="cmsg"></div>`,{wide:true});
+  MA.cset=()=>{const v=[0,1,2,3].map(i=>$('#c'+i).value).join('|');if(v==='blanc|3|15 s|2'){F().carac=true;save();sfx('ok');closeModal();render();toast('⚙️ Le mécanisme est réglé sur la caractéristique de Kerroc’h.',5000)}
+    else{sfx('bad');pen(60);$('#cmsg').textContent='Le sémaphore clignote aussitôt : « Caractéristique erronée ! Un navire pourrait se croire ailleurs ! » (−1 min)'}}}
+
+/* ---------- rhythm coop ---------- */
+const NOTES_=(()=>{const n=[];for(let k=0;k<5;k++)[0,.65,1.3].forEach(d=>n.push({t:2+k*5+d,l:0}));[[3.4,4.6],[13.4,14.6],[23.4,24.6]].forEach(p=>p.forEach(t=>n.push({t:t,l:1})));return n.sort((a,b)=>a.t-b.t)})();
+const DUR=26.5,WIN=.2,NEED=.8;let rOn=false,rt0=0,hits=0,miss=0,extra=0,st=[];
+function allumer(){
+  if(F().allume)return doc('Le feu','<p>Le phare de Kerroc’h brille à nouveau sur la mer.</p>');
+  if(!F().manchon||!F().petrole||!F().carac){const m=[];if(!F().manchon)m.push('le brûleur n’a pas de manchon');if(!F().petrole)m.push('le réservoir est vide');if(!F().carac)m.push('le mécanisme n’est pas réglé');return doc('Allumer le feu',`<p>Impossible pour l’instant : ${m.join(', ')}.</p>`)}
+  modal(`<h3 class="mtitle">Allumer le feu</h3><p class="mdesc">Le mouvement d’horlogerie est cassé : il faudra faire les premiers cycles <b>à la main</b>, le temps que le mécanisme prenne son élan. ${esc(S.p1)} actionne l’écran d’occultation (les <b>éclats</b>). ${esc(S.p2)} actionne la <b>corne de brume</b>. Appuyez quand chaque signal passe sur la ligne dorée.</p>
+  <div class="rh"><svg viewBox="0 0 600 180" id="rh"></svg></div><div class="jolt" id="rmsg">Prêts…</div>
+  <div class="row"><button class="btn solid" data-act="rgo">Commencer</button></div>
+  <div class="ctrls" style="display:flex;justify-content:space-between;margin-top:8px"><button class="btn big" id="ra">A — Éclat<br><small>${esc(S.p1)}</small></button><button class="btn big" id="rl">L — Corne<br><small>${esc(S.p2)}</small></button></div>`,{wide:true,onClose:()=>{rOn=false}});
+  $('#ra').addEventListener('pointerdown',e=>{e.preventDefault();rhit(0)});$('#rl').addEventListener('pointerdown',e=>{e.preventDefault();rhit(1)});
+  MA.rgo=()=>{rOn=true;rt0=performance.now();hits=0;miss=0;extra=0;st=NOTES_.map(()=>0);requestAnimationFrame(rLoop)};drawR(0)}
+function drawR(t){const svg=$('#rh');if(!svg)return;const X=nt=>110+(nt-t)*110;let o=`<rect width="600" height="180" fill="#050b0e"/><line x1="0" y1="55" x2="600" y2="55" stroke="#24414b"/><line x1="0" y1="135" x2="600" y2="135" stroke="#24414b"/><line x1="110" y1="10" x2="110" y2="170" stroke="#f0d89a" stroke-width="3"/>
+  <text x="10" y="40" font-family="Special Elite" font-size="12" fill="#f0d89a">ÉCLATS (A)</text><text x="10" y="120" font-family="Special Elite" font-size="12" fill="#9fc4ff">CORNE (L)</text>`;
+  NOTES_.forEach((n,i)=>{const x=X(n.t);if(x<-20||x>620)return;const y=n.l?135:55,c=st[i]===1?'#5fcf7a':st[i]===2?'#ff6b55':(n.l?'#9fc4ff':'#f0d89a');o+=n.l?`<rect x="${x-14}" y="${y-14}" width="28" height="28" rx="6" fill="${c}"/>`:`<circle cx="${x}" cy="${y}" r="14" fill="${c}"/>`});
+  svg.innerHTML=o}
+function rLoop(now){if(!rOn)return;const t=(now-rt0)/1000;NOTES_.forEach((n,i)=>{if(!st[i]&&t>n.t+WIN){st[i]=2;miss++}});drawR(t);
+  const m=$('#rmsg');if(m){m.className='jolt';m.textContent=`Réussis : ${hits} / ${NOTES_.length} · ratés : ${miss} · coups de trop : ${extra}`}
+  if(t>DUR){rOn=false;const score=(hits-extra*.5)/NOTES_.length;if(score>=NEED){F().allume=true;save();sfx('win');render();
+      modal(`<h3 class="mtitle center">Le phare brille !</h3><div class="center" style="color:#f1c40f;margin:10px 0">${I.lantern.replace('<svg','<svg width="130"')}</div><p class="center">Trois éclats blancs, toutes les quinze secondes. Au large, le <i>Ville-de-Morlaix</i> corrige sa route et s’éloigne des récifs.</p><p class="center"><b>Reste à démasquer le naufrageur.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Démasquer le naufrageur</button></div>`)}
+    else{sfx('bad');if(m){m.className='jolt go';m.textContent=`Le mécanisme cale (${Math.round(Math.max(0,score)*100)} % de signaux justes, il en faut 80 %). Recommencez !`}}return}
+  requestAnimationFrame(rLoop)}
+function rhit(l){if(!rOn)return;const t=(performance.now()-rt0)/1000;let best=-1,bd=9;NOTES_.forEach((n,i)=>{if(n.l===l&&!st[i]){const d=Math.abs(n.t-t);if(d<bd){bd=d;best=i}}});
+  if(best>=0&&bd<=WIN){st[best]=1;hits++;tone(l?110:880,l?.4:.08,l?'sawtooth':'sine',l?.08:.12)}else{extra++;sfx('click')}}
+
+/* ---------- accusation ---------- */
+const Q=[
+ {k:'who',t:'Qui a éteint le phare ?',o:[['s','Soizic Le Goff, l’aubergiste'],['m','Maël Kerhervé, le pêcheur'],['a','L’abbé Prigent'],['c','Corentin Guéguen, l’aide-gardien']],a:'m'},
+ {k:'how',t:'Comment est-il venu au phare ?',o:[['a','Par bateau, en pleine tempête'],['b','À pied, par la chaussée, à marée basse'],['c','Il était caché au phare depuis l’après-midi'],['d','Par le canot de Corentin']],a:'b'},
+ {k:'lie',t:'Quel mensonge l’a trahi ?',o:[['a','Être resté au café de 19h à 22h'],['b','Être rentré à l’auberge vers 19h45'],['c','Être à Brest depuis le bateau de 17h'],['d','Être au chevet de la veuve Le Du']],a:'a'},
+ {k:'win',t:'Ce soir, entre quelles heures pouvait-on traverser la chaussée à pied ?',o:[['a','De 18h07 à 20h37'],['b','De 18h32 à 21h02'],['c','De 18h52 à 21h22'],['d','De 05h49 à 08h19']],a:'b'}];
+function accuse(){
+  modal(`<h3 class="mtitle">Démasquer le naufrageur</h3><p class="mdesc">Le gendarme vient d’arriver par le canot de sauvetage. Exposez-lui vos conclusions. Chaque conclusion fausse coûte 3 minutes.</p>
+  ${Q.map(q=>`<div class="q"><h4>${q.t}</h4><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="row"><button class="btn solid big" data-act="verdict">J’accuse !</button></div><div class="lockmsg" id="accmsg"></div>`,{wide:true});
+  MA.verdict=()=>{const ans=Q.map(q=>{const c=document.querySelector(`input[name="${q.k}"]:checked`);return c?c.value:null});
+    if(ans.includes(null)){$('#accmsg').textContent='Répondez aux quatre questions.';return}
+    const bad=ans.filter((a,i)=>a!==Q[i].a).length;
+    if(!bad)win();else{pen(180);S.wrong++;save();sfx('bad');$('#accmsg').textContent=`Le gendarme fronce les sourcils : ${bad} conclusion${bad>1?'s':''} ne tien${bad>1?'nent':'t'} pas. (−3 min)`}}}
+function win(){S.end=S.end||Date.now();F().won=true;save();sfx('win');closeModal();
+  const r=remaining(),used=TOTAL-r;let g;
+  if(r<0)g='Gardiens tenaces : le vapeur a eu chaud, mais l’affaire est résolue !';else if(S.hintsUsed<=2&&used<35*60)g='Gardiens de légende';else if(S.hintsUsed<=5)g='Fins limiers';else g='Gardiens prometteurs';
+  $('#endInner').innerHTML=`<div class="deco">⚓ ◆ ⚓</div><h1>Le feu veille</h1><div class="sub">${esc(S.p1)} &amp; ${esc(S.p2)} · ${g.toUpperCase()}</div>
+  <div class="paper story"><p style="margin-top:0">Aucun bateau n’a pu sortir ce soir. Le visiteur de 20h est donc venu à pied, par la chaussée. Ce soir, elle était praticable de 18h32 à 21h02, puisque la basse mer de Brest à 19h22 tombe à 19h47 à Kerroc’h.</p>
+  <p><b>Maël Kerhervé</b> jurait ne pas avoir quitté le café. Le patron l’a pourtant vu sortir de 19h50 à 20h50, et revenir trempé jusqu’aux genoux, juste avant que la mer ne recouvre la chaussée. L’abbé a vu sa lanterne aller et revenir. C’est lui qui a assommé le gardien, l’a ligoté avec une ligne de pêche et a vidé le pétrole du feu. Son but : jeter le <i>Ville-de-Morlaix</i> sur les récifs et piller l’épave, comme les trois autres de l’hiver.</p>
+  <p style="margin-bottom:0">Yann Le Bihan s’est réveillé à l’aube avec une belle migraine. La première chose qu’il a vue, par la fenêtre : son phare, qui tournait toujours.</p></div>
+  <div class="stats"><div class="stat"><b>${fmt(Math.max(0,Math.round((S.end-S.start)/1000)))}</b>temps réel</div><div class="stat"><b>${S.hintsUsed}</b>indice${S.hintsUsed>1?'s':''}</div><div class="stat"><b>${fmt(r)}</b>chrono restant</div></div>
+  <button class="btn" data-act="restartYes">Rejouer</button>`;
+  $('#end').classList.remove('hidden')}
+
+/* ---------- hints ---------- */
+const P={
+ cof:{t:'Le coffre',ok:()=>!F().coffre,h:['Le gardien a noté quelque part comment il choisit le code de son coffre. Le journal a plusieurs pages.','Basse mer du soir, à Kerroc’h, le jour même : l’annuaire donne les heures de Brest. Lisez ses notes de bas de page, et regardez la date de l’ordre de relève.','16 novembre : 19h22 + 25 min = 19h47 → 1947.']},
+ cave:{t:'La trappe de la cave',ok:()=>F().coffre&&!F().cave,h:['Le journal du gardien (page 2) dit où il a « écrit » le mot de passe de la cave. Il faut monter à la chambre de veille.','Le mât, vu par la fenêtre, porte des pavillons, à lire de haut en bas avec la planche du code international.','B-R-U-M-E → BRUME.']},
+ lant:{t:'La porte de la lanterne',ok:()=>F().coffre&&!F().lanterne,h:['Le carnet secret (sous la lampe tempête) est chiffré avec la grille du coffre. Il faut d’abord la remplir.','Ce que le gardien garde : un PHARE. Grille : PHARE / BCDFG / IKLMN / OQSTU / VWXYZ. Chaque nombre = ligne puis colonne.','LANTERNE ECUME → ECUME.']},
+ pet:{t:'Le pétrole',ok:()=>F().cave&&!F().petrole,h:['Avec 8, 5 et 3 litres, on peut isoler 4 litres en transvasant plusieurs fois. Rien ne vous oblige à tout verser d’un coup dans le réservoir.','Une méthode : 8→5, 5→3, 3→8, 5→3, 8→5, 5→3. La mesure de 5 L contient alors 4 litres.','Versez ensuite la mesure de 5 L (4 litres) dans le réservoir.']},
+ car:{t:'La caractéristique du feu',ok:()=>F().lanterne&&!F().carac,h:['Le Livre des feux n’a plus de noms, seulement des positions. La carte marine de la cuisine donne la position de Kerroc’h… à condition de bien la lire.','Les longitudes OUEST augmentent vers la gauche de la carte. Kerroc’h est à 48°43’ N et 4°05’ W (Roc’h Du, c’est l’autre phare).','Blanc · 3 éclats · 15 s · 2 sons.']},
+ rh:{t:'Allumer le feu',ok:()=>F().manchon&&F().petrole&&F().carac&&!F().allume,h:['Chacun ne s’occupe que de sa ligne : ronds dorés pour ${esc(S.p1)} (A), carrés bleus pour ${esc(S.p2)} (L). Appuyez au moment où le signal touche la ligne dorée, pas avant. Les éclats viennent par trois, la corne par deux.']},
+ acc:{t:'Le naufrageur',ok:()=>F().allume&&!F().won,h:['Aucun bateau n’est sorti : le visiteur du soir est venu à pied. Calculez quand la chaussée était praticable, puis vérifiez les alibis de l’enveloppe du gendarme.','Basse mer à Kerroc’h à 19h47, donc chaussée praticable de 18h32 à 21h02. La lanterne a été vue à 20h et à 20h45. Qui était absent à ce moment-là, et revenu mouillé ?','Maël · à pied par la chaussée · il dit être resté au café · 18h32–21h02.']}};
+const COST=[90,90,240];
+function hints(sel){MA={};const av=Object.keys(P).filter(k=>P[k].ok());
+  if(!av.length){modal('<h3 class="mtitle">💡 Indices</h3><p>Aucune énigme en cours.</p>');return}
+  const cur=sel&&av.includes(sel)?sel:(av.length===1?av[0]:null);
+  let h=`<h3 class="mtitle">💡 Indices</h3><p class="mdesc">Sur quelle énigme êtes-vous bloqués ?</p><div class="row" style="justify-content:flex-start">${av.map(k=>`<button class="btn ${k===cur?'solid':''}" data-act="pick" data-k="${k}">${P[k].t}</button>`).join('')}</div>`;
+  let rv=null;
+  if(cur){const H=P[cur].h.map(x=>x.replace(/\$\{esc\(S\.p1\)\}/g,esc(S.p1)).replace(/\$\{esc\(S\.p2\)\}/g,esc(S.p2))),lv=S.hints[cur]||0,free=H.length===1;
+    for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===2?'Solution':'Indice '+(i+1)}</b> — ${H[i]}</div>`;
+    if(lv<H.length){const c=free?0:COST[lv];h+=`<div class="row"><button class="btn ${lv===2?'':'solid'}" data-act="reveal">${lv===2?'Révéler la solution':'Révéler l’indice '+(lv+1)}${c?` (−${c%60?(c/60).toFixed(1).replace('.',','):c/60} min)`:''}</button></div>`}
+    else h+=`<p class="hintline">Plus d’indice pour cette énigme.</p>`;
+    rv=()=>{const c=free?0:COST[lv];S.hints[cur]=lv+1;if(c){S.penalty+=c;S.hintsUsed++}save();hints(cur)}}
+  modal(h);if(rv)MA.reveal=rv;MA.pick=t=>hints(t.dataset.k)}
+
+/* ---------- world ---------- */
+const ROOMS={logement:{n:'Logement du gardien',d:'Une cuisine basse, un poêle encore tiède, la pluie qui cingle les volets. Tout semble en ordre… sauf que le gardien n’est nulle part.'},
+ veille:{n:'Chambre de veille',d:'À mi-hauteur de la tour, la pièce où le gardien veille la nuit. Un appareil télégraphique, des étagères, une fenêtre ronde sur la tempête.'},
+ cave:{n:'La Cave',d:'Des marches humides, une odeur de pétrole à prendre à la gorge. Une forme est étendue au pied de l’escalier.'},
+ lanterne:{n:'La Lanterne',d:'Tout en haut. La grande lentille de verre, le brûleur éteint et, autour, le mécanisme d’occultation immobile. Le vent hurle contre les vitres.'}};
+const OBJ=[
+ {id:'telegram',r:'logement',n:'Ordre de relève',i:'telegram',o:D.telegram},
+ {id:'journal',r:'logement',n:'Journal du gardien',i:'logbook',o:D.journal},
+ {id:'annuaire',r:'logement',n:'Annuaire des marées',i:'tide',o:D.annuaire},
+ {id:'carte',r:'logement',n:'Carte marine',i:'chart',o:D.carte},
+ {id:'enveloppe',r:'logement',n:'Enveloppe du gendarme',i:'envelope',o:D.enveloppe},
+ {id:'coffre',r:'logement',n:'Coffre du gardien',i:'safe',lock:()=>!F().coffre,o:()=>F().coffre?doc('Coffre du gardien','<p>Ouvert. Vous y avez pris la clé de la tour et une carte quadrillée.</p>'):lock({title:'Coffre du gardien',desc:'Quatre chiffres.',cs:DIG,len:4,answer:'1947',ok:()=>{F().coffre=true;save();render();toast('🗝️ Dans le coffre : la <b>clé de la tour</b> et une <b>carte quadrillée</b>.',5000)}})},
+ {id:'grille',r:'logement',n:'Carte quadrillée',i:'card',show:()=>F().coffre,o:D.grille},
+ {id:'trappe',r:'logement',n:()=>F().cave?'Descendre à la cave':'Trappe de la cave',i:'trap',lock:()=>!F().cave,o:()=>F().cave?go('cave'):lock({title:'Trappe de la cave',desc:'Cinq lettres.',cs:AZ,len:5,answer:'BRUME',ok:()=>{F().cave=true;save();go('cave');toast('🔦 La trappe s’ouvre. Une odeur de pétrole monte de l’obscurité…')}})},
+ {id:'escalier',r:'logement',n:()=>F().coffre?'Monter dans la tour':'Porte de la tour',i:'stairs',lock:()=>!F().coffre,o:()=>F().coffre?go('veille'):doc('Porte de la tour','<p>Une porte de chêne bardée de fer, fermée à clé. Pas de cadenas : il faut la clé.</p>')},
+ {id:'livre',r:'veille',n:'Livre des feux',i:'book',o:D.livre},
+ {id:'pavillons',r:'veille',n:'Planche des pavillons',i:'flags',o:D.pavillons},
+ {id:'fenetre',r:'veille',n:'Fenêtre',i:'window',o:D.fenetre},
+ {id:'registre',r:'veille',n:'Registre du télégraphe',i:'register',o:D.registre},
+ {id:'lampe',r:'veille',n:'Lampe tempête',i:'lamp',o:()=>{F().carnetvu=true;save();D.carnet()}},
+ {id:'plant',r:'veille',n:()=>F().lanterne?'Monter à la lanterne':'Porte de la lanterne',i:'door',lock:()=>!F().lanterne,o:()=>F().lanterne?go('lanterne'):lock({title:'Porte de la lanterne',desc:'Cinq lettres.',cs:AZ,len:5,answer:'ECUME',ok:()=>{F().lanterne=true;save();go('lanterne');toast('🌬️ Vous débouchez dans la lanterne, battue par le vent.')}})},
+ {id:'gardien',r:'cave',n:'Le gardien',i:'keeper',o:()=>{if(!F().manchon){F().manchon=true;save();toast('Vous récupérez le <b>manchon</b> dans sa poche.')}D.gardien()}},
+ {id:'purge',r:'cave',n:'Robinet de purge',i:'valve',o:D.purge},
+ {id:'petrole',r:'cave',n:'Réserve de pétrole',i:'oil',o:petrole},
+ {id:'cadran',r:'lanterne',n:'Cadran de caractéristique',i:'dial',lock:()=>!F().carac,o:cadran},
+ {id:'bruleur',r:'lanterne',n:'Brûleur',i:'burner',o:()=>doc('Brûleur',`<p>Un brûleur à pétrole à manchon. ${F().manchon?'Vous y fixez le manchon neuf du gardien.':'Son manchon a été arraché : il en faut un neuf.'} ${F().petrole?'Le réservoir est plein.':'Le réservoir est vide.'}</p><p class="hintline">Plaque : « Réservoir : 4 litres exactement. »</p>`)},
+ {id:'feu',r:'lanterne',n:'Allumer le feu',i:'lantern',lock:()=>!F().allume,o:allumer}];
+const byId=id=>OBJ.find(o=>o.id===id);
+function openObj(id){if(id==='cleT')return doc('Clé de la tour',`<div class="center" style="color:var(--gold)">${I.key.replace('<svg','<svg width="110"')}</div>`);if(id==='man')return doc('Manchon',`<p>Un manchon neuf pour le brûleur de la lanterne.</p>`);
+  const o=byId(id);if(!o)return;S.seen[id]=1;save();o.o();render()}
+function go(r){const ok={logement:1,veille:F().coffre,cave:F().cave,lanterne:F().lanterne};if(!ok[r])return toast('🔒 C’est fermé.');S.room=r;save();closeModal();render()}
+function render(){
+  const tabs=[['logement',1],['veille',F().coffre],['cave',F().cave],['lanterne',F().lanterne]];
+  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:'🔒 ???'}</button>`).join('')+(F().allume&&!F().won?`<button class="tab accuse" data-act="accuse">⚖️ Le naufrageur</button>`:'');
+  const R=ROOMS[S.room];
+  $('#room').innerHTML=`<h2>${R.n}</h2><p class="desc">${R.d}</p><div class="grid">${OBJ.filter(o=>o.r===S.room&&(!o.show||o.show())).map(o=>{const L=o.lock&&o.lock();const nm=typeof o.n==='function'?o.n():o.n;
+    return `<button class="obj ${L?'locked':''}" data-act="obj" data-id="${o.id}">${L?'<span class="badge">🔒</span>':''}${I[o.i]}<div class="lbl">${nm}</div></button>`}).join('')}</div>`;
+  const inv=[];if(F().coffre)inv.push(['cleT','key','Clé de la tour']);if(F().manchon)inv.push(['man','mantle','Manchon de brûleur']);
+  $('#inv').innerHTML=(inv.length?inv.map(([id,ic,n])=>`<button data-act="obj" data-id="${id}">${I[ic]}<span>${n}</span></button>`).join(''):'<span class="empty">Vos poches sont vides.</span>')+(F().allume&&!F().won?`<button class="btn accuseBtn" data-act="accuse" style="justify-content:center;margin-top:6px">⚖️ Démasquer le naufrageur</button>`:'');
+  $('#team').innerHTML=`⚓ ${esc(S.p1)}<br>⚓ ${esc(S.p2)}`;
+  if(document.activeElement!==$('#notes'))$('#notes').value=S.notes||'';tick()}
+
+/* events */
+const ACT={obj:t=>openObj(t.dataset.id),tab:t=>go(t.dataset.r),close:closeModal,hints:()=>hints(),accuse,
+ start:()=>{S.p1=($('#n1').value.trim()||'Gardien 1');S.p2=($('#n2').value.trim()||'Gardien 2');S.start=Date.now();save();ac();$('#intro').classList.add('hidden');render();setTimeout(()=>openObj('telegram'),400)},
+ restart:()=>modal(`<h3 class="mtitle">Recommencer ?</h3><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`),
+ restartYes:()=>{S=fresh();save();closeModal();$('#end').classList.add('hidden');$('#intro').classList.remove('hidden');$('#n1').value='';$('#n2').value='';render()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const fn=MA[t.dataset.act]||ACT[t.dataset.act];if(fn)fn(t,e)});
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{if(rOn&&!e.repeat){const k=e.key.toLowerCase();if(k==='a'){rhit(0);e.preventDefault();return}if(k==='l'){rhit(1);e.preventDefault();return}}
+  if($('#overlay').classList.contains('hidden'))return;if(e.key==='Escape'){closeModal();return}if(modalKey)modalKey(e)});
+$('#notes').addEventListener('input',e=>{S.notes=e.target.value;save()});
+if(S.start)$('#intro').classList.add('hidden');
+render();if(F().won)win();
+})();
+</script>
+</body>
+</html>
