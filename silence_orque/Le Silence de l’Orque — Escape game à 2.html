@@ -3,254 +3,448 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le Silence de l’Orque — Escape game à 2</title>
+<title>Le Silence de l’Orque, escape game à deux</title>
+<meta name="description" content="1962, un sous-marin échoué par 118 mètres de fond au large de la Corse. Une enquête coopérative à deux joueurs, sur un seul écran, en 45 minutes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Special+Elite&family=Caveat:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&family=Caveat:wght@500;700&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060c11;--panel:#0d1820;--panel2:#13222d;--line:#22394a;--gold:#c9a253;--gold2:#ebcf8c;--sonar:#6fe3a0;--cream:#eef1ea;--ink:#1f2328;--muted:#8a9aa6;--red:#c4513f}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:radial-gradient(ellipse at top,#173244 0%,#060c11 65%) fixed;color:var(--cream);font-family:'Crimson Pro',Georgia,serif;font-size:19px;min-height:100vh}
-button{font:inherit;cursor:pointer}
-.hidden{display:none!important}
-h1,h2,h3{font-family:'Stardos Stencil',Impact,sans-serif;font-weight:700;letter-spacing:.02em}
-.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(5,10,14,.85);backdrop-filter:blur(4px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.brand{font-family:'Stardos Stencil';font-size:22px;color:var(--gold2)}
-.brand small{display:block;font-family:'Crimson Pro';font-size:12px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
-.spacer{flex:1}
-.o2{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;text-align:right;line-height:1.1}
-.timer{font-family:'Share Tech Mono',monospace;font-size:30px;color:var(--sonar);padding:2px 14px;border:1px solid var(--sonar);border-radius:4px;min-width:118px;text-align:center;text-shadow:0 0 8px rgba(111,227,160,.5)}
-.timer.low{color:#ff8a72;border-color:#ff8a72;animation:pulse 1s infinite;text-shadow:none}
-@keyframes pulse{50%{opacity:.55}}
-.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:4px;transition:.15s}
-.btn:hover{background:var(--gold);color:#12100a}
-.btn.solid{background:var(--gold);color:#12100a;font-weight:600}
-.btn.solid:hover{background:var(--gold2)}
-.btn.ghost{border-color:#33495a;color:var(--muted)}
-.btn.ghost:hover{background:#1a2b38;color:var(--cream)}
-.btn.big{font-size:21px;padding:12px 26px}
-.btn.sm{padding:4px 12px;font-size:17px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.layout{display:grid;grid-template-columns:1fr 290px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
-@media(max-width:900px){.layout{grid-template-columns:1fr}}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:6px 6px 0 0;font-family:'Stardos Stencil';font-size:17px}
-.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
-.tab.locked{opacity:.45}
-.tab.accuse{color:#ffb4a6;border-color:var(--red)}
-.room{background:linear-gradient(180deg,#1a2a35,#0f1a22);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:24px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 0 0 6px rgba(0,0,0,.15)}
-.room:before{content:"";position:absolute;inset:8px;border:1px dashed rgba(201,162,83,.18);border-radius:4px;pointer-events:none}
-.room:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle 4px at 14px 14px,#3a5464 98%,transparent),radial-gradient(circle 4px at calc(100% - 14px) 14px,#3a5464 98%,transparent),radial-gradient(circle 4px at 14px calc(100% - 14px),#3a5464 98%,transparent),radial-gradient(circle 4px at calc(100% - 14px) calc(100% - 14px),#3a5464 98%,transparent)}
-.room.red{background:linear-gradient(180deg,#3a1a18,#1c0d0c)}
-.room h2{color:var(--gold2);margin:0 0 4px;font-size:30px}
-.room .desc{color:#c3ccd1;font-style:italic;margin:0 0 20px;max-width:700px}
-.side{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
-.card h3{margin:0 0 10px;color:var(--gold2);font-size:17px;letter-spacing:.05em}
-.inv{display:flex;flex-direction:column;gap:6px}
-.inv button{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #2c4252;color:var(--cream);padding:6px 8px;border-radius:6px;text-align:left}
-.inv button:hover{border-color:var(--gold)}
-.inv svg{width:28px;height:28px;color:var(--gold);flex:none}
-.empty{color:var(--muted);font-style:italic;font-size:16px}
-textarea{width:100%;min-height:150px;background:#eef1ea;color:var(--ink);border:none;border-radius:3px;padding:10px;font-family:'Caveat';font-size:21px;line-height:1.25;resize:vertical;background-image:repeating-linear-gradient(transparent 0 25px,#c9d4da 25px 26px)}
-.tip{font-size:16px;color:var(--muted);font-style:italic}
-.accuseBtn{width:100%;margin-top:6px;border-color:var(--red)!important;color:#ffcabf!important;justify-content:center}
-.accuseBtn:hover{background:var(--red)!important;color:#fff!important}
-.overlay{position:fixed;inset:0;background:rgba(2,5,8,.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal{background:var(--panel);border:1px solid var(--gold);border-radius:8px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:26px 28px;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.7)}
-.modal.wide{max-width:960px}
-.modal.shaking{animation:shake .5s}
-.xclose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:26px;line-height:1}
-.xclose:hover{color:var(--gold2)}
-.mtitle{margin:0 0 6px;color:var(--gold2);font-size:25px;padding-right:30px}
-.mdesc{color:#c3ccd1;font-style:italic;margin:0 0 16px}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.paper{background:linear-gradient(170deg,#f3f0e4,#e2ddc8);color:var(--ink);padding:24px 28px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 60px rgba(90,90,60,.22);font-family:'Special Elite',monospace;font-size:16px;line-height:1.55;margin:6px 0 10px}
-.paper h4{font-family:'Stardos Stencil';font-size:20px;margin:0 0 10px;text-align:center}
-.tilt{transform:rotate(-.5deg)}.tilt2{transform:rotate(.6deg)}
-.hand{font-family:'Caveat',cursive;font-size:26px;line-height:1.32}
-.hand.sm{font-size:23px}
-.right{text-align:right}.center{text-align:center}
-.typed p{margin:0 0 9px}
-.typed b{font-family:'Crimson Pro';font-size:18px}
-.stamp{display:inline-block;border:2px solid #9b2b20;color:#9b2b20;padding:2px 10px;transform:rotate(-6deg);font-family:'Special Elite';letter-spacing:.1em}
-table.reg{width:100%;border-collapse:collapse;font-size:15px}
-table.reg td,table.reg th{border-bottom:1px dashed #9a9a80;padding:6px 4px;text-align:left;vertical-align:top}
-table.reg td:first-child{white-space:nowrap;color:#7a2e1f}
-.flags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:#4a3524;padding:18px;border:8px solid #2a1c12;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-.flags svg{width:76px;height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
-.fchart{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}
-.fchart div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
-.fchart svg{width:56px;height:auto}
-.fchart b{font-family:'Stardos Stencil';font-size:18px}
-.gauges{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
-.mano{text-align:center;font-family:'Special Elite';font-size:15px;color:var(--cream)}
-.mano svg{width:170px;height:auto}
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Terminal (deal 1/3, seed jeu-enqu-coop-ratif-2299·5f8ead1c·2026-11-16·r0) · redesign: full
+ * nav: a console strip over the compartment tabs, the clock is its one figure · signature: the illustrated compartment framed as a sonar console, every hotspot listed beneath with its state · states: new, examined, locked, low time, wrong code, empty pockets, sound off, surfaced, game won
+ * axes: dark/mono/chromatic-green · posture: committed · contrast: pass · scope: app · v2.0.0
+ * content colours: the signal flags, the open and shut valves, the red emergency light and the paper documents keep their own hues, they are clues */
+/* Hallmark · dismissed 23 · .depth is the live depth readout of the two-player surfacing game, phosphor like the sonar it sits beside */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: R, the scenes carry a full palette under a one-hue theme; the chrome stays phosphor-only so the art and the clue colours read as the only colour on screen */
+
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem; --text-4xl: 2.488rem; --text-front: 3.5rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --measure: 1360px; --side: 20rem;
+  --z-sticky: 200; --z-modal: 400; --z-screen: 450; --z-toast: 500;
+  --color-paper: oklch(12.5% 0.012 150); --color-paper-2: oklch(16% 0.016 150); --color-paper-3: oklch(20.5% 0.022 150);
+  --color-ink: oklch(94% 0.03 140); --color-ink-2: oklch(82% 0.05 142); --color-muted: oklch(68% 0.06 145);
+  --color-rule: oklch(27% 0.028 148); --color-rule-2: oklch(38% 0.045 146);
+  --color-accent: oklch(87% 0.2 142); --color-accent-ink: oklch(14% 0.02 150); --color-focus: oklch(87% 0.2 142);
+  --color-accent-wash: oklch(23% 0.06 145);
+  --color-scrim: oklch(8% 0.01 150 / 0.82);
+  --color-error: oklch(72% 0.16 30); --color-warn: oklch(84% 0.13 85);
+  --color-doc: oklch(92% 0.018 95); --color-doc-2: oklch(86% 0.022 92); --color-doc-ink: oklch(22% 0.012 250); --color-doc-rule: oklch(70% 0.03 95); --color-doc-red: oklch(42% 0.12 32);
+  --color-hand: oklch(30% 0.05 260);
+  --color-wood: oklch(36% 0.04 60); --color-wood-dark: oklch(24% 0.03 60);
+  --color-card: oklch(57% 0.07 70); --color-card-dark: oklch(40% 0.06 65); --color-card-mark: oklch(76% 0.06 75); --color-card-ink: oklch(24% 0.04 65);
+  --color-sonar-ground: oklch(17% 0.03 155);
+  --color-flag-blue: oklch(45% 0.15 260); --color-flag-red: oklch(53% 0.18 28); --color-flag-yellow: oklch(83% 0.17 92); --color-flag-white: oklch(97% 0.008 90); --color-flag-black: oklch(21% 0.005 250);
+  --color-alarm: oklch(59% 0.15 33); --color-alarm-glow: oklch(64% 0.23 30); --color-brass: oklch(72% 0.11 82); --color-brass-2: oklch(86% 0.09 85);
+  --color-art-01: oklch(14.6% 0.010 87);
+  --color-art-02: oklch(15.7% 0.019 19);
+  --color-art-03: oklch(15.8% 0.010 83);
+  --color-art-04: oklch(18.0% 0.008 83);
+  --color-art-05: oklch(19.0% 0.012 73);
+  --color-art-06: oklch(19.0% 0.017 204);
+  --color-art-07: oklch(19.7% 0.015 67);
+  --color-art-08: oklch(20.4% 0.029 259);
+  --color-art-09: oklch(22.9% 0.014 65);
+  --color-art-10: oklch(24.9% 0.052 267);
+  --color-art-11: oklch(26.1% 0.014 85);
+  --color-art-12: oklch(27.0% 0.046 25);
+  --color-art-13: oklch(27.4% 0.042 241);
+  --color-art-14: oklch(27.8% 0.022 238);
+  --color-art-15: oklch(28.4% 0.013 99);
+  --color-art-16: oklch(29.3% 0.060 265);
+  --color-art-17: oklch(29.4% 0.039 64);
+  --color-art-18: oklch(29.5% 0.093 260);
+  --color-art-19: oklch(29.8% 0.074 265);
+  --color-art-20: oklch(31.4% 0.008 200);
+  --color-art-21: oklch(33.1% 0.017 93);
+  --color-art-22: oklch(33.8% 0.023 234);
+  --color-art-23: oklch(33.9% 0.069 327);
+  --color-art-24: oklch(34.0% 0.059 37);
+  --color-art-25: oklch(34.8% 0.041 60);
+  --color-art-26: oklch(35.0% 0.060 263);
+  --color-art-27: oklch(35.3% 0.006 154);
+  --color-art-28: oklch(36.1% 0.034 66);
+  --color-art-29: oklch(37.1% 0.028 94);
+  --color-art-30: oklch(38.6% 0.055 130);
+  --color-art-31: oklch(39.8% 0.006 90);
+  --color-art-32: oklch(39.9% 0.083 37);
+  --color-art-33: oklch(40.1% 0.042 248);
+  --color-art-34: oklch(40.1% 0.018 103);
+  --color-art-35: oklch(44.6% 0.063 54);
+  --color-art-36: oklch(44.8% 0.033 89);
+  --color-art-37: oklch(46.2% 0.010 104);
+  --color-art-38: oklch(47.5% 0.051 84);
+  --color-art-39: oklch(51.2% 0.013 237);
+  --color-art-40: oklch(53.8% 0.031 160);
+  --color-art-41: oklch(56.9% 0.010 224);
+  --color-art-42: oklch(58.7% 0.043 80);
+  --color-art-43: oklch(59.0% 0.197 32);
+  --color-art-44: oklch(61.4% 0.014 233);
+  --color-art-45: oklch(65.4% 0.108 83);
+  --color-art-46: oklch(67.9% 0.015 232);
+  --color-art-47: oklch(71.7% 0.070 233);
+  --color-art-48: oklch(74.6% 0.012 218);
+  --color-art-49: oklch(78.5% 0.068 63);
+  --color-art-50: oklch(83.8% 0.082 73);
+  --color-art-51: oklch(86.3% 0.015 231);
+  --color-art-52: oklch(87.7% 0.041 79);
+  --color-art-53: oklch(90.1% 0.016 224);
+  --color-art-54: oklch(91.1% 0.094 84);
+  --color-art-55: oklch(93.0% 0.078 86);
+  --color-art-56: oklch(93.3% 0.018 93);
+  --font-mono: "Martian Mono", ui-monospace, monospace; --font-hand: "Caveat", cursive; --font-stencil: "Stardos Stencil", "Martian Mono", ui-monospace, monospace;
+  --stretch-display: 112.5%; --stretch-body: 87.5%; --tracking-display: -0.02em;
+}
+
+/* base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-rule-2) var(--color-paper); }
+body { margin: 0; min-height: 100dvh; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-mono); font-size: 1rem; font-stretch: var(--stretch-body); line-height: 1.65; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: var(--color-accent-wash); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-mono); font-weight: 500; font-stretch: var(--stretch-display); letter-spacing: var(--tracking-display); line-height: 1.12; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--color-ink); }
+p { margin: 0 0 var(--space-sm); text-wrap: pretty; }
+b, strong { font-weight: 700; }
+svg { display: block; }
+button, input, textarea { font: inherit; font-stretch: inherit; color: inherit; }
+button { cursor: pointer; }
+.hidden, [hidden] { display: none !important; }
+.right { text-align: right; }
+.center { text-align: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+/* buttons */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 40px; padding: 0 var(--space-md); border: 1px solid var(--color-ink-2); border-radius: 0; background: transparent; color: var(--color-ink); font-weight: 500; font-size: var(--text-sm); line-height: 1.2; text-align: center; transition: background-color var(--dur-micro) steps(1), color var(--dur-micro) steps(1), border-color var(--dur-micro) steps(1); }
+.btn::after { content: ""; position: absolute; inset: -2px 0; }
+.btn:hover { background: var(--color-paper-3); }
+.btn:active { background: var(--color-accent-wash); }
+.btn.solid { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.btn.solid:hover { background: var(--color-ink); border-color: var(--color-ink); }
+.btn.solid:active { background: var(--color-ink-2); }
+.btn.ghost { border-color: var(--color-rule-2); color: var(--color-muted); }
+.btn.ghost:hover { border-color: var(--color-ink-2); color: var(--color-ink); background: transparent; }
+.btn.big { min-height: 48px; padding-inline: var(--space-lg); font-size: var(--text-md); }
+.btn.sm { min-height: 36px; padding-inline: var(--space-sm); font-size: var(--text-sm); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; background: transparent; color: var(--color-muted); }
+
+/* masthead */
+.top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-paper); border-bottom: 1px solid var(--color-rule-2); }
+.topIn { display: flex; align-items: center; gap: var(--space-lg); max-width: var(--measure); margin-inline: auto; padding: var(--space-sm) var(--space-xl); flex-wrap: wrap; }
+.brand { font-weight: 500; font-stretch: var(--stretch-display); font-size: var(--text-lg); line-height: 1.2; letter-spacing: var(--tracking-display); }
+.brand small { display: block; margin-top: var(--space-3xs); font-size: var(--text-sm); font-stretch: var(--stretch-body); letter-spacing: 0; color: var(--color-muted); }
+.spacer { flex: 1; }
+.clock { display: flex; align-items: baseline; gap: var(--space-sm); margin-right: var(--space-sm); }
+.o2 { font-size: var(--text-sm); line-height: 1.2; color: var(--color-muted); }
+.timer { min-width: 5ch; font-weight: 400; font-stretch: var(--stretch-display); font-size: var(--text-4xl); line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-accent); text-align: right; }
+.timer.low { color: var(--color-error); animation: pulse 1s steps(1) infinite; }
+@keyframes pulse { 50% { opacity: 0.5; } }
+.topActs { display: flex; gap: var(--space-xs); }
+
+/* layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: var(--space-xl); max-width: var(--measure); margin-inline: auto; padding: var(--space-lg) var(--space-xl) var(--space-2xl); }
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--color-rule); }
+.tab { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; margin-bottom: -1px; padding: var(--space-xs) var(--space-md); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; transition: color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
+.tab:hover { color: var(--color-ink); }
+.tab:active { background: var(--color-paper-3); }
+.tab.on { color: var(--color-ink); border-bottom-color: var(--color-accent); background: var(--color-accent-wash); }
+.tab.locked { cursor: not-allowed; }
+.tab svg { width: 14px; height: 14px; }
+.tab.accuse { color: var(--color-accent); }
+.room { padding-top: var(--space-lg); }
+.room h2 { font-size: var(--text-3xl); max-width: 24ch; }
+.room .desc { max-width: 70ch; margin: var(--space-sm) 0 var(--space-lg); color: var(--color-ink-2); }
+.scenebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.scenebar .count { font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.scene { position: relative; overflow: hidden; border: 1px solid var(--color-rule-2); background: var(--color-paper-2); }
+.scene svg { width: 100%; height: auto; }
+.hs { cursor: pointer; }
+.hs:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.hs .hit { fill: transparent; stroke: transparent; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.hs:hover .hit, .hs:focus-visible .hit, .scene.lamp .hs .hit { fill: color-mix(in oklab, var(--color-accent) 12%, transparent); stroke: var(--color-accent); }
+.hs .tag { opacity: 0; transition: opacity var(--dur-micro) steps(1); pointer-events: none; }
+.hs:hover .tag, .hs:focus-visible .tag, .scene.lamp .hs .tag { opacity: 1; }
+.flick { animation: flick 7s infinite; }
+@keyframes flick { 0%, 46%, 50%, 100% { opacity: 1; } 47% { opacity: 0.3; } 48% { opacity: 0.9; } 49% { opacity: 0.4; } }
+.drip { animation: drip 1.8s infinite ease-in; }
+@keyframes drip { 0% { transform: translateY(0); opacity: 0; } 10%, 85% { opacity: 1; } 100% { transform: translateY(58px); opacity: 0; } }
+.redpulse { animation: rp 3s infinite; }
+@keyframes rp { 50% { opacity: 0.5; } }
+.sweep { transform-origin: 775px 235px; animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.seenlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); column-gap: var(--space-lg); margin-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.seenlist button { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding: var(--space-2xs) var(--space-xs); border: 0; border-bottom: 1px solid var(--color-rule); background: none; color: var(--color-ink-2); font-size: var(--text-sm); text-align: left; transition: background-color var(--dur-micro) steps(1), color var(--dur-micro) steps(1); }
+.seenlist button::before { content: "> "; color: var(--color-muted); }
+.seenlist button:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.seenlist button:active { background: var(--color-accent-wash); }
+.seenlist button.lk { color: var(--color-muted); }
+.seenlist button svg { width: 12px; height: 12px; flex: none; }
+.crew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+.crew > span { font-size: var(--text-sm); color: var(--color-muted); }
+.who { display: flex; align-items: center; gap: var(--space-xs); min-height: 52px; padding: var(--space-2xs) var(--space-md) var(--space-2xs) var(--space-2xs); border: 1px solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); transition: border-color var(--dur-micro) steps(1), background-color var(--dur-micro) steps(1); }
+.who:hover { border-color: var(--color-accent); }
+.who:active { background: var(--color-accent-wash); }
+.who svg { width: 44px; height: 44px; background: var(--color-paper-3); }
+
+/* side */
+.side { display: flex; flex-direction: column; gap: var(--space-lg); padding-left: var(--space-xl); border-left: 1px solid var(--color-rule); }
+.card + .card { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.card h3 { margin-bottom: var(--space-sm); font-size: var(--text-lg); }
+.team { margin: 0 0 var(--space-sm); padding: 0; list-style: none; font-weight: 500; }
+.team li::before { content: "~ "; color: var(--color-muted); }
+.tip { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.inv { display: flex; flex-direction: column; border-top: 1px solid var(--color-rule); }
+.inv > button:not(.btn) { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-xs) var(--space-2xs); border: 0; border-bottom: 1px solid var(--color-rule); background: none; color: var(--color-ink); font-size: var(--text-sm); text-align: left; transition: background-color var(--dur-micro) steps(1); }
+.inv > button:not(.btn):hover { background: var(--color-paper-3); }
+.inv > button:not(.btn):active { background: var(--color-accent-wash); }
+.inv svg { width: 26px; height: 26px; flex: none; color: var(--color-ink-2); }
+.empty { padding-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.accuseBtn { width: 100%; margin-top: var(--space-md); }
+textarea { display: block; width: 100%; min-height: 220px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: 0; background: var(--color-paper-2) repeating-linear-gradient(transparent 0 31px, var(--color-rule) 31px 32px); background-attachment: local; color: var(--color-ink); font: 500 var(--text-xl)/32px var(--font-hand); resize: vertical; }
+textarea::placeholder { color: var(--color-muted); }
+
+/* modal */
+.overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-md); background: var(--color-scrim); }
+.modal { position: relative; width: 100%; max-width: 48rem; max-height: 92dvh; overflow: auto; padding: var(--space-xl); border: 1px solid var(--color-rule-2); background: var(--color-paper); }
+.modal.wide { max-width: 62rem; }
+.modal.shaking { animation: shake 0.5s; }
+.xclose { position: absolute; top: var(--space-xs); right: var(--space-xs); width: 44px; height: 44px; border: 0; background: none; color: var(--color-muted); font-size: var(--text-2xl); line-height: 1; transition: color var(--dur-micro) steps(1); }
+.xclose:hover, .xclose:active { color: var(--color-ink); }
+.mtitle { max-width: none; margin: 0 0 var(--space-xs); padding: 0 var(--space-xl) var(--space-sm) 0; border-bottom: 1px solid var(--color-rule-2); font-size: var(--text-xl); }
+.mdesc { margin: 0 0 var(--space-lg); color: var(--color-ink-2); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+
+/* documents */
+.paper { margin: var(--space-xs) 0 var(--space-sm); padding: var(--space-lg) var(--space-xl); border: 1px solid var(--color-doc-rule); background: var(--color-doc); color: var(--color-doc-ink); font-size: var(--text-sm); line-height: 1.65; }
+.paper.pad { padding: var(--space-md); }
+.paper h3 { margin: 0 0 var(--space-sm); font-family: var(--font-stencil); font-weight: 700; font-stretch: normal; letter-spacing: 0; font-size: var(--text-lg); text-align: center; color: var(--color-doc-ink); }
+.hand { font: 500 1.55rem/1.32 var(--font-hand); color: var(--color-hand); }
+.hand.sm { font-size: 1.45rem; }
+.hand b { font-weight: 700; }
+.hlist { margin: 0 0 var(--space-xs); padding-left: var(--space-lg); }
+.typed p { margin: 0 0 var(--space-sm); }
+.sign { margin: var(--space-xs) 0 0; text-align: right; }
+table.reg { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+table.reg td { padding: var(--space-xs) var(--space-xs) var(--space-xs) 0; border-bottom: 1px solid var(--color-doc-rule); text-align: left; vertical-align: top; }
+table.reg td:first-child { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-doc-red); }
+.bigIcon { display: flex; justify-content: center; margin: var(--space-xs) 0; color: var(--color-ink-2); }
+.bigIcon.ok { color: var(--color-accent); }
+.flags { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); padding: var(--space-md); border: 8px solid var(--color-wood-dark); background: var(--color-wood); }
+.flags svg { width: 76px; height: auto; }
+.fchart { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-xs); margin: var(--space-xs) 0; }
+.fchart div { display: flex; flex-direction: column; align-items: center; gap: var(--space-3xs); font-size: var(--text-xs); }
+.fchart svg { width: 56px; height: auto; }
+.fchart b { font-size: var(--text-md); }
+.gauges { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-lg); }
+.mano { font-size: var(--text-sm); text-align: center; color: var(--color-ink); }
+.mano svg { width: 170px; height: auto; margin-bottom: var(--space-2xs); }
+
 /* locks */
-.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
-.wheel{display:flex;flex-direction:column;align-items:center;background:#081016;border:1px solid #33495a;border-radius:8px;padding:4px}
-.wheel.cur{border-color:var(--gold2);box-shadow:0 0 12px rgba(235,207,140,.35)}
-.wheel button{background:none;border:none;color:var(--gold);font-size:18px;padding:4px 14px}
-.wheel .ch{font-family:'Share Tech Mono';font-size:36px;width:50px;text-align:center;color:var(--cream);background:linear-gradient(#1b2a35,#2e4454,#1b2a35);border-radius:4px;padding:4px 0;cursor:pointer}
-.shake{animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.lockmsg{text-align:center;color:#ff9b88;min-height:24px;margin-top:8px}
-.hintline{text-align:center;color:var(--muted);font-size:16px;font-style:italic}
+.wheels { display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: center; margin: var(--space-md) 0; }
+.wheel { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--color-rule-2); background: var(--color-paper-2); }
+.wheel.cur { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.wheel button { width: 100%; min-height: 40px; border: 0; background: none; color: var(--color-muted); font-size: var(--text-md); transition: background-color var(--dur-micro) steps(1), color var(--dur-micro) steps(1); }
+.wheel button:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.wheel button:active { background: var(--color-accent-wash); }
+.wheel .ch { width: 3.25rem; padding: var(--space-xs) 0; border-block: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-accent); font-size: var(--text-3xl); font-stretch: var(--stretch-display); line-height: 1; text-align: center; cursor: pointer; }
+.shake { animation: shake 0.4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.lockmsg { min-height: 1.6em; margin-top: var(--space-xs); text-align: center; color: var(--color-error); }
+.hintline { margin: var(--space-xs) 0 0; text-align: center; font-size: var(--text-sm); color: var(--color-muted); }
+
 /* sonar */
-.sonarGrid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:center}
-@media(max-width:760px){.sonarGrid{grid-template-columns:1fr}}
-.ppi{width:100%;max-width:300px;display:block;margin:0 auto}
-.scope{background:#03140c;border:2px solid #1f4a33;border-radius:6px;padding:8px}
-.scope svg{width:100%;display:block}
-.readout{font-family:'Share Tech Mono';color:var(--sonar);font-size:22px;text-align:center;margin:10px 0;min-height:30px;text-shadow:0 0 6px rgba(111,227,160,.5)}
-.readout small{display:block;font-size:15px;color:#4fae7c}
-.sctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
-.brg{font-family:'Share Tech Mono';font-size:26px;color:var(--sonar);min-width:90px;text-align:center}
+.sonarGrid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--space-lg); align-items: center; }
+.ppi { width: 100%; max-width: 300px; margin: 0 auto; overflow: visible; }
+.scope { padding: var(--space-xs); border: 1px solid var(--color-rule-2); background: var(--color-sonar-ground); }
+.scope svg { width: 100%; }
+.readout { min-height: 2.5em; margin: var(--space-sm) 0; text-align: center; font-size: var(--text-lg); font-stretch: var(--stretch-display); color: var(--color-accent); }
+.readout small { display: block; font-size: var(--text-sm); font-stretch: var(--stretch-body); color: var(--color-muted); }
+.sctl { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-xs); margin-top: var(--space-sm); }
+.brg { min-width: 5ch; text-align: center; font-size: var(--text-2xl); font-stretch: var(--stretch-display); font-variant-numeric: tabular-nums; color: var(--color-accent); }
+
 /* cardan */
-.cardWrap{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
-.cgrid{position:relative;display:grid;grid-template-columns:repeat(8,40px);grid-template-rows:repeat(8,40px);background:#f3f0e4;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-.cgrid .c{display:flex;align-items:center;justify-content:center;font-family:'Special Elite';font-size:24px;color:#1f2328}
-.cover{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(8,40px);grid-template-rows:repeat(8,40px);pointer-events:none}
-.cover div{background:#8a6b44;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0 3px,transparent 3px 7px)}
-.cover div.h{background:transparent;outline:2px solid #5a4024;outline-offset:-2px}
-.cover .mark{position:absolute;font-family:'Stardos Stencil';font-size:13px;color:#2a1c0c;background:#c7a77a;padding:0 4px}
-@media(max-width:520px){.cgrid,.cover{grid-template-columns:repeat(8,32px);grid-template-rows:repeat(8,32px)}.cgrid .c{font-size:19px}}
+.cardWrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-lg); }
+#cbox { padding: var(--space-lg) 0; }
+.cgrid { position: relative; display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); padding: var(--space-sm); background: var(--color-doc); }
+.cgrid .c { display: flex; align-items: center; justify-content: center; font-size: var(--text-xl); color: var(--color-doc-ink); }
+.cover { position: absolute; inset: var(--space-sm); display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); pointer-events: none; }
+.cover div { background: var(--color-card) repeating-linear-gradient(45deg, var(--color-card-dark) 0 1px, transparent 1px 7px); }
+.cover div.h { background: transparent; outline: 2px solid var(--color-card-dark); outline-offset: -2px; }
+.cover .mark { position: absolute; padding: 0 var(--space-2xs); background: var(--color-card-mark); color: var(--color-card-ink); font-family: var(--font-stencil); font-size: var(--text-sm); }
+.cardCtl { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-sm); }
+.cardCtl .hintline { max-width: 16rem; }
+
 /* valves */
-.vwrap svg{width:100%;display:block;background:#0a141b;border:1px solid #2c4252;border-radius:6px}
-.valve{cursor:pointer}
-.valve:hover circle{stroke:#fff}
-/* coop */
-.depth{font-family:'Share Tech Mono';font-size:54px;color:var(--sonar);text-align:center;text-shadow:0 0 10px rgba(111,227,160,.5);line-height:1}
-.depth small{font-size:16px;display:block;color:var(--muted);font-family:'Crimson Pro'}
-.gauge{margin:14px 0}
-.gauge label{display:block;font-size:16px;color:var(--muted);margin-bottom:4px}
-.gbar{position:relative;height:26px;background:#081016;border:1px solid #33495a;border-radius:4px;overflow:hidden}
-.gbar .zone{position:absolute;top:0;bottom:0;background:rgba(111,227,160,.22);border-left:1px solid var(--sonar);border-right:1px solid var(--sonar)}
-.gbar .needle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--gold2);box-shadow:0 0 8px var(--gold2)}
-.coop{display:flex;align-items:center;gap:16px;margin:14px 0}
-.latch{width:130px;height:120px;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:none;background:#081016;transition:.08s;cursor:pointer}
-.latch.l{border-color:var(--sonar)}
-.latch b{font-family:'Share Tech Mono';font-size:44px;color:var(--gold2)}
-.latch.l b{color:var(--sonar)}
-.latch span{font-size:14px;color:var(--muted);text-align:center;padding:0 6px;line-height:1.2}
-.latch.on{background:#2a2414;transform:scale(.95)}
-.latch.l.on{background:#0e2a1d}
-.jolt{flex:1;text-align:center;font-family:'Special Elite';font-size:19px;min-height:30px}
-.jolt.bad{color:#ff8a72}.jolt.good{color:#8fe3b0}.jolt.warn{color:#f0c060}
-/* accusation */
-.q{margin:0 0 18px}
-.q h4{margin:0 0 8px;font-family:'Stardos Stencil';color:var(--gold2);font-size:19px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #33495a;border-radius:6px;padding:10px;cursor:pointer;background:rgba(0,0,0,.2);font-size:17px}
-.opt:hover{border-color:var(--gold)}
-.opt input{accent-color:#c9a253;margin-top:5px}
-.opt:has(input:checked){border-color:var(--gold2);background:rgba(201,162,83,.12)}
-/* screens */
-.screen{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at center,#173244 0%,#03070a 75%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
-.screenInner{max-width:760px;width:100%;text-align:center}
-.deco{color:var(--sonar);letter-spacing:.5em;font-size:15px}
-.screen h1{font-size:clamp(34px,6vw,58px);color:var(--gold2);margin:8px 0 2px;line-height:1.05}
-.screen .sub{font-family:'Special Elite';color:var(--muted);letter-spacing:.1em;margin-bottom:24px}
-.story{text-align:left}
-.rules{text-align:left;border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:rgba(0,0,0,.3);margin:18px 0;font-size:18px}
-.rules li{margin:4px 0}
-.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
-.names input{background:#081016;border:1px solid var(--gold);color:var(--cream);padding:10px 14px;border-radius:4px;font:inherit;width:230px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#081016;border:1px solid var(--gold);color:var(--cream);padding:12px 20px;border-radius:6px;opacity:0;transition:.3s;z-index:40;max-width:min(560px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
-.stat{border:1px solid var(--gold);border-radius:8px;padding:10px 20px;min-width:150px}
-.stat b{display:block;font-family:'Share Tech Mono';font-size:28px;color:var(--gold2)}
-.hintbox{border-left:3px solid var(--gold);padding:8px 14px;margin:10px 0;background:rgba(201,162,83,.07)}
-.pax{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-.scenebar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:-6px 0 10px;flex-wrap:wrap}
-.scenebar .count{font-family:'Share Tech Mono';color:var(--muted);font-size:15px}
-.scene{position:relative;border-radius:6px;overflow:hidden;border:1px solid #2c4252;background:#000}
-.scene svg{width:100%;display:block}
-.hs{cursor:pointer;outline:none}
-.hs .hit{fill:transparent;stroke:transparent;stroke-width:2.5;stroke-dasharray:7 5}
-.hs:hover .hit,.hs:focus-visible .hit,.scene.lamp .hs .hit{fill:rgba(235,207,140,.1);stroke:#ebcf8c}
-.hs .tag{opacity:0;transition:opacity .15s;pointer-events:none}
-.hs:hover .tag,.hs:focus-visible .tag,.scene.lamp .hs .tag{opacity:1}
-.hs:hover .art{filter:brightness(1.3)}
-.flick{animation:flick 7s infinite}
-@keyframes flick{0%,46%,50%,100%{opacity:1}47%{opacity:.3}48%{opacity:.9}49%{opacity:.4}}
-.drip{animation:drip 1.8s infinite ease-in}
-@keyframes drip{0%{transform:translateY(0);opacity:0}10%,85%{opacity:1}100%{transform:translateY(58px);opacity:0}}
-.redpulse{animation:rp 3s infinite}
-@keyframes rp{50%{opacity:.5}}
-.sweep{transform-origin:775px 235px;animation:spin 4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.seenlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.seenlist button{background:rgba(0,0,0,.3);border:1px solid #2c4252;color:var(--cream);border-radius:14px;padding:3px 11px;font-size:15px}
-.seenlist button:hover{border-color:var(--gold)}
-.seenlist button.lk{color:#e2c48e}
-.crew{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
-.crew>span{color:var(--muted);font-style:italic;font-size:16px}
-.who{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid #2c4252;border-radius:30px;padding:3px 14px 3px 3px;color:var(--cream)}
-.who:hover{border-color:var(--gold)}
-.who svg{width:44px;height:44px;border-radius:50%;background:#1c2c38}
-.talk{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start}
-.talk .pic svg{width:150px;height:auto;border-radius:8px;background:radial-gradient(circle at 50% 35%,#2c4252,#0d1820);border:1px solid #33495a}
-@media(max-width:640px){.talk{grid-template-columns:1fr}.talk .pic svg{width:90px}}
-.bubble{background:#eef1ea;color:var(--ink);border-radius:10px;padding:14px 18px;font-size:19px;min-height:70px;margin-bottom:12px}
-.asks{display:flex;flex-direction:column;gap:6px}
-.asks button{text-align:left}
-.evid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.evid button{font-size:15px;padding:4px 10px}
+.vwrap svg { width: 100%; border: 1px solid var(--color-rule-2); background: var(--color-paper-2); }
+.vwrap svg, .scene svg, .ppi, .scope svg, .mano svg { font-stretch: 75%; }
+.valve { cursor: pointer; }
+.valve:hover circle { stroke-width: 5; }
+
+/* surfacing */
+.depth { text-align: center; font-size: 3.5rem; font-stretch: var(--stretch-display); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.depth small { display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); font-stretch: var(--stretch-body); color: var(--color-muted); }
+.gauge { margin: var(--space-md) 0; }
+.gauge label { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.gbar { position: relative; height: 26px; overflow: hidden; border: 1px solid var(--color-rule-2); background: var(--color-paper-2); }
+.gbar .zone { position: absolute; top: 0; bottom: 0; border-inline: 1px solid var(--color-accent); background: var(--color-accent-wash); }
+.gbar .needle { position: absolute; top: -2px; bottom: -2px; width: 6px; translate: -50% 0; background: var(--color-ink); }
+.coop { display: flex; align-items: center; gap: var(--space-md); margin: var(--space-md) 0; }
+.latch { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 8rem; height: 7.5rem; border: 2px solid var(--color-ink-2); background: var(--color-paper-2); cursor: pointer; user-select: none; touch-action: none; transition: background-color var(--dur-micro) steps(1); }
+.latch.l { border-color: var(--color-accent); }
+.latch b { font-size: var(--text-4xl); font-weight: 400; font-stretch: var(--stretch-display); line-height: 1.1; color: var(--color-ink); }
+.latch.l b { color: var(--color-accent); }
+.latch span { padding: 0 var(--space-2xs); font-size: var(--text-xs); line-height: 1.3; text-align: center; color: var(--color-muted); }
+.latch.on { background: var(--color-paper-3); transform: scale(0.96); }
+.latch.l.on { background: var(--color-accent-wash); }
+.jolt { flex: 1; min-height: 2em; text-align: center; font-size: var(--text-md); }
+.jolt.bad { color: var(--color-error); }
+.jolt.good { color: var(--color-accent); }
+.jolt.warn { color: var(--color-warn); }
+
+/* questioning */
+.talk { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.talk .pic svg { width: 150px; height: auto; border: 1px solid var(--color-rule-2); background: var(--color-paper-3); }
+.bubble { min-height: 70px; margin-bottom: var(--space-sm); padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-ink); }
+.asks { display: flex; flex-direction: column; gap: var(--space-xs); }
+.asks .btn { justify-content: flex-start; text-align: left; white-space: normal; padding-block: var(--space-xs); }
+.evid { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
+.evLbl { margin: var(--space-md) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
+
+/* questions */
+.q { margin: 0 0 var(--space-lg); }
+.q h3 { margin: 0 0 var(--space-xs); font-size: var(--text-md); }
+.opts, .pax { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-xs); }
+.opt { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-sm); border: 1px solid var(--color-rule-2); background: var(--color-paper-2); font-size: var(--text-sm); cursor: pointer; transition: border-color var(--dur-micro) steps(1); }
+.opt:hover { border-color: var(--color-ink-2); }
+.opt input { margin-top: 0.3em; accent-color: var(--color-accent); }
+.opt:has(input:checked) { border-color: var(--color-accent); background: var(--color-accent-wash); }
+.hintbox { margin: var(--space-sm) 0; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-rule); background: var(--color-paper-2); }
+
+/* intro and end */
+.screen { position: fixed; inset: 0; z-index: var(--z-screen); display: flex; flex-direction: column; overflow: auto; padding: var(--space-xl); background: var(--color-paper); }
+.screenInner { width: 100%; max-width: var(--measure); margin: auto; }
+.frontHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-lg); padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-rule-2); }
+.frontHead h1 { max-width: 14ch; font-size: var(--text-front); }
+.sub { margin: 0; font-size: var(--text-sm); color: var(--color-muted); text-align: right; }
+.frontGrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl); margin-top: var(--space-xl); }
+.story { max-width: 62ch; }
+.story p { margin: 0 0 var(--space-md); }
+.frontSide { padding-left: var(--space-xl); border-left: 1px solid var(--color-rule); }
+.rules { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule-2); font-size: var(--text-sm); }
+.rules li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--color-rule); }
+.rules li::before { content: "# "; color: var(--color-muted); }
+.names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); margin: var(--space-lg) 0; }
+.names label { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.names input { width: 100%; min-height: 40px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: 0; background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-md); }
+.names input::placeholder { color: var(--color-muted); }
+.startBtn { width: 100%; }
+.endBody { margin-top: var(--space-lg); }
+.endStory { max-width: 66ch; }
+.endStory p { margin: 0 0 var(--space-md); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 54rem; margin: var(--space-xl) 0; border-block: 1px solid var(--color-rule-2); }
+.stat { padding: var(--space-md) var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+.stat + .stat { border-left: 1px solid var(--color-rule); }
+.stat b { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-4xl); font-weight: 400; font-stretch: var(--stretch-display); line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.toast { position: fixed; left: var(--space-md); right: var(--space-md); bottom: var(--space-lg); z-index: var(--z-toast); width: fit-content; max-width: 38rem; margin-inline: auto; padding: var(--space-sm) var(--space-lg); border: 1px solid var(--color-accent); background: var(--color-paper-2); color: var(--color-ink); text-align: center; opacity: 0; transform: translateY(16px); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); pointer-events: none; }
+.toast.on { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-md); }
+  .side { padding: var(--space-lg) 0 0; border-left: 0; border-top: 1px solid var(--color-rule-2); }
+  .topIn { padding-inline: var(--space-md); gap: var(--space-sm); }
+  .frontGrid, .sonarGrid { grid-template-columns: minmax(0, 1fr); }
+  .frontSide { padding-left: 0; border-left: 0; }
+  .screen { padding-inline: var(--space-md); }
+}
+@media (max-width: 40rem) {
+  :root { --text-front: 2.2rem; }
+  .brand small, .spacer { display: none; }
+  .clock { order: 3; width: 100%; justify-content: space-between; margin: 0; padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); }
+  .timer { font-size: var(--text-3xl); }
+  .topActs { margin-left: auto; }
+  .modal { padding: var(--space-lg) var(--space-md); }
+  .paper { padding: var(--space-md); }
+  .names { grid-template-columns: minmax(0, 1fr); }
+  .sub { text-align: left; }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .stat + .stat { border-left: 0; border-top: 1px solid var(--color-rule); }
+  .tab { padding-inline: var(--space-sm); }
+  .talk { grid-template-columns: minmax(0, 1fr); }
+  .talk .pic svg { width: 90px; }
+  .coop { gap: var(--space-xs); }
+  .latch { width: 6rem; }
+  .cgrid, .cover { grid-template-columns: repeat(8, 32px); grid-template-rows: repeat(8, 32px); }
+  .cgrid .c { font-size: var(--text-lg); }
+}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand">Le Silence de l’Orque<small>Sous-marin Orque · large du cap Corse · 24 octobre 1962</small></div>
-  <div class="spacer"></div>
-  <div class="o2">avant<br>04h00</div>
-  <div class="timer" id="timer">45:00</div>
-  <button class="btn ghost" data-act="mute" id="mute" aria-label="Couper ou remettre le son">🔊</button>
-  <button class="btn" data-act="hints">💡 Indice</button>
-  <button class="btn ghost" data-act="restart" aria-label="Recommencer">↺</button>
+  <div class="topIn">
+    <div class="brand">Le Silence de l’Orque<small>Sous-marin Orque, au large du cap Corse, 24 octobre 1962</small></div>
+    <div class="spacer"></div>
+    <div class="clock"><span class="o2">Avant 04h00</span><div class="timer" id="timer" role="timer">45:00</div></div>
+    <div class="topActs">
+      <button class="btn ghost" data-act="mute" id="mute" aria-label="Couper ou remettre le son">Son</button>
+      <button class="btn" data-act="hints">Indice</button>
+      <button class="btn ghost" data-act="restart">Recommencer</button>
+    </div>
+  </div>
 </header>
 
 <div class="layout">
-  <main><div class="tabs" id="tabs"></div><section class="room" id="room"></section></main>
+  <main><nav class="tabs" id="tabs" aria-label="Compartiments"></nav><section class="room" id="room"></section></main>
   <aside class="side">
-    <div class="card"><h3>Les enquêteurs</h3><div id="team" style="font-size:18px"></div><p class="tip" style="margin:8px 0 0">Une fois le poste central ouvert, plusieurs pistes avancent en parallèle : l’un peut descendre aux machines pendant que l’autre écoute le sonar.</p></div>
+    <div class="card"><h3>Les enquêteurs</h3><div id="team"></div><p class="tip">Une fois le poste central ouvert, plusieurs pistes avancent en parallèle : l’un peut descendre aux machines pendant que l’autre écoute le sonar.</p></div>
     <div class="card"><h3>Inventaire</h3><div class="inv" id="inv"></div></div>
-    <div class="card"><h3>Carnet de notes</h3><textarea id="notes" placeholder="Heures, relèvements, codes…"></textarea></div>
+    <div class="card"><h3><label for="notes">Carnet de notes</label></h3><textarea id="notes" placeholder="Heures, relèvements, codes…"></textarea></div>
   </aside>
 </div>
 
-<div class="overlay hidden" id="overlay"><div class="modal" id="modal"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div></div>
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div></div>
 
 <div class="screen" id="intro">
   <div class="screenInner">
-    <div class="deco">· — · — ·</div>
-    <h1>Le Silence<br>de l’Orque</h1>
-    <div class="sub">SOUS-MARIN ORQUE · 118 MÈTRES DE FOND · 24 OCTOBRE 1962 · 03H15</div>
-    <div class="paper story"><p style="margin-top:0">Cette nuit, l’<b>Orque</b> essayait en secret un sonar révolutionnaire, le <b>SÉLÈNE</b>. À 02h40, une avarie l’a envoyé par le fond : il repose sur un banc de sable, à 118 mètres.</p>
-    <p>Au même moment, on a retrouvé le commandant assommé dans sa cabine. Le <b>cahier SÉLÈNE</b>, tous les plans du prototype, a disparu de son coffre.</p>
-    <p style="margin-bottom:0">Le sonar entend des hélices inconnues qui approchent. Elles seront sur nous vers <b>4 heures</b>. Le commandant vous confie l’enquête : retrouvez le cahier, démasquez le saboteur et ramenez l’Orque à la surface avant leur arrivée.</p></div>
-    <ul class="rules">
-      <li>🕵️ Coopératif, <b>2 joueurs sur un seul écran</b>. Niveau : <b>difficile</b>.</li>
-      <li>🎧 <b>Montez le son</b>, idéalement au casque : la coque craque, les machines grondent, et le sonar s’écoute autant qu’il se lit.</li>
-      <li>🔦 Fouillez les décors : cliquez sur ce qui vous intrigue. Et interrogez l’équipage en lui montrant vos pièces à conviction.</li>
-      <li>🧩 Plusieurs pistes en parallèle, des documents qui servent deux fois, et des fausses pistes.</li>
-      <li>⚓ Une remontée finale où <b>chacun tient un poste différent</b>.</li>
-      <li>✏️ Papier et crayon conseillés. Les indices, une fouille ratée et une fausse accusation coûtent du temps.</li>
-    </ul>
-    <div class="names"><input id="n1" maxlength="18" placeholder="Officier n°1"><input id="n2" maxlength="18" placeholder="Officier n°2"></div>
-    <button class="btn solid big" data-act="start">Prendre le quart</button>
+    <header class="frontHead">
+      <h1>Le Silence de l’Orque</h1>
+      <p class="sub">Sous-marin Orque, 118 mètres de fond<br><time datetime="1962-10-24T03:15">24 octobre 1962, 03h15</time></p>
+    </header>
+    <div class="frontGrid">
+      <div class="story"><p>Cette nuit, l’<b>Orque</b> essayait en secret un sonar révolutionnaire, le <b>SÉLÈNE</b>. À 02h40, une avarie l’a envoyé par le fond : il repose sur un banc de sable, à 118 mètres.</p>
+      <p>Au même moment, on a retrouvé le commandant assommé dans sa cabine. Le <b>cahier SÉLÈNE</b>, tous les plans du prototype, a disparu de son coffre.</p>
+      <p>Le sonar entend des hélices inconnues qui approchent. Elles seront sur nous vers <b>4 heures</b>. Le commandant vous confie l’enquête : retrouvez le cahier, démasquez le saboteur et ramenez l’Orque à la surface avant leur arrivée.</p></div>
+      <div class="frontSide">
+        <ul class="rules">
+          <li>Coopératif, <b>2 joueurs sur un seul écran</b>. Niveau : <b>difficile</b>.</li>
+          <li><b>Montez le son</b>, idéalement au casque : la coque craque, les machines grondent, et le sonar s’écoute autant qu’il se lit.</li>
+          <li>Fouillez les décors : cliquez sur ce qui vous intrigue. Et interrogez l’équipage en lui montrant vos pièces à conviction.</li>
+          <li>Plusieurs pistes en parallèle, des documents qui servent deux fois, et des fausses pistes.</li>
+          <li>Une remontée finale où <b>chacun tient un poste différent</b>.</li>
+          <li>Papier et crayon conseillés. Les indices, une fouille ratée et une fausse accusation coûtent du temps.</li>
+        </ul>
+        <div class="names">
+          <label>Officier n°1<input id="n1" maxlength="18" placeholder="Nom"></label>
+          <label>Officier n°2<input id="n2" maxlength="18" placeholder="Nom"></label>
+        </div>
+        <button class="btn solid big startBtn" data-act="start">Prendre le quart</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="screen hidden" id="end"><div class="screenInner" id="endInner"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
 const TOTAL=45*60,KEY='orque_v1';
 const $=s=>document.querySelector(s);
+const CS=getComputedStyle(document.documentElement),tok=n=>CS.getPropertyValue(n).trim();
+const C=Object.fromEntries(['accent','accent-wash','alarm','alarm-glow','art-01','art-02','art-03','art-04','art-05','art-06','art-07','art-08','art-09','art-10','art-11','art-12','art-13','art-14','art-15','art-16','art-17','art-18','art-19','art-20','art-21','art-22','art-23','art-24','art-25','art-26','art-27','art-28','art-29','art-30','art-31','art-32','art-33','art-34','art-35','art-36','art-37','art-38','art-39','art-40','art-41','art-42','art-43','art-44','art-45','art-46','art-47','art-48','art-49','art-50','art-51','art-52','art-53','art-54','art-55','art-56','brass','brass-2','flag-black','flag-blue','flag-red','flag-white','flag-yellow','ink','muted','paper','paper-2','paper-3','rule-2','sonar-ground'].map(k=>[k.replace(/-(\w)/g,(_,c)=>c.toUpperCase()),tok('--color-'+k)]));
+const FT={mono:tok('--font-mono'),stencil:tok('--font-stencil'),hand:tok('--font-hand')};
 const SECRET=JSON.parse(decodeURIComponent(escape(atob("eyJhIjp7InBvcnRlIjoiMXllaHgzYiIsImFybW9pcmUiOiIxdXdudzdsIiwiYm91ZWUiOiJrbTg4azUiLCJmb3VpbGxlIjoiajh0c2cwIiwidmFubmVzIjoiMTRucG5oeSIsIndobyI6IjFrdXNwZTIiLCJsaWUiOiIxazVjdWU2IiwiaG93IjoiMWtib3d5aCIsImRlbGl2IjoiMWJwYTVyOSJ9LCJoIjp7InBvcnRlIjpbIkxlIGNvbW1hbmRhbnQgZGl0IHF1ZSBsZSBtb3QgZXN0IGxhIGRldmlzZSBkdSBib3JkLCBlbiBwYXZpbGxvbnMgYXUtZGVzc3VzIGRlIGxhIHRhYmxlIGR1IGNhcnLDqS4gTGUgbWFudWVsIGRlcyBzaWduYXV4IGRvbm5lIGxhIGxldHRyZSBkZSBjaGFxdWUgcGF2aWxsb24uIiwiTGUgZGVybmllciBwYXZpbGxvbiBlc3QgdHJpYW5ndWxhaXJlIDogY+KAmWVzdCB1biBzdWJzdGl0dXQuIElsIHLDqXDDqHRlIHVuIHBhdmlsbG9uIGTDqWrDoCBoaXNzw6ksIHNlbG9uIHNvbiByYW5nICh2b2lyIGxlIG1hbnVlbCkuIiwiVCDCtyBFIMK3IE4gwrcgQSDCtyBDLCBwdWlzIGxlIDJlIHN1YnN0aXR1dCwgcXVpIHLDqXDDqHRlIGxlIDJlIHBhdmlsbG9uIChFKSA6IFRFTkFDRS4iXSwic29uYXIiOlsiTGUgY2FsZXBpbiBkdSBjb21tYW5kYW50IChkYW5zIHNhIGNhYmluZSkgZGl0IHF1b2kgbWVzdXJlciA6IGxhIGRpc3RhbmNlIGR1IGhhdXQtZm9uZCBTYWludGUtTHVjaWUsIGF1IHJlbMOodmVtZW50IDI3MC4gUsOpZ2xleiBsZSBzb25hciBzdXIgMjcwIGV0IMOpbWV0dGV6LiIsIkzigJnDqWNobyByZXZpZW50IGVuIDEsNzUgcy4gTOKAmWFpZGUtbcOpbW9pcmUgZHUgc29uYXJpc3RlIGRvbm5lIGxhIHZpdGVzc2UgZHUgc29uIGVuIE3DqWRpdGVycmFuw6llIGV0IHJhcHBlbGxlIHF1ZSBsZSBzb24gZmFpdCBs4oCZYWxsZXIgZXQgbGUgcmV0b3VyLiIsIjEgNTIwIMOXIDEsNzUgw7cgMiA9IDEgMzMwIG0uIExlIGNvZGUgZGUgbOKAmWFybW9pcmUgZXN0IDEzMzAuIl0sImZvdWlsbGUiOlsiVHJvaXMgcGVyc29ubmVzIGNvbm5haXNzYWllbnQgbGEgY29tYmluYWlzb24gZHUgY29mZnJlIChub3RlIGR1IGNvbW1hbmRhbnQpLiBMZSBjb21tYW5kYW50IGEgw6l0w6kgZnJhcHDDqSDDoCAwMmgzMiAoc2EgbW9udHJlKS4gUXVpIG7igJlhIHBhcyBk4oCZYWxpYmkgc29saWRlIMOgIGNlIG1vbWVudC1sw6AgPyIsIk1tZSBNYXJjaGV0dGkgYSB1bmUgZmV1aWxsZSBkZSBjYWxpYnJhdGlvbiBjb250cmVzaWduw6llIHRvdXRlcyBsZXMgY2lucSBtaW51dGVzLiBMZSBzZWNvbmQsIGx1aSwgZGl0IGF2b2lyIMOpdMOpIGF1eCBtYWNoaW5lcyBkw6hzIDAyaDI1IDogY29tcGFyZXogYXZlYyBsZSBqb3VybmFsIGRlcyBtYWNoaW5lcy4iLCJGb3VpbGxleiBsZSBjYWlzc29uIGR1IExWIFBhdWwgQXVicnksIGxlIHNlY29uZC4iXSwiZ3JpbGxlIjpbIlBvc2V6IGxhIGdyaWxsZSBkZSBjYXJ0b24gKHRyb3V2w6llIHBlbmRhbnQgbGEgZm91aWxsZSkgc3VyIGxlIG1lc3NhZ2UgZGUgbOKAmWFybW9pcmUgZXQgbGlzZXogbGVzIGxldHRyZXMgcXVpIGFwcGFyYWlzc2VudCBkYW5zIGxlcyBmZW7DqnRyZXMsIGxpZ25lIHBhciBsaWduZSwgZGUgZ2F1Y2hlIMOgIGRyb2l0ZS4iLCJDb21tZW5jZXogYXZlYyBsYSBtYXJxdWUgSEFVVCBlbiBoYXV0IMOgIGdhdWNoZSwgcHVpcyB0b3VybmV6IGTigJl1biBxdWFydCBkZSB0b3VyIMOgIGNoYXF1ZSBmb2lzIDogNCBwb3NpdGlvbnMgw5cgMTYgbGV0dHJlcyA9IDY0IGxldHRyZXMuIExlIG1lc3NhZ2UgZG9ubmUgbGUgY29kZSBk4oCZdW4gY2FkZW5hcy4iLCLCqyBDYWNoZXogY2FoaWVyIGRhbnMgYm91w6llIGRlIGTDqXRyZXNzZSwgY2FkZW5hcyBodWl0IHNpeCBkZXV4LCBSRFYgcXVhdHJlIGhldXJlcy4gwrsgTGUgY29kZSBkdSBsb2dlbWVudCBkZSBsYSBib3XDqWUgZXN0IDg2Mi4iXSwidmFubmVzIjpbIkxlcyBjb25zaWduZXMgZGUgY2hhc3NlIHNvbnQgw6AgY8O0dMOpIGR1IHRhYmxlYXUuIElsIHZvdXMgbWFucXVlIGRldXggaW5mb3JtYXRpb25zIDogcXVlbCBiYWxsYXN0IGVzdCBob3JzIHNlcnZpY2UgKGpvdXJuYWwgZGVzIG1hY2hpbmVzKSwgZXQgbOKAmcOpdGF0IGRlcyBib3V0ZWlsbGVzIGTigJlhaXIgKG1hbm9tw6h0cmVzLCBhdSBwb3N0ZSBjZW50cmFsKS4iLCJMZSBiYWxsYXN0IGFycmnDqHJlIGVzdCBob3JzIHNlcnZpY2UsIGV0IGxlcyBib3V0ZWlsbGVzIGLDomJvcmQgc29udCBwcmVzcXVlIHZpZGVzICgxMiBiYXJzKS4gSWwgZmF1dCBjaGFzc2VyIGzigJlhdmFudCBldCBsZSBjZW50cmFsLCBlbiBlbnZveWFudCBs4oCZYWlyIGRlcyBib3V0ZWlsbGVzIHRyaWJvcmQgdmVycyBsZSBjb2xsZWN0ZXVyIGLDomJvcmQgcGFyIGzigJlpbnRlcmNvbW11bmljYXRpb24uIiwiT3V2ZXJ0ZXMgOiBWMiwgVjMsIFY1LCBWNi4gRmVybcOpZXMgOiBWMSwgVjQsIFY3LCBWOC4iXSwicmVtb250ZWUiOlsiTCAoY2hhc3NlIGTigJlhaXIpIG1haW50aWVudCBsYSB2aXRlc3NlIGRhbnMgbGUgdmVydCwgc2FucyBsYSBkw6lwYXNzZXIgOiBhcHB1eWVyLCByZWzDomNoZXIsIGFwcHV5ZXIuIEEgKGJhcnJlIGRlIHBsb25nw6llKSBkb25uZSBkZSBwZXRpdHMgY291cHMgZGUgYmFycmUgcG91ciBnYXJkZXIgbOKAmWFzc2lldHRlIGF1IGNlbnRyZS4gT24gbmUgcmVtb250ZSBxdWUgbG9yc3F1ZSBsZXMgZGV1eCBhaWd1aWxsZXMgc29udCBkYW5zIGxlIHZlcnQuIl0sImFjYyI6WyJDb21wYXJleiBjaGFxdWUgZMOpcG9zaXRpb24gYXZlYyBsZSBqb3VybmFsIGRlIGJvcmQsIGxlIGpvdXJuYWwgZGVzIG1hY2hpbmVzIGV0IGxhIGZldWlsbGUgZGUgY2FsaWJyYXRpb24uIEludGVycm9nZXogYXVzc2kgbOKAmcOpcXVpcGFnZSBlbiBsdWkgbW9udHJhbnQgY2VzIHBpw6hjZXMuIiwiTGUgc2Vjb25kIGRpdCDDqnRyZSByZXN0w6kgYXV4IG1hY2hpbmVzIGRlIDAyaDI1IMOgIGzigJlhbGFybWUuIFB1am9sIG5lIGzigJlhIHZ1IGFycml2ZXIgcXXigJnDoCAwMmgzOCwgcG91ciB1bmUgbWludXRlLCBqdXN0ZSBhdmFudCBxdWUgbGEgcHVyZ2UgbMOiY2hlLiBFdCBsZSBtZXNzYWdlIGRlIDIzaDAwIGRpdCBjb21tZW50IGxlIGNhaGllciBkZXZhaXQgcXVpdHRlciBsZSBib3JkLiIsIkF1YnJ5IMK3IMKrIGF1eCBtYWNoaW5lcyBkZSAwMmgyNSBqdXNxdeKAmcOgIGzigJlhbGFybWUgwrsgwrcgdGlnZSBkZSBsYSBwdXJnZSBhcnJpw6hyZSBmYXVzc8OpZSDDoCAwMmgzOCDCtyBkYW5zIGxhIGJvdcOpZSBkZSBkw6l0cmVzc2UsIGF1IHJlbmRlei12b3VzIGRlIDQgaGV1cmVzLiJdfSwiZW5kIjoiPHAgc3R5bGU9XCJtYXJnaW4tdG9wOjBcIj5MZSBsaWV1dGVuYW50IGRlIHZhaXNzZWF1IDxiPlBhdWwgQXVicnk8L2I+LCBvZmZpY2llciBlbiBzZWNvbmQgZGUgbOKAmU9ycXVlLCB0cmF2YWlsbGFpdCBwb3VyIHVuZSBwdWlzc2FuY2Ugw6l0cmFuZ8OocmUuPC9wPlxuPHA+w4AgMDJoMjUsIGlsIGNvbmZpZSBsZSBwb3N0ZSBjZW50cmFsIMOgIExlIEdvZmYgcG91ciB1bmUgcHLDqXRlbmR1ZSByb25kZSBhdXggbWFjaGluZXMuIElsIGVudHJlIGVuIHLDqWFsaXTDqSBkYW5zIGxhIGNhYmluZSBkdSBjb21tYW5kYW50LCBs4oCZYXNzb21tZSDDoCAwMmgzMiBldCB2aWRlIGxlIGNvZmZyZSwgZG9udCBpbCBjb25uYcOudCBsYSBjb21iaW5haXNvbi4gQ29tbWUgbGUgbHVpIG9yZG9ubmFpdCBsZSBtZXNzYWdlIGRlIDIzaDAwLCBpbCBnbGlzc2UgbGUgY2FoaWVyIFPDiUzDiE5FIGRhbnMgbGEgYm91w6llIGRlIGTDqXRyZXNzZSwgc291cyB1biBjYWRlbmFzIHLDqWdsw6kgc3VyIDg2Mi48L3A+XG48cD7DgCAwMmgzOCwgaWwgYXJyaXZlIGVuZmluIGF1eCBtYWNoaW5lcywgZmlsZSBhdSBmb25kIGR1IGNvbXBhcnRpbWVudCBldCBmYXVzc2UgbGEgdGlnZSBkZSBsYSBwdXJnZSBhcnJpw6hyZSBhdmVjIHNhIGNsw6kgw6AgbW9sZXR0ZSwgZW5jb3JlIGdyYXNzZSBkZSBncmFpc3NlIHJvdWdlLiBM4oCZT3JxdWUgc+KAmcOpY2hvdWUgYXUgcG9pbnQgZGUgcmVuZGV6LXZvdXMuIMOAIDQgaGV1cmVzLCBpbCBu4oCZYXVyYWl0IGV1IHF14oCZw6AgbGFyZ3VlciBsYSBib3XDqWUuPC9wPlxuPHAgc3R5bGU9XCJtYXJnaW4tYm90dG9tOjBcIj5Tb24gbWVuc29uZ2UgdGVuYWl0IGVuIHF1aW56ZSBtaW51dGVzIDogY2VsbGVzIHF14oCZaWwgcHLDqXRlbmRhaXQgYXZvaXIgcGFzc8OpZXMgYXV4IG1hY2hpbmVzLiBRdWFuZCBsZXMgaMOpbGljZXMgw6l0cmFuZ8OocmVzIHNvbnQgYXJyaXbDqWVzLCBs4oCZT3JxdWUgw6l0YWl0IGTDqWrDoCBlbiBzdXJmYWNlLCB0b3VzIGZldXggYWxsdW3DqXMsIGV0IEF1YnJ5IGF1eCBhcnLDqnRzLjwvcD4ifQ=="))));
 const A=SECRET.a;
 function hh(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
@@ -280,17 +474,17 @@ function remaining(){if(!S.start)return TOTAL;const now=S.end||Date.now();return
 function fmt(s){const n=s<0;s=Math.abs(s);return (n?'−':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function pen(sec){S.penalty+=sec;save();tick()}
 function tick(){const r=remaining();const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<300&&!S.end);
-  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('🔊 4 heures : les hélices inconnues passent au-dessus de vous… Temps écoulé ! Vous pouvez finir l’enquête hors chrono.',7000)}}
+  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('4 heures : les hélices inconnues passent au-dessus de vous… Temps écoulé ! Vous pouvez finir l’enquête hors chrono.',7000)}}
 setInterval(tick,500);
 
 /* ---------- modal ---------- */
 let MA={},modalKey=null,onCloseCb=null;
 function modal(html,o={}){MA={};modalKey=null;onCloseCb=o.onClose||null;$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0}
 function closeModal(){$('#overlay').classList.add('hidden');MA={};modalKey=null;if(onCloseCb){const c=onCloseCb;onCloseCb=null;c()}}
-function doc(title,html,desc,wide){modal(`<h3 class="mtitle">${title}</h3>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`,{wide})}
+function doc(title,html,desc,wide){modal(`<h2 class="mtitle">${title}</h2>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`,{wide})}
 
 /* ---------- pavillons (60x40) ---------- */
-const BL='#1d4fa0',RD='#c8352b',YE='#f2c318',WH='#f6f4ee',BK='#1a1a1a';
+const BL=C.flagBlue,RD=C.flagRed,YE=C.flagYellow,WH=C.flagWhite,BK=C.flagBlack;
 const FL={
 A:`<rect width="30" height="40" fill="${WH}"/><path d="M30 0H60L46 20 60 40H30z" fill="${BL}"/>`,
 B:`<path d="M0 0H60L46 20 60 40H0z" fill="${RD}"/>`,
@@ -315,10 +509,10 @@ V:`<rect width="60" height="40" fill="${WH}"/><path d="M0 0L60 40M60 0L0 40" str
 s1:`<path d="M0 0L60 20 0 40z" fill="${BL}"/><path d="M5 9L43 20 5 31z" fill="${YE}"/>`,
 s2:`<path d="M0 0L30 10V30L0 40z" fill="${BL}"/><path d="M30 10L60 20 30 30z" fill="${WH}"/>`,
 s3:`<path d="M0 0L60 20 0 40z" fill="${BK}"/><path d="M5 9L43 20 5 31z" fill="${WH}"/>`};
-const flag=k=>`<svg viewBox="-2 -2 64 44"><g stroke="${BK}" stroke-width=".8">${FL[k]}</g>${k[0]==='s'?`<path d="M0 0L60 20 0 40z" fill="none" stroke="${BK}" stroke-width="1"/>`:`<rect width="60" height="40" fill="none" stroke="${BK}" stroke-width="1"/>`}</svg>`;
+const flag=k=>`<svg viewBox="-2 -2 64 44" role="img" aria-label="Pavillon"><g stroke="${BK}" stroke-width=".8">${FL[k]}</g>${k[0]==='s'?`<path d="M0 0L60 20 0 40z" fill="none" stroke="${BK}" stroke-width="1"/>`:`<rect width="60" height="40" fill="none" stroke="${BK}" stroke-width="1"/>`}</svg>`;
 
 /* ---------- icônes (64x64) ---------- */
-const sv=b=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const sv=b=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const I={
 note:sv('<path d="M12 18l36-6 4 30-36 8z"/><path d="M18 26l24-4M19 32l22-3M20 38l14-2" stroke-opacity=".7"/>'),
 cabine:sv('<path d="M8 44V22M56 44V32M8 36h48"/><rect x="12" y="28" width="12" height="8" rx="3"/><path d="M24 30h28a4 4 0 014 4M8 44h48"/><circle cx="46" cy="14" r="6"/><path d="M46 14v-3M46 14l2 2"/>'),
@@ -336,46 +530,47 @@ aide:sv('<path d="M16 8h24l10 10v38H16z"/><path d="M40 8v10h10"/><path d="M22 30
 armoire:sv('<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M32 6v52"/><circle cx="28" cy="32" r="2"/><circle cx="36" cy="32" r="2"/><rect x="40" y="38" width="6" height="8" rx="1"/>'),
 message:sv('<rect x="10" y="10" width="44" height="44"/><path d="M10 21h44M10 32h44M10 43h44M21 10v44M32 10v44M43 10v44" stroke-opacity=".5"/>'),
 calib:sv('<rect x="10" y="12" width="44" height="40" rx="2"/><path d="M14 40l8-10 6 6 8-14 6 8 8-6" stroke-opacity=".8"/><path d="M14 20h16" stroke-opacity=".6"/>'),
-dette:sv('<path d="M14 14l34-4 4 40-34 4z"/><path d="M20 22l22-2M21 30l22-2M22 38l12-1"/><path d="M40 44l8-1" stroke="#c4513f"/>'),
+dette:sv('<path d="M14 14l34-4 4 40-34 4z"/><path d="M20 22l22-2M21 30l22-2M22 38l12-1"/><path d="M40 44l8-1" stroke="'+C.alarm+'"/>'),
 phone:sv('<path d="M18 8h28v48H18z"/><circle cx="32" cy="22" r="8"/><path d="M24 40h16M24 46h16"/><path d="M46 20h6v20"/>'),
 bouee:sv('<circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="8"/><path d="M18 18l8 8M46 18l-8 8M18 46l8-8M46 46l-8-8" stroke-width="5"/>'),
 remontee:sv('<path d="M8 44c6-8 42-8 48 0l-6 6H14z"/><path d="M30 36V22h8v14"/><path d="M34 22V10"/><path d="M28 16l6-6 6 6"/>'),
 jmach:sv('<path d="M12 14h40v28L40 54H12z"/><path d="M40 54V42h12"/><path d="M18 22h10M18 28h24M18 34h20"/>'),
 consignes:sv('<rect x="12" y="8" width="40" height="48" rx="2"/><path d="M18 18h6M28 18h18M18 28h6M28 28h18M18 38h6M28 38h18"/><path d="M18 46h28" stroke-opacity=".5"/>'),
 vannes:sv('<path d="M6 32h52"/><circle cx="20" cy="32" r="8"/><path d="M20 24v16"/><circle cx="44" cy="32" r="8"/><path d="M36 32h16"/><path d="M20 24v-10M14 14h12M44 24v-10M38 14h12"/>'),
-purge:sv('<rect x="14" y="30" width="36" height="22" rx="3"/><path d="M32 30V12"/><path d="M24 12h16"/><path d="M28 22l8-4" stroke="#c4513f" stroke-width="3"/><path d="M40 38c4 0 6 4 6 8" stroke-opacity=".5"/>'),
+purge:sv('<rect x="14" y="30" width="36" height="22" rx="3"/><path d="M32 30V12"/><path d="M24 12h16"/><path d="M28 22l8-4" stroke="'+C.alarm+'" stroke-width="3"/><path d="M40 38c4 0 6 4 6 8" stroke-opacity=".5"/>'),
 grille:sv('<rect x="10" y="10" width="44" height="44" fill="currentColor" fill-opacity=".25"/><rect x="15" y="15" width="7" height="7"/><rect x="36" y="15" width="7" height="7"/><rect x="25" y="29" width="7" height="7"/><rect x="43" y="40" width="7" height="7"/><rect x="15" y="44" width="7" height="7"/>'),
 cle:sv('<path d="M14 50L40 24"/><path d="M40 24c-2-8 4-14 12-12l-6 6 2 6 6 2 6-6c2 8-4 14-12 12" /><path d="M14 50l-4-4 4-4" />'),
-cahier:'<svg viewBox="0 0 64 64" fill="none" stroke="#6fe3a0" stroke-width="2"><rect x="14" y="8" width="38" height="48" rx="3" fill="rgba(111,227,160,.12)"/><path d="M20 8v48"/><circle cx="36" cy="30" r="10"/><path d="M36 30l7-7M36 20v-4" /><path d="M26 46h20" /></svg>'
+cahier:'<svg viewBox="0 0 64 64" fill="none" stroke="'+C.accent+'" stroke-width="2" aria-hidden="true"><rect x="14" y="8" width="38" height="48" rx="3" fill="'+C.accentWash+'"/><path d="M20 8v48"/><circle cx="36" cy="30" r="10"/><path d="M36 30l7-7M36 20v-4" /><path d="M26 46h20" /></svg>'
 };
-const big=(k,w=110)=>`<div class="center" style="color:var(--gold)">${I[k].replace('<svg','<svg width="'+w+'"')}</div>`;
+const LOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>';
+const big=(k,w=110)=>`<div class="bigIcon">${I[k].replace('<svg','<svg width="'+w+'"')}</div>`;
 
 /* ---------- documents ---------- */
-const mano=(lbl,v)=>{const a=-135+v/250*270;return `<div class="mano"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#e9e6d8" stroke="#888" stroke-width="5"/>${[0,50,100,150,200,250].map(x=>{const t=(-135+x/250*270-90)*Math.PI/180;return `<text x="${60+38*Math.cos(t)}" y="${64+38*Math.sin(t)}" text-anchor="middle" font-size="10" font-family="Share Tech Mono">${x}</text><path d="M${60+46*Math.cos(t)} ${60+46*Math.sin(t)}L${60+51*Math.cos(t)} ${60+51*Math.sin(t)}" stroke="#333" stroke-width="2"/>`}).join('')}<text x="60" y="88" text-anchor="middle" font-size="9" font-family="Share Tech Mono">bars</text><g transform="rotate(${a} 60 60)"><path d="M60 60V16" stroke="#c4513f" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="#333"/></svg><div>${lbl}</div></div>`};
+const mano=(lbl,v)=>{const a=-135+v/250*270;return `<div class="mano"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="${C.art56}" stroke="${C.art44}" stroke-width="5"/>${[0,50,100,150,200,250].map(x=>{const t=(-135+x/250*270-90)*Math.PI/180;return `<text x="${60+38*Math.cos(t)}" y="${64+38*Math.sin(t)}" text-anchor="middle" font-size="10" font-family='${FT.mono}'>${x}</text><path d="M${60+46*Math.cos(t)} ${60+46*Math.sin(t)}L${60+51*Math.cos(t)} ${60+51*Math.sin(t)}" stroke="${C.art20}" stroke-width="2"/>`}).join('')}<text x="60" y="88" text-anchor="middle" font-size="9" font-family='${FT.mono}'>bars</text><g transform="rotate(${a} 60 60)"><path d="M60 60V16" stroke="${C.alarm}" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="${C.art20}"/></svg><div>${lbl}</div></div>`};
 const D={
-note:()=>doc('Note du commandant',`<div class="paper hand sm tilt"><p style="margin:0">Messieurs,</p>
+note:()=>doc('Note du commandant',`<div class="paper hand sm"><p style="margin:0">Messieurs,</p>
 <p>On m’a assommé dans ma cabine. J’ai la tête en morceaux, Le Goff m’a pansé. Écoutez-moi bien :</p>
-<p>— Le cahier SÉLÈNE a disparu de mon coffre, ouvert sans effraction. La combinaison, nous ne sommes que trois à la connaître : moi, le second et Mme Marchetti.</p>
-<p>— La purge du ballast arrière a lâché à 02h40. Pujol jure que c’est un sabotage.</p>
-<p>— Je ne veux pas qu’on remonte sans le cahier : je ne livrerai pas SÉLÈNE à ceux qui rôdent là-haut.</p>
+<ul class="hlist"><li>Le cahier SÉLÈNE a disparu de mon coffre, ouvert sans effraction. La combinaison, nous ne sommes que trois à la connaître : moi, le second et Mme Marchetti.</li>
+<li>La purge du ballast arrière a lâché à 02h40. Pujol jure que c’est un sabotage.</li>
+<li>Je ne veux pas qu’on remonte sans le cahier : je ne livrerai pas SÉLÈNE à ceux qui rôdent là-haut.</li></ul>
 <p>J’ai fait condamner le panneau du poste central par un cadenas, le temps d’y voir clair. Le mot est notre devise, celle des pavillons au-dessus de la table du carré.</p>
-<p class="right" style="margin:0">C.C. H. Ferrand, commandant</p></div>`,'Écrite d’une main tremblante, posée sur la table du carré.'),
+<p class="sign" style="margin:0">C.C. H. Ferrand, commandant</p></div>`,'Écrite d’une main tremblante, posée sur la table du carré.'),
 cabine:()=>doc('Cabine du commandant',`${big('cabine')}<div class="paper typed"><p>Le coffre mural est ouvert, sans trace d’effraction. Le cahier SÉLÈNE n’y est plus.</p>
 <p>Par terre, la montre-bracelet du commandant, verre brisé dans sa chute : elle s’est arrêtée à <b>02h32</b>.</p>
 <p style="margin:0">Sur la couchette, son calepin, ouvert.</p></div>`,'Juste à l’arrière du poste central, de l’autre côté de la coursive.'),
-calepin:()=>doc('Calepin du commandant',`<div class="paper hand sm tilt2"><p style="margin:0">23/10 — Essai SÉLÈNE réussi à 90 m. Mme Marchetti exulte.</p><p style="margin:0">— Penser à faire changer la combinaison du coffre au retour.</p><p style="margin:0">— Armoire du chiffre : comme chaque nuit, le code est la distance du haut-fond Sainte-Lucie, mesurée au sonar au <u>relèvement 270</u>, en mètres.</p><p style="margin:0">— Le second me paraît fatigué. Le ménager.</p></div>`,'Sur la couchette du commandant.'),
-pavillons:()=>doc('Les pavillons du carré',`<div class="flags">${['T','E','N','A','C','s2'].map(flag).join('')}</div><p class="hintline" style="margin-top:12px">Encadrés au-dessus de la table du carré. Une plaque de cuivre : « Offert par l’équipage de l’Orque ».</p>`,'',true),
-manuel:()=>doc('Manuel des signaux (extrait)',`<div class="paper"><h4>Code international des signaux</h4><div class="fchart">${'ABCDEFGHIKLMNOPRSTUV'.split('').map(l=>`<div>${flag(l)}<b>${l}</b></div>`).join('')}</div>
-<p style="margin:10px 0 6px"><b>Les substituts.</b> Un même pavillon n’existe qu’en un seul exemplaire à bord. Pour répéter une lettre, on hisse un substitut :</p>
+calepin:()=>doc('Calepin du commandant',`<div class="paper hand sm"><p style="margin:0">23/10. Essai SÉLÈNE réussi à 90 m. Mme Marchetti exulte.</p><ul class="hlist"><li>Penser à faire changer la combinaison du coffre au retour.</li><li>Armoire du chiffre : comme chaque nuit, le code est la distance du haut-fond Sainte-Lucie, mesurée au sonar au <u>relèvement 270</u>, en mètres.</li><li>Le second me paraît fatigué. Le ménager.</li></ul></div>`,'Sur la couchette du commandant.'),
+pavillons:()=>doc('Les pavillons du carré',`<div class="flags">${['T','E','N','A','C','s2'].map(flag).join('')}</div><p class="hintline" style="margin-top:var(--space-sm)">Encadrés au-dessus de la table du carré. Une plaque de cuivre : « Offert par l’équipage de l’Orque ».</p>`,'',true),
+manuel:()=>doc('Manuel des signaux (extrait)',`<div class="paper"><h3>Code international des signaux</h3><div class="fchart">${'ABCDEFGHIKLMNOPRSTUV'.split('').map(l=>`<div>${flag(l)}<b>${l}</b></div>`).join('')}</div>
+<p style="margin:var(--space-sm) 0 var(--space-xs)"><b>Les substituts.</b> Un même pavillon n’existe qu’en un seul exemplaire à bord. Pour répéter une lettre, on hisse un substitut :</p>
 <div class="fchart">${[['s1','1er substitut'],['s2','2e substitut'],['s3','3e substitut']].map(([k,n])=>`<div>${flag(k)}<span>${n}</span></div>`).join('')}</div>
 <p style="margin:0">Le 1er substitut répète le 1er pavillon du signal, le 2e répète le 2e, le 3e répète le 3e.</p></div>`,'Rangé dans l’étagère du carré.',true),
-depos:()=>doc('Dépositions',`<div class="paper typed"><h4>Recueillies par le maître d’équipage, à 03h00</h4>
+depos:()=>doc('Dépositions',`<div class="paper typed"><h3>Recueillies par le maître d’équipage, à 03h00</h3>
 <p><b>LV Paul Aubry, officier en second :</b> « À 02h25, j’ai confié le poste central à Le Goff pour ma ronde aux machines. J’y suis resté jusqu’à l’alarme de 02h40. Je n’ai rien vu d’anormal. »</p>
 <p><b>Mme Ilse Marchetti, ingénieure :</b> « De 02h20 à 02h50, j’étais au compartiment sonar avec le matelot Tanguy, à calibrer SÉLÈNE. »</p>
 <p><b>SM Yves Le Goff, sonariste :</b> « J’ai tenu le poste central de 02h25 jusqu’au retour du second, juste après l’alarme. Ensuite, on m’a envoyé prévenir le commandant. »</p>
 <p style="margin:0"><b>QM Raymond Pujol, mécanicien :</b> « De quart aux machines avec Royer. Le second est passé en coup de vent vers 02h38. »</p></div>`,'',true),
-lettreM:()=>doc('Lettre de Mme Marchetti',`<div class="paper hand sm"><p style="margin:0">Caro zio,</p><p>Les militaires français ne comprennent rien à SÉLÈNE : ils le traitent comme un jouet. À Gênes, on me paierait trois fois mieux, et on m’écouterait. J’y pense sérieusement.</p><p class="right" style="margin:0">Ta Ilse</p></div>`,'Une lettre pas encore postée, glissée dans un livre du carré.'),
-journal:()=>doc('Journal de bord — quart de 00h à 04h',`<div class="paper typed" style="font-size:15px"><table class="reg">
+lettreM:()=>doc('Lettre de Mme Marchetti',`<div class="paper hand sm"><p style="margin:0">Caro zio,</p><p>Les militaires français ne comprennent rien à SÉLÈNE : ils le traitent comme un jouet. À Gênes, on me paierait trois fois mieux, et on m’écouterait. J’y pense sérieusement.</p><p class="sign" style="margin:0">Ta Ilse</p></div>`,'Une lettre pas encore postée, glissée dans un livre du carré.'),
+journal:()=>doc('Journal de bord, quart de 00h à 04h',`<div class="paper typed"><table class="reg">
 <tr><td>02h00</td><td>Prise de quart : LV Aubry. Immersion 90 m, cap 270, 4 nœuds. Méditerranée, 14 °C.</td></tr>
 <tr><td>02h15</td><td>Sonar : hélices lointaines au 180, non identifiées.</td></tr>
 <tr><td>02h25</td><td>Le second part en ronde aux machines. SM Le Goff assure la surveillance.</td></tr>
@@ -383,23 +578,23 @@ journal:()=>doc('Journal de bord — quart de 00h à 04h',`<div class="paper typ
 <tr><td>02h41</td><td>Retour du second au poste central.</td></tr>
 <tr><td>02h46</td><td>Posés sur le fond, 118 m.</td></tr>
 <tr><td>02h50</td><td>Le Goff, envoyé prévenir le commandant, le trouve assommé dans sa cabine.</td></tr></table>
-<p class="hand sm" style="margin:8px 0 0">Signé : P. Aubry · Y. Le Goff</p></div>`,'Ouvert sur la table traçante.',true),
-mano:()=>doc('Manomètres des bouteilles d’air',`<div class="gauges">${mano('Bouteilles bâbord',12)}${mano('Bouteilles tribord',205)}</div><p class="hintline" style="margin-top:10px">Air comprimé à haute pression, réserve pour chasser les ballasts.</p>`,'Au-dessus du pupitre de plongée.'),
-aide:()=>doc('Aide-mémoire du sonariste',`<div class="paper typed"><h4>Vitesse du son dans l’eau</h4><table class="reg"><tr><td>Eau douce, 10 °C</td><td>1 450 m/s</td></tr><tr><td>Atlantique, 10 °C</td><td>1 490 m/s</td></tr><tr><td>Méditerranée, 13 à 15 °C</td><td>1 520 m/s</td></tr><tr><td>Mer Rouge, 22 °C</td><td>1 545 m/s</td></tr></table>
-<p style="margin:12px 0 0">Le son fait <b>l’aller et le retour</b> : la distance de l’obstacle est la vitesse multipliée par le temps de retour de l’écho, divisée par deux.</p></div>`,'Punaisé au-dessus de la console sonar.'),
-calib:()=>doc('Feuille de calibration SÉLÈNE',`<div class="paper typed" style="font-size:15px"><h4>Compartiment sonar — nuit du 23 au 24</h4><table class="reg">
-<tr><td>02h20</td><td>Début de la calibration, 12 kHz.</td></tr><tr><td>02h25</td><td>Gain +3. Écho de référence net.</td></tr><tr><td>02h30</td><td>Gain +6. Bruit de fond acceptable.</td></tr><tr><td>02h35</td><td>Balayage 0–360 : OK.</td></tr><tr><td>02h40</td><td>Alarme, calibration interrompue. Nous restons à nos postes.</td></tr><tr><td>02h50</td><td>Fin. Matériel sauvegardé.</td></tr></table>
-<p class="hand sm" style="margin:8px 0 0">I. Marchetti — mat. Tanguy (chaque ligne contresignée)</p></div>`,'Sur la console du prototype SÉLÈNE.',true),
-dette:()=>doc('Papier froissé',`<div class="paper hand sm tilt"><p style="margin:0">Reconnaissance de dette</p><p style="margin:0">Je soussigné Yves Le Goff dois à M. Santoni, bar du Port à Toulon, la somme de 40 000 francs, à rembourser au retour de mission.</p></div>`,'Ramassé sous la console sonar.'),
-jmach:()=>doc('Journal des machines',`<div class="paper typed" style="font-size:15px"><table class="reg">
+<p class="hand sm" style="margin:var(--space-xs) 0 0">Signé : P. Aubry · Y. Le Goff</p></div>`,'Ouvert sur la table traçante.',true),
+mano:()=>doc('Manomètres des bouteilles d’air',`<div class="gauges">${mano('Bouteilles bâbord',12)}${mano('Bouteilles tribord',205)}</div><p class="hintline" style="margin-top:var(--space-sm)">Air comprimé à haute pression, réserve pour chasser les ballasts.</p>`,'Au-dessus du pupitre de plongée.'),
+aide:()=>doc('Aide-mémoire du sonariste',`<div class="paper typed"><h3>Vitesse du son dans l’eau</h3><table class="reg"><tr><td>Eau douce, 10 °C</td><td>1 450 m/s</td></tr><tr><td>Atlantique, 10 °C</td><td>1 490 m/s</td></tr><tr><td>Méditerranée, 13 à 15 °C</td><td>1 520 m/s</td></tr><tr><td>Mer Rouge, 22 °C</td><td>1 545 m/s</td></tr></table>
+<p style="margin:var(--space-sm) 0 0">Le son fait <b>l’aller et le retour</b> : la distance de l’obstacle est la vitesse multipliée par le temps de retour de l’écho, divisée par deux.</p></div>`,'Punaisé au-dessus de la console sonar.'),
+calib:()=>doc('Feuille de calibration SÉLÈNE',`<div class="paper typed"><h3>Compartiment sonar, nuit du 23 au 24</h3><table class="reg">
+<tr><td>02h20</td><td>Début de la calibration, 12 kHz.</td></tr><tr><td>02h25</td><td>Gain +3. Écho de référence net.</td></tr><tr><td>02h30</td><td>Gain +6. Bruit de fond acceptable.</td></tr><tr><td>02h35</td><td>Balayage de 0 à 360 : OK.</td></tr><tr><td>02h40</td><td>Alarme, calibration interrompue. Nous restons à nos postes.</td></tr><tr><td>02h50</td><td>Fin. Matériel sauvegardé.</td></tr></table>
+<p class="hand sm" style="margin:var(--space-xs) 0 0">I. Marchetti, mat. Tanguy (chaque ligne contresignée)</p></div>`,'Sur la console du prototype SÉLÈNE.',true),
+dette:()=>doc('Papier froissé',`<div class="paper hand sm"><p style="margin:0">Reconnaissance de dette</p><p style="margin:0">Je soussigné Yves Le Goff dois à M. Santoni, bar du Port à Toulon, la somme de 40 000 francs, à rembourser au retour de mission.</p></div>`,'Ramassé sous la console sonar.'),
+jmach:()=>doc('Journal des machines',`<div class="paper typed"><table class="reg">
 <tr><td>02h00</td><td>Prise de quart : QM Pujol, matelot Royer.</td></tr>
 <tr><td>02h10</td><td>Graissage des tiges des purges arrière, à la graisse rouge. RAS.</td></tr>
 <tr><td>02h38</td><td>Le second arrive aux machines, pour la première fois de la nuit. Il file au fond du compartiment pendant que Royer et moi sommes au tableau électrique.</td></tr>
 <tr><td>02h39</td><td>Il repart vers l’avant.</td></tr>
 <tr><td>02h40</td><td>Alarme ! La purge du ballast arrière s’ouvre en grand, impossible à refermer : la tige est faussée, à coups de clé. Sabotage.</td></tr>
 <tr><td>02h41</td><td>Tentative de chasse : l’air file par la purge cassée et vide les bouteilles bâbord.</td></tr></table>
-<p class="hand sm" style="margin:8px 0 0">R. Pujol · Royer</p></div>`,'Accroché près du tableau électrique.',true),
-consignes:()=>doc('Consignes de chasse d’urgence',`<div class="paper typed"><h4>Orque — à appliquer à la lettre</h4>
+<p class="hand sm" style="margin:var(--space-xs) 0 0">R. Pujol · Royer</p></div>`,'Accroché près du tableau électrique.',true),
+consignes:()=>doc('Consignes de chasse d’urgence',`<div class="paper typed"><h3>Orque : à appliquer à la lettre</h3>
 <p>1. Fermer les deux évents (V7, V8) avant toute chasse.</p>
 <p>2. Chasser au moins deux ballasts, dont obligatoirement le ballast avant.</p>
 <p>3. Ne jamais envoyer d’air dans un ballast dont la purge est ouverte ou hors service : il s’échapperait.</p>
@@ -408,13 +603,13 @@ consignes:()=>doc('Consignes de chasse d’urgence',`<div class="paper typed"><h
 purge:()=>doc('La purge du ballast arrière',`${big('purge',100)}<p>Au fond du compartiment, la tige de la purge est tordue, marquée de coups de clé. Elle brille encore de graisse rouge. L’eau gargouille dans le ballast.</p>`),
 grille:()=>doc('Grille de carton',`${big('grille',100)}<p>Un carré de carton épais, percé de seize fenêtres. Dans un coin, au crayon : <b>HAUT</b>.</p>`),
 cle:()=>doc('Clé à molette',`${big('cle',100)}<p>Une grosse clé à molette, poisseuse de graisse rouge.</p>`),
-cahier:()=>doc('Le cahier SÉLÈNE',`<div class="center">${I.cahier.replace('<svg','<svg width="150"')}</div><p class="center">Tous les plans du prototype. Intact.</p>`)
+cahier:()=>doc('Le cahier SÉLÈNE',`<div class="bigIcon ok">${I.cahier.replace('<svg','<svg width="150"')}</div><p class="center">Tous les plans du prototype. Intact.</p>`)
 };
 
 /* ---------- cadenas ---------- */
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',DIG='0123456789';
 function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
-  modal(`<h3 class="mtitle">${o.title}</h3><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
+  modal(`<h2 class="mtitle">${o.title}</h2><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
   const draw=()=>{$('#wheels').innerHTML=v.map((x,i)=>`<div class="wheel ${i===cur?'cur':''}"><button data-act="up" data-i="${i}">▲</button><div class="ch" data-act="sel" data-i="${i}">${cs[x]}</div><button data-act="dn" data-i="${i}">▼</button></div>`).join('')};
   const check=()=>{if(hh(o.key+':'+v.map(x=>cs[x]).join(''))===A[o.key]){sfx('ok');closeModal();o.ok()}else{sfx('bad');const w=$('#wheels');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');$('#lockmsg').textContent='Le cadenas ne cède pas.'}};
   MA.up=t=>{const i=+t.dataset.i;v[i]=(v[i]+1)%cs.length;cur=i;draw()};MA.dn=t=>{const i=+t.dataset.i;v[i]=(v[i]-1+cs.length)%cs.length;cur=i;draw()};MA.sel=t=>{cur=+t.dataset.i;draw()};MA.tryit=check;
@@ -426,18 +621,18 @@ function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
 /* ---------- sonar ---------- */
 const ECHO={45:[.62,'Écho net, fixe'],120:[2.10,'Écho large, fixe'],180:[1.10,'Écho faible… mobile, il se rapproche'],270:[1.75,'Écho net, fixe']};
 let sonarBusy=false;
-function ppi(){const b=S.brg,R=130;let o=`<svg class="ppi" viewBox="-150 -150 300 300"><circle r="${R}" fill="#03140c" stroke="#1f4a33" stroke-width="3"/>`;
-  [40,80,120].forEach(r=>o+=`<circle r="${r}" fill="none" stroke="#1f4a33"/>`);
-  for(let a=0;a<360;a+=15){const t=(a-90)*Math.PI/180;o+=`<path d="M${(R-6)*Math.cos(t)} ${(R-6)*Math.sin(t)}L${R*Math.cos(t)} ${R*Math.sin(t)}" stroke="#4fae7c" stroke-width="${a%90?1:2}"/>`;if(a%90===0)o+=`<text x="${(R+12)*Math.cos(t)}" y="${(R+12)*Math.sin(t)+4}" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#6fe3a0">${String(a).padStart(3,'0')}</text>`}
-  const t=(b-90)*Math.PI/180;o+=`<path d="M0 0L${R*Math.cos(t)} ${R*Math.sin(t)}" stroke="#6fe3a0" stroke-width="3" style="filter:drop-shadow(0 0 4px #6fe3a0)"/><circle r="4" fill="#6fe3a0"/></svg>`;return o}
-function scope(t,cursor){let o=`<svg viewBox="0 0 400 110"><rect width="400" height="110" fill="#03140c"/>`;
-  for(let s=0;s<=3;s+=.25){const x=20+s*120;o+=`<path d="M${x} 10V88" stroke="#1f4a33" stroke-width="${s%1?1:2}"/>`;if(s%1===0)o+=`<text x="${x}" y="104" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#4fae7c">${s} s</text>`}
+function ppi(){const b=S.brg,R=130;let o=`<svg class="ppi" viewBox="-150 -150 300 300"><circle r="${R}" fill="${C.sonarGround}" stroke="${C.rule2}" stroke-width="3"/>`;
+  [40,80,120].forEach(r=>o+=`<circle r="${r}" fill="none" stroke="${C.rule2}"/>`);
+  for(let a=0;a<360;a+=15){const t=(a-90)*Math.PI/180;o+=`<path d="M${(R-6)*Math.cos(t)} ${(R-6)*Math.sin(t)}L${R*Math.cos(t)} ${R*Math.sin(t)}" stroke="${C.muted}" stroke-width="${a%90?1:2}"/>`;if(a%90===0)o+=`<text x="${(R+12)*Math.cos(t)}" y="${(R+12)*Math.sin(t)+4}" text-anchor="middle" font-family='${FT.mono}' font-size="11" fill="${C.accent}">${String(a).padStart(3,'0')}</text>`}
+  const t=(b-90)*Math.PI/180;o+=`<path d="M0 0L${R*Math.cos(t)} ${R*Math.sin(t)}" stroke="${C.accent}" stroke-width="3"/><circle r="4" fill="${C.accent}"/></svg>`;return o}
+function scope(t,cursor){let o=`<svg viewBox="0 0 400 110"><rect width="400" height="110" fill="${C.sonarGround}"/>`;
+  for(let s=0;s<=3;s+=.25){const x=20+s*120;o+=`<path d="M${x} 10V88" stroke="${C.rule2}" stroke-width="${s%1?1:2}"/>`;if(s%1===0)o+=`<text x="${x}" y="104" text-anchor="middle" font-family='${FT.mono}' font-size="11" fill="${C.muted}">${s} s</text>`}
   let p=`M20 60 L22 20 L24 60`;if(t!=null){const x=20+t*120;p+=` L${x-3} 60 L${x} 34 L${x+3} 60`}p+=` L380 60`;
-  o+=`<path d="${p}" fill="none" stroke="#6fe3a0" stroke-width="2"/>`;if(cursor!=null)o+=`<path d="M${20+cursor*120} 10V88" stroke="#ebcf8c" stroke-width="1.5"/>`;return o+'</svg>'}
+  o+=`<path d="${p}" fill="none" stroke="${C.accent}" stroke-width="2"/>`;if(cursor!=null)o+=`<path d="M${20+cursor*120} 10V88" stroke="${C.brass2}" stroke-width="1.5"/>`;return o+'</svg>'}
 function sonar(){
-  modal(`<h3 class="mtitle">Console sonar</h3><p class="mdesc">Orientez l’émetteur, envoyez une impulsion et écoutez le retour. L’oscilloscope trace l’écho, le chronographe mesure son temps de retour.</p>
+  modal(`<h2 class="mtitle">Console sonar</h2><p class="mdesc">Orientez l’émetteur, envoyez une impulsion et écoutez le retour. L’oscilloscope trace l’écho, le chronographe mesure son temps de retour.</p>
   <div class="sonarGrid"><div><div id="ppi">${ppi()}</div><div class="sctl"><button class="btn sm" data-act="brg" data-d="-15">⟲ 15°</button><div class="brg" id="brg">${String(S.brg).padStart(3,'0')}°</div><button class="btn sm" data-act="brg" data-d="15">15° ⟳</button></div></div>
-  <div><div class="scope" id="scope">${scope(null,null)}</div><div class="readout" id="rd">Relèvement ${String(S.brg).padStart(3,'0')} · prêt</div><div class="row"><button class="btn solid" data-act="ping">📡 Émettre</button></div></div></div>`,{wide:true});
+  <div><div class="scope" id="scope">${scope(null,null)}</div><div class="readout" id="rd">Relèvement ${String(S.brg).padStart(3,'0')} · prêt</div><div class="row"><button class="btn solid" data-act="ping">Émettre</button></div></div></div>`,{wide:true});
   MA.brg=t=>{if(sonarBusy)return;S.brg=(S.brg+ +t.dataset.d+360)%360;save();sfx('click');$('#ppi').innerHTML=ppi();$('#brg').textContent=String(S.brg).padStart(3,'0')+'°';$('#rd').innerHTML=`Relèvement ${String(S.brg).padStart(3,'0')} · prêt`;$('#scope').innerHTML=scope(null,null)};
   MA.ping=()=>{if(sonarBusy)return;sonarBusy=true;ping();const e=ECHO[S.brg],t0=performance.now();$('#rd').innerHTML='… écoute …';
     const step=now=>{const el=(now-t0)/1000;const sc=$('#scope');if(!sc){sonarBusy=false;return}
@@ -454,9 +649,9 @@ function cardanHtml(){const hs=holesAt(crot);const pos=[['top:-18px;left:0'],['t
   return `<div class="cgrid">${CGRID.split('').map(ch=>`<div class="c">${ch}</div>`).join('')}${cOnGrid?`<div class="cover">${Array.from({length:64},(_,i)=>`<div class="${hs.has(i)?'h':''}"></div>`).join('')}<span class="mark" style="${pos}">HAUT</span></div>`:''}</div>`}
 function message(){
   const has=F().fouille;
-  modal(`<h3 class="mtitle">Message de 23h00</h3><p class="mdesc">Reçu en immersion périscopique, sans indicatif ni signature. Soixante-quatre lettres. Le radio l’a classé « incompréhensible ».</p>
-  <div class="cardWrap"><div id="cbox" style="padding:20px 0">${cardanHtml()}</div>
-  <div class="row" style="flex-direction:column;align-items:stretch">${has?`<button class="btn solid" data-act="cpose">${cOnGrid?'Retirer la grille':'Poser la grille de carton'}</button><button class="btn" data-act="crot" ${cOnGrid?'':'disabled'}>Tourner d’un quart de tour ↻</button>`:'<p class="hintline" style="max-width:220px">Ces lettres ne veulent rien dire telles quelles. Il manque peut-être un outil pour les lire…</p>'}</div></div>`,{wide:true});
+  modal(`<h2 class="mtitle">Message de 23h00</h2><p class="mdesc">Reçu en immersion périscopique, sans indicatif ni signature. Soixante-quatre lettres. Le radio l’a classé « incompréhensible ».</p>
+  <div class="cardWrap"><div id="cbox">${cardanHtml()}</div>
+  <div class="cardCtl">${has?`<button class="btn solid" data-act="cpose">${cOnGrid?'Retirer la grille':'Poser la grille de carton'}</button><button class="btn" data-act="crot" ${cOnGrid?'':'disabled'}>Tourner d’un quart de tour ↻</button>`:'<p class="hintline">Ces lettres ne veulent rien dire telles quelles. Il manque peut-être un outil pour les lire…</p>'}</div></div>`,{wide:true});
   MA.cpose=t=>{cOnGrid=!cOnGrid;crot=0;sfx('click');$('#cbox').innerHTML=cardanHtml();t.textContent=cOnGrid?'Retirer la grille':'Poser la grille de carton';document.querySelector('[data-act=crot]').disabled=!cOnGrid};
   MA.crot=()=>{if(!cOnGrid)return;crot=(crot+1)%4;sfx('click');$('#cbox').innerHTML=cardanHtml()}}
 
@@ -465,32 +660,32 @@ const SUS=[['aubry','LV Paul Aubry, le second'],['marchetti','Mme Ilse Marchetti
 const INNOC={marchetti:'Des carnets de calculs, du linge, un flacon de parfum. Rien.',legoff:'Des lettres de sa fiancée, un jeu de cartes, une flasque de rhum. Rien.',pujol:'Des bleus de travail, des outils parfaitement propres, des photos de ses enfants. Rien.'};
 function fouille(){
   if(F().fouille)return doc('La fouille','<p>Dans le caisson du second, vous avez trouvé une <b>grille de carton</b> percée de fenêtres et une <b>clé à molette</b> pleine de graisse rouge.</p>');
-  modal(`<h3 class="mtitle">Demander une fouille</h3><p class="mdesc">Le commandant, la tête bandée : « Je vous autorise à fouiller le caisson d’<b>une seule</b> personne. Si vous vous trompez, je perds la confiance de mon équipage. »</p>
+  modal(`<h2 class="mtitle">Demander une fouille</h2><p class="mdesc">Le commandant, la tête bandée : « Je vous autorise à fouiller le caisson d’<b>une seule</b> personne. Si vous vous trompez, je perds la confiance de mon équipage. »</p>
   <div class="q"><div class="pax">${SUS.map(([k,n])=>`<label class="opt"><input type="radio" name="sus" value="${k}"><span>${n}</span></label>`).join('')}</div></div>
   <div class="row"><button class="btn solid" data-act="ask">Fouiller ce caisson</button></div><div class="lockmsg" id="fmsg"></div>`);
   MA.ask=()=>{const c=document.querySelector('input[name=sus]:checked');if(!c){$('#fmsg').textContent='Choisissez une personne.';return}
-    if(hh('fouille:'+c.value)===A.fouille){F().fouille=true;save();sfx('ok');closeModal();render();toast('🔦 Dans le caisson du second : une <b>grille de carton</b> percée de fenêtres et une <b>clé à molette</b> pleine de graisse rouge.',7000);return}
+    if(hh('fouille:'+c.value)===A.fouille){F().fouille=true;save();sfx('ok');closeModal();render();toast('Dans le caisson du second : une <b>grille de carton</b> percée de fenêtres et une <b>clé à molette</b> pleine de graisse rouge.',7000);return}
     sfx('bad');pen(120);$('#fmsg').textContent=`Fouille du caisson : ${INNOC[c.value]} L’équipage gronde. (−2 min)`}}
 
 /* ---------- vannes ---------- */
 const VALV=[[150,70,'h','V1'],[150,250,'h','V2'],[400,70,'h','V3'],[420,250,'h','V4'],[250,160,'v','V5'],[340,205,'v','V6'],[650,70,'h','V7'],[650,160,'h','V8']];
-function valvesSvg(){const st=S.valves;let o=`<svg viewBox="0 0 720 310" font-family="Share Tech Mono" font-size="13">`;
-  const pipe=d=>`<path d="${d}" stroke="#4d6676" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+function valvesSvg(){const st=S.valves;let o=`<svg viewBox="0 0 720 310" font-family='${FT.mono}' font-size="12">`;
+  const pipe=d=>`<path d="${d}" stroke="${C.art39}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   o+=pipe('M90 70H480')+pipe('M90 250H480')+pipe('M250 70V250')+pipe('M340 250V160H480')+pipe('M600 70H700')+pipe('M600 160H700');
-  o+=`<rect x="10" y="45" width="80" height="50" rx="10" fill="#1c2c38" stroke="#8a9aa6"/><text x="50" y="67" text-anchor="middle" fill="#eef1ea">Bouteilles</text><text x="50" y="83" text-anchor="middle" fill="#eef1ea">bâbord</text>`;
-  o+=`<rect x="10" y="225" width="80" height="50" rx="10" fill="#1c2c38" stroke="#8a9aa6"/><text x="50" y="247" text-anchor="middle" fill="#eef1ea">Bouteilles</text><text x="50" y="263" text-anchor="middle" fill="#eef1ea">tribord</text>`;
-  o+=`<text x="270" y="94" fill="#8a9aa6">collecteur bâbord</text><text x="270" y="238" fill="#8a9aa6">collecteur tribord</text><text x="186" y="196" fill="#8a9aa6">intercom.</text>`;
-  [['Ballast avant',70],['Ballast central',160],['Ballast arrière',250]].forEach(([n,y])=>{o+=`<rect x="480" y="${y-22}" width="120" height="44" rx="6" fill="#132a3a" stroke="#6fa7c9"/><text x="540" y="${y+5}" text-anchor="middle" fill="#cfe6f5">${n}</text>`});
-  o+=`<text x="676" y="${70+30}" text-anchor="middle" fill="#8a9aa6">évent</text><text x="676" y="${160+30}" text-anchor="middle" fill="#8a9aa6">évent</text>`;
+  o+=`<rect x="10" y="45" width="80" height="50" rx="10" fill="${C.art14}" stroke="${C.art46}"/><text x="50" y="67" text-anchor="middle" fill="${C.ink}">Bouteilles</text><text x="50" y="83" text-anchor="middle" fill="${C.ink}">bâbord</text>`;
+  o+=`<rect x="10" y="225" width="80" height="50" rx="10" fill="${C.art14}" stroke="${C.art46}"/><text x="50" y="247" text-anchor="middle" fill="${C.ink}">Bouteilles</text><text x="50" y="263" text-anchor="middle" fill="${C.ink}">tribord</text>`;
+  o+=`<text x="270" y="94" fill="${C.art46}">collecteur bâbord</text><text x="270" y="238" fill="${C.art46}">collecteur tribord</text><text x="186" y="196" fill="${C.art46}">intercom.</text>`;
+  [['Ballast avant',70],['Ballast central',160],['Ballast arrière',250]].forEach(([n,y])=>{o+=`<rect x="480" y="${y-22}" width="120" height="44" rx="6" fill="${C.art13}" stroke="${C.art47}"/><text x="540" y="${y+5}" text-anchor="middle" fill="${C.art53}">${n}</text>`});
+  o+=`<text x="676" y="${70+30}" text-anchor="middle" fill="${C.art46}">évent</text><text x="676" y="${160+30}" text-anchor="middle" fill="${C.art46}">évent</text>`;
   VALV.forEach(([x,y,d,n],i)=>{const open=st[i]===1;const horiz=d==='h';const bar=open?(horiz?`M${x-12} ${y}H${x+12}`:`M${x} ${y-12}V${y+12}`):(horiz?`M${x} ${y-12}V${y+12}`:`M${x-12} ${y}H${x+12}`);
-    o+=`<g class="valve" data-act="valve" data-i="${i}"><circle cx="${x}" cy="${y}" r="16" fill="#0a141b" stroke="${open?'#6fe3a0':'#c4513f'}" stroke-width="3"/><path d="${bar}" stroke="${open?'#6fe3a0':'#c4513f'}" stroke-width="5" stroke-linecap="round"/><text x="${horiz?x:x+30}" y="${horiz?y-22:y+5}" text-anchor="middle" fill="#ebcf8c" font-size="14">${n}</text></g>`});
+    o+=`<g class="valve" data-act="valve" data-i="${i}"><circle cx="${x}" cy="${y}" r="16" fill="${C.art06}" stroke="${open?C.accent:C.alarm}" stroke-width="3"/><path d="${bar}" stroke="${open?C.accent:C.alarm}" stroke-width="5" stroke-linecap="round"/><text x="${horiz?x:x+30}" y="${horiz?y-22:y+5}" text-anchor="middle" fill="${C.brass2}" font-size="14">${n}</text></g>`});
   return o+'</svg>'}
 function vannes(){
   if(F().vannes)return doc('Tableau des vannes','<p>Réglé selon les consignes. Pujol attend l’ordre de chasse depuis le poste central.</p>');
-  modal(`<h3 class="mtitle">Tableau des vannes de chasse</h3><p class="mdesc">Cliquez sur une vanne pour l’ouvrir (vert) ou la fermer (rouge). Quand le circuit vous semble bon, faites vérifier par Pujol.</p>
+  modal(`<h2 class="mtitle">Tableau des vannes de chasse</h2><p class="mdesc">Cliquez sur une vanne pour l’ouvrir (vert) ou la fermer (rouge). Quand le circuit vous semble bon, faites vérifier par Pujol.</p>
   <div class="vwrap" id="vbox">${valvesSvg()}</div><div class="row"><button class="btn solid" data-act="vcheck">Faire vérifier le circuit</button></div><div class="lockmsg" id="vmsg"></div>`,{wide:true});
   MA.valve=t=>{const i=+t.dataset.i;S.valves[i]^=1;save();sfx('clank');$('#vbox').innerHTML=valvesSvg();$('#vmsg').textContent=''};
-  MA.vcheck=()=>{if(hh('vannes:'+S.valves.join(''))===A.vannes){F().vannes=true;save();sfx('air');closeModal();render();toast('🔧 Pujol : « Circuit paré ! Dès que vous aurez le cahier, on peut chasser depuis le poste central. »',6500)}
+  MA.vcheck=()=>{if(hh('vannes:'+S.valves.join(''))===A.vannes){F().vannes=true;save();sfx('air');closeModal();render();toast('Pujol : « Circuit paré ! Dès que vous aurez le cahier, on peut chasser depuis le poste central. »',6500)}
     else{sfx('bad');$('#vmsg').textContent='Pujol secoue la tête : « Avec ce réglage, on perd l’air ou on ne remonte pas. »'}}}
 
 /* ---------- remontée (coop asymétrique) ---------- */
@@ -499,10 +694,10 @@ function remontee(){
   if(F().surface)return toast('L’Orque est en surface.');
   const miss=[];if(!F().vannes)miss.push('le circuit de chasse n’est pas paré (tableau des vannes, aux machines)');if(!F().cahier)miss.push('le commandant refuse de remonter sans le cahier SÉLÈNE');
   if(miss.length)return doc('Remontée d’urgence',`${big('remontee')}<p>Impossible pour l’instant : ${miss.join(' ; ')}.</p>`);
-  modal(`<h3 class="mtitle">Remontée d’urgence</h3><p class="mdesc"><b>${esc(S.p2)}</b>, au poste de chasse, envoie l’air (L) : la vitesse de remontée doit rester dans le vert, ni trop lente ni trop rapide. <b>${esc(S.p1)}</b>, à la barre de plongée, cabre le bâtiment (A) : sans barre, l’Orque pique du nez, avec trop de barre il se cabre. On ne gagne de la hauteur que quand les deux aiguilles sont dans le vert.</p>
+  modal(`<h2 class="mtitle">Remontée d’urgence</h2><p class="mdesc"><b>${esc(S.p2)}</b>, au poste de chasse, envoie l’air (L) : la vitesse de remontée doit rester dans le vert, ni trop lente ni trop rapide. <b>${esc(S.p1)}</b>, à la barre de plongée, cabre le bâtiment (A) : sans barre, l’Orque pique du nez, avec trop de barre il se cabre. On ne gagne de la hauteur que quand les deux aiguilles sont dans le vert.</p>
   <div class="depth"><span id="dep">118</span> m<small>immersion</small></div>
   <div class="gauge"><label>Vitesse de remontée (chasse d’air, L)</label><div class="gbar"><div class="zone" style="left:35%;width:40%"></div><div class="needle" id="nv"></div></div></div>
-  <div class="gauge"><label>Assiette (barre de plongée, A) — piqué ◂ ▸ cabré</label><div class="gbar"><div class="zone" style="left:35%;width:30%"></div><div class="needle" id="nt"></div></div></div>
+  <div class="gauge"><label>Assiette (barre de plongée, A) : piqué à gauche, cabré à droite</label><div class="gbar"><div class="zone" style="left:35%;width:30%"></div><div class="needle" id="nt"></div></div></div>
   <div class="coop"><div class="latch" id="la"><b>A</b><span>${esc(S.p1)}<br>barre de plongée</span></div><div class="jolt" id="rmsg">Parés à chasser…</div><div class="latch l" id="ll"><b>L</b><span>${esc(S.p2)}<br>chasse d’air</span></div></div>
   <p class="hintline">Touches A et L à maintenir. Sur écran tactile, un doigt chacun.</p>`,{wide:true,onClose:()=>{if(rm)rm.on=false}});
   held={a:false,l:false};
@@ -521,7 +716,7 @@ function rloop(now){if(!rm||!rm.on)return;const m=$('#rmsg');if(!m){rm.on=false;
     else{m.className='jolt warn';m.textContent=!okV?(rm.v<35?esc(S.p2)+' : plus d’air !':esc(S.p2)+' : moins d’air !'):(rm.th<-15?esc(S.p1)+' : il pique, redressez !':esc(S.p1)+' : il se cabre, relâchez !')}}
   $('#dep').textContent=Math.max(0,Math.ceil(rm.d));$('#nv').style.left=rm.v+'%';$('#nt').style.left=(rm.th+50)+'%';$('#la').classList.toggle('on',held.a);$('#ll').classList.toggle('on',held.l);
   if(rm.d<=0){rm.on=false;F().surface=true;save();sfx('win');render();
-    modal(`<h3 class="mtitle center">Surface !</h3><div class="center" style="color:var(--sonar)">${I.remontee.replace('<svg','<svg width="140"')}</div><p class="center">L’Orque jaillit dans la houle, sous les étoiles. Les hélices inconnues s’éloignent vers l’est : leur rendez-vous est manqué.</p><p class="center"><b>Le commandant réunit l’équipage au carré. À vous de conclure.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Présenter vos conclusions</button></div>`);return}
+    modal(`<h2 class="mtitle center">Surface !</h2><div class="bigIcon ok">${I.remontee.replace('<svg','<svg width="140"')}</div><p class="center">L’Orque jaillit dans la houle, sous les étoiles. Les hélices inconnues s’éloignent vers l’est : leur rendez-vous est manqué.</p><p class="center"><b>Le commandant réunit l’équipage au carré. À vous de conclure.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Présenter vos conclusions</button></div>`);return}
   requestAnimationFrame(rloop)}
 
 /* ---------- accusation ---------- */
@@ -531,8 +726,8 @@ const Q=[
  {k:'how',t:'Comment l’Orque a-t-il été envoyé par le fond ?',o:[['t','Une torpille d’exercice lancée à l’aveugle'],['v','La tige de la purge arrière faussée à coups de clé, à 02h38'],['e','Le courant coupé au tableau électrique'],['b','Le ballast avant percé']]},
  {k:'deliv',t:'Comment le cahier devait-il quitter le bord ?',o:[['r','Par radio, en morse, à 23h00'],['b','Dans la bouée de détresse, au rendez-vous de 4 heures'],['t','Par un tube lance-torpilles'],['p','Caché jusqu’au retour à Toulon']]}];
 function accuse(){
-  modal(`<h3 class="mtitle">Vos conclusions</h3><p class="mdesc">Au carré, devant l’équipage réuni. Chaque série de conclusions fausses coûte 3 minutes.</p>
-  ${Q.map(q=>`<div class="q"><h4>${q.t}</h4><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
+  modal(`<h2 class="mtitle">Vos conclusions</h2><p class="mdesc">Au carré, devant l’équipage réuni. Chaque série de conclusions fausses coûte 3 minutes.</p>
+  ${Q.map(q=>`<div class="q"><h3>${q.t}</h3><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
   <div class="row"><button class="btn solid big" data-act="verdict">J’accuse !</button></div><div class="lockmsg" id="accmsg"></div>`,{wide:true});
   MA.verdict=()=>{const ans=Q.map(q=>{const c=document.querySelector(`input[name="${q.k}"]:checked`);return c?c.value:null});
     if(ans.includes(null)){$('#accmsg').textContent='Répondez aux quatre questions.';return}
@@ -541,10 +736,10 @@ function accuse(){
 function win(){S.end=S.end||Date.now();F().won=true;save();sfx('win');closeModal();
   const r=remaining(),used=TOTAL-r;let g;
   if(r<0)g='Équipage tenace : remontés après 4 heures, mais remontés !';else if(S.hintsUsed<=2&&used<35*60)g='Loups de mer';else if(S.hintsUsed<=5)g='Officiers de quart';else g='Matelots prometteurs';
-  $('#endInner').innerHTML=`<div class="deco">· — · — ·</div><h1>Affaire résolue</h1><div class="sub">${esc(S.p1)} &amp; ${esc(S.p2)} · ${g.toUpperCase()}</div>
-  <div class="paper story">${SECRET.end}</div>
+  $('#endInner').innerHTML=`<header class="frontHead"><h1>Affaire résolue</h1><p class="sub">${esc(S.p1)} &amp; ${esc(S.p2)}<br>${g}</p></header>
+  <div class="endBody"><div class="endStory">${SECRET.end}</div>
   <div class="stats"><div class="stat"><b>${fmt(Math.max(0,Math.round((S.end-S.start)/1000)))}</b>temps réel</div><div class="stat"><b>${S.hintsUsed}</b>indice${S.hintsUsed>1?'s':''}</div><div class="stat"><b>${fmt(r)}</b>chrono restant</div></div>
-  <button class="btn" data-act="restartYes">Rejouer</button>`;
+  <button class="btn solid big" data-act="restartYes">Rejouer</button></div>`;
   $('#end').classList.remove('hidden')}
 
 /* ---------- indices ---------- */
@@ -558,12 +753,12 @@ const P={
  acc:{t:'Les conclusions',ok:()=>F().surface&&!F().won}};
 const COST=[90,90,240];
 function hints(sel){MA={};const av=Object.keys(P).filter(k=>P[k].ok());
-  if(!av.length){modal('<h3 class="mtitle">💡 Indices</h3><p>Aucune énigme en cours.</p>');return}
+  if(!av.length){modal('<h2 class="mtitle">Indices</h2><p>Aucune énigme en cours.</p>');return}
   const cur=sel&&av.includes(sel)?sel:(av.length===1?av[0]:null);
-  let h=`<h3 class="mtitle">💡 Indices</h3><p class="mdesc">Sur quelle énigme êtes-vous bloqués ?</p><div class="row" style="justify-content:flex-start">${av.map(k=>`<button class="btn ${k===cur?'solid':''}" data-act="pick" data-k="${k}">${P[k].t}</button>`).join('')}</div>`;
+  let h=`<h2 class="mtitle">Indices</h2><p class="mdesc">Sur quelle énigme êtes-vous bloqués ?</p><div class="row" style="justify-content:flex-start">${av.map(k=>`<button class="btn ${k===cur?'solid':''}" data-act="pick" data-k="${k}">${P[k].t}</button>`).join('')}</div>`;
   let rv=null;
   if(cur){const H=SECRET.h[cur],lv=S.hints[cur]||0,free=H.length===1;
-    for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===2?'Solution':'Indice '+(i+1)}</b> — ${H[i]}</div>`;
+    for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===2?'Solution':'Indice '+(i+1)}.</b> ${H[i]}</div>`;
     if(lv<H.length){const c=free?0:COST[lv];h+=`<div class="row"><button class="btn ${lv===2?'':'solid'}" data-act="reveal">${lv===2?'Révéler la solution':'Révéler l’indice '+(lv+1)}${c?` (−${c%60?(c/60).toFixed(1).replace('.',','):c/60} min)`:''}</button></div>`}
     else h+=`<p class="hintline">Plus d’indice pour cette énigme.</p>`;
     rv=()=>{const c=free?0:COST[lv];S.hints[cur]=lv+1;if(c){S.penalty+=c;S.hintsUsed++}save();hints(cur)}}
@@ -592,90 +787,90 @@ function ambEvents(){if(!AMB||S.muted||!S.start||S.end)return;ambUpdate();if(F()
   if(r<.06)creak();
   if(S.room==='central'&&Math.random()<.05)tone(1180,1.6,'sine',.025);
   if(S.room==='machines'&&Math.random()<.35)drop()}
-function toggleMute(){S.muted=!S.muted;save();ambStart();ambUpdate();$('#mute').textContent=S.muted?'🔇':'🔊'}
+function toggleMute(){S.muted=!S.muted;save();ambStart();ambUpdate();$('#mute').textContent=S.muted?'Son coupé':'Son';$('#mute').setAttribute('aria-pressed',S.muted?'true':'false')}
 
 /* ---------- décors illustrés ---------- */
-function tagSvg(x,y,txt,lk){const t=(lk?'🔒 ':'')+txt,w=Math.min(320,t.length*8.6+22);x=Math.max(w/2+4,Math.min(996-w/2,x));
-  return `<g class="tag"><rect x="${x-w/2}" y="${y-32}" width="${w}" height="27" rx="5" fill="#081016" stroke="#ebcf8c"/><text x="${x}" y="${y-13}" text-anchor="middle" font-family="Crimson Pro" font-size="17" fill="#eef1ea">${esc(t)}</text></g>`}
+function tagSvg(x,y,txt,lk){const t=txt+(lk?' (verrouillé)':''),w=Math.min(360,t.length*8.4+24);x=Math.max(w/2+4,Math.min(996-w/2,x));
+  return `<g class="tag"><rect x="${x-w/2}" y="${y-32}" width="${w}" height="27" fill="${C.paper2}" stroke="${C.accent}"/><text x="${x}" y="${y-13}" text-anchor="middle" font-family='${FT.mono}' font-size="14" fill="${C.ink}">${esc(t)}</text></g>`}
 function hsSvg(o,[x,y,w,h,art]){const L=o.lock&&o.lock(),nm=typeof o.n==='function'?o.n():o.n;
   return `<g class="hs" tabindex="0" role="button" aria-label="${esc(nm)}" data-act="obj" data-id="${o.id}"><g class="art">${art}</g><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${tagSvg(x+w/2,y<44?y+h+36:y,nm,L)}</g>`}
 const flagAt=(k,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*44/64}" viewBox="-2 -2 64 44"><g stroke="${BK}" stroke-width=".8">${FL[k]}</g></svg>`;
-const padlock=(x,y)=>`<g><path d="M${x+6} ${y}v-8a9 9 0 0 1 18 0v8" stroke="#c9a253" stroke-width="4" fill="none"/><rect x="${x}" y="${y}" width="30" height="24" rx="3" fill="#c9a253"/><circle cx="${x+15}" cy="${y+11}" r="3" fill="#3a2a10"/></g>`;
-const books=(x,y,n,seed)=>{let o='',cx=x;const cols=['#5a2a20','#2a3a5a','#3a4a2a','#6a5a3a','#4a2a4a'];for(let i=0;i<n;i++){const w=10+((i*7+seed)%4)*3,h=30+((i*5+seed)%3)*5;o+=`<rect x="${cx}" y="${y-h}" width="${w}" height="${h}" fill="${cols[(i+seed)%5]}" stroke="#1a140e"/>`;cx+=w+1}return o};
+const padlock=(x,y)=>`<g><path d="M${x+6} ${y}v-8a9 9 0 0 1 18 0v8" stroke="${C.brass}" stroke-width="4" fill="none"/><rect x="${x}" y="${y}" width="30" height="24" rx="3" fill="${C.brass}"/><circle cx="${x+15}" cy="${y+11}" r="3" fill="${C.art17}"/></g>`;
+const books=(x,y,n,seed)=>{let o='',cx=x;const cols=[C.art24,C.art26,C.art30,C.art38,C.art23];for(let i=0;i<n;i++){const w=10+((i*7+seed)%4)*3,h=30+((i*5+seed)%3)*5;o+=`<rect x="${cx}" y="${y-h}" width="${w}" height="${h}" fill="${cols[(i+seed)%5]}" stroke="${C.art07}"/>`;cx+=w+1}return o};
 const SCENES={
-carre:{bg:()=>`<defs><linearGradient id="wc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3529"/><stop offset="1" stop-color="#1f1b14"/></linearGradient><radialGradient id="lc" cx=".5" cy=".05" r=".75"><stop offset="0" stop-color="#ffd890" stop-opacity=".3"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient></defs>
-  <rect width="1000" height="500" fill="url(#wc)"/>${Array.from({length:12},(_,i)=>`<path d="M${40+i*84} 70V430" stroke="#2a251c" stroke-width="3"/>`).join('')}
-  <path d="M0 0H1000V46Q500 -4 0 46z" fill="#15120d"/><path d="M0 56Q500 8 1000 56" stroke="#5c5a50" stroke-width="10" fill="none"/><path d="M0 72Q500 26 1000 72" stroke="#46443c" stroke-width="6" fill="none"/>
-  <rect y="430" width="1000" height="70" fill="#17130e"/>${Array.from({length:10},(_,i)=>`<path d="M${i*110} 430l-30 70" stroke="#0f0c08" stroke-width="2"/>`).join('')}
-  <path d="M280 430v-60h460v60" fill="#4a2e22"/><rect x="290" y="372" width="440" height="14" fill="#5e3b2b"/>
-  <rect x="300" y="345" width="420" height="16" rx="3" fill="#6a4a30"/><path d="M330 361v69M690 361v69" stroke="#3a2818" stroke-width="10"/>
-  <path d="M700 190h130M700 272h130" stroke="#4a3524" stroke-width="10"/><path d="M702 140V282M828 140V282" stroke="#4a3524" stroke-width="6"/><path d="M700 172h130M700 254h130" stroke="#8a7a60" stroke-width="2"/>
+carre:{bg:()=>`<defs><linearGradient id="wc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.art21}"/><stop offset="1" stop-color="${C.art09}"/></linearGradient><radialGradient id="lc" cx=".5" cy=".05" r=".75"><stop offset="0" stop-color="${C.art54}" stop-opacity=".3"/><stop offset="1" stop-color="${C.art54}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="500" fill="url(#wc)"/>${Array.from({length:12},(_,i)=>`<path d="M${40+i*84} 70V430" stroke="${C.art11}" stroke-width="3"/>`).join('')}
+  <path d="M0 0H1000V46Q500 -4 0 46z" fill="${C.art04}"/><path d="M0 56Q500 8 1000 56" stroke="${C.art37}" stroke-width="10" fill="none"/><path d="M0 72Q500 26 1000 72" stroke="${C.art34}" stroke-width="6" fill="none"/>
+  <rect y="430" width="1000" height="70" fill="${C.art05}"/>${Array.from({length:10},(_,i)=>`<path d="M${i*110} 430l-30 70" stroke="${C.art03}" stroke-width="2"/>`).join('')}
+  <path d="M280 430v-60h460v60" fill="${C.art24}"/><rect x="290" y="372" width="440" height="14" fill="${C.art32}"/>
+  <rect x="300" y="345" width="420" height="16" rx="3" fill="${C.art35}"/><path d="M330 361v69M690 361v69" stroke="${C.art17}" stroke-width="10"/>
+  <path d="M700 190h130M700 272h130" stroke="${C.art25}" stroke-width="10"/><path d="M702 140V282M828 140V282" stroke="${C.art25}" stroke-width="6"/><path d="M700 172h130M700 254h130" stroke="${C.art42}" stroke-width="2"/>
   ${books(706,186,6,1)}${books(750,268,6,3)}
-  <g class="flick"><rect width="1000" height="500" fill="url(#lc)"/><circle cx="500" cy="38" r="12" fill="#ffe3a8"/><path d="M486 38h28M500 24v28" stroke="#5c5a50" stroke-width="2"/></g>`,
+  <g class="flick"><rect width="1000" height="500" fill="url(#lc)"/><circle cx="500" cy="38" r="12" fill="${C.art55}"/><path d="M486 38h28M500 24v28" stroke="${C.art37}" stroke-width="2"/></g>`,
  at:{
-  cabine:[40,130,150,300,`<rect x="40" y="130" width="150" height="300" rx="14" fill="#2d3a40" stroke="#6b7a80" stroke-width="4"/><circle cx="115" cy="200" r="28" fill="#0b1418" stroke="#8a9aa0" stroke-width="5"/><rect x="160" y="270" width="16" height="40" rx="4" fill="#8a9aa0"/><text x="115" y="365" text-anchor="middle" font-family="Stardos Stencil" font-size="15" fill="#c9d4da">COMMANDANT</text>`],
-  calepin:[72,392,86,36,`<g transform="rotate(-6 110 410)"><rect x="80" y="398" width="62" height="24" rx="2" fill="#7a2e1f"/><path d="M86 404h48" stroke="#e8d8b4" stroke-width="2"/></g>`],
-  fouille:[212,186,116,246,()=>`<rect x="215" y="190" width="110" height="240" fill="#3b4a40" stroke="#5f7468" stroke-width="3"/><path d="M270 190v240M215 310h110" stroke="#5f7468" stroke-width="3"/>${[[226,205],[281,205],[226,325],[281,325]].map(([x,y])=>`<path d="M${x} ${y}h32M${x} ${y+7}h32M${x} ${y+14}h32" stroke="#2a3530" stroke-width="2"/><rect x="${x+12}" y="${y+60}" width="10" height="6" fill="#8a9aa0"/>`).join('')}`],
-  pavillons:[356,66,298,108,`<rect x="360" y="70" width="290" height="100" fill="#4a3524" stroke="#2a1c12" stroke-width="8"/>${['T','E','N','A','C','s2'].map((k,i)=>flagAt(k,374+i*46,104,40)).join('')}<rect x="476" y="150" width="58" height="10" fill="#b08a3a"/>`],
-  note:[378,302,98,48,`<g transform="rotate(-4 425 330)"><rect x="385" y="312" width="80" height="32" fill="#efe9d8"/><path d="M393 322h60M393 330h52M393 338h40" stroke="#555" stroke-width="1.5"/></g>`],
-  depos:[556,300,112,48,`<rect x="572" y="318" width="86" height="26" fill="#d8d2bf"/><rect x="566" y="312" width="86" height="26" fill="#e6e0cc"/><rect x="560" y="306" width="86" height="26" fill="#f1ecdc"/><path d="M570 315h60M570 322h50" stroke="#555" stroke-width="1.3"/>`],
-  manuel:[704,222,40,52,`<rect x="708" y="228" width="30" height="44" fill="#1d4fa0" stroke="#0e2a5a"/><rect x="712" y="240" width="22" height="8" fill="#f2c318"/>`],
-  lettreM:[772,130,52,44,`<rect x="780" y="140" width="34" height="22" fill="#f1ecdc" stroke="#999" transform="rotate(-14 797 151)"/><path d="M782 142l14 9 15-12" stroke="#999" fill="none" transform="rotate(-14 797 151)"/>`],
-  porte:[852,136,136,298,()=>`<rect x="855" y="140" width="130" height="290" rx="60" fill="#2b3a44" stroke="#71848f" stroke-width="5"/><circle cx="920" cy="270" r="34" fill="none" stroke="#c9a253" stroke-width="7"/><path d="M920 236v68M886 270h68M896 246l48 48M944 246l-48 48" stroke="#c9a253" stroke-width="4"/>${F().porte?'':padlock(905,340)}`]}},
-central:{bg:()=>`<defs><linearGradient id="wp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${F().surface?'#2c3a44':'#3a1d1b'}"/><stop offset="1" stop-color="${F().surface?'#111a20':'#160b0b'}"/></linearGradient><radialGradient id="rl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ff3a2a" stop-opacity=".2"/><stop offset="1" stop-color="#ff3a2a" stop-opacity="0"/></radialGradient></defs>
-  <rect width="1000" height="500" fill="url(#wp)"/><path d="M0 0H1000V40Q500 0 0 40z" fill="#120808"/>
-  ${[90,106,122].map((y,i)=>`<path d="M0 ${y}H1000" stroke="${['#5a5a5a','#4a4a4a','#3c3c3c'][i]}" stroke-width="${8-i*2}"/>`).join('')}
-  <rect y="440" width="1000" height="60" fill="#1b1b1b"/>${Array.from({length:40},(_,i)=>`<path d="M${i*25} 440v60" stroke="#111" stroke-width="2"/>`).join('')}
-  <rect x="500" y="40" width="22" height="300" fill="#4a4a4a"/><rect x="480" y="300" width="62" height="44" rx="6" fill="#3a3a3a"/><path d="M482 322h-26M540 322h26" stroke="#5a5a5a" stroke-width="8" stroke-linecap="round"/>
-  <path d="M592 70V440M640 70V440" stroke="#6b6b6b" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<path d="M592 ${100+i*28}h48" stroke="#6b6b6b" stroke-width="4"/>`).join('')}
-  <rect x="260" y="352" width="190" height="14" fill="#555"/><path d="M280 366v74M430 366v74" stroke="#444" stroke-width="8"/>
+  cabine:[40,130,150,300,`<rect x="40" y="130" width="150" height="300" rx="14" fill="${C.art22}" stroke="${C.art41}" stroke-width="4"/><circle cx="115" cy="200" r="28" fill="${C.art06}" stroke="${C.art46}" stroke-width="5"/><rect x="160" y="270" width="16" height="40" rx="4" fill="${C.art46}"/><text x="115" y="365" text-anchor="middle" font-family='${FT.stencil}' font-size="15" fill="${C.art51}">COMMANDANT</text>`],
+  calepin:[72,392,86,36,`<g transform="rotate(-6 110 410)"><rect x="80" y="398" width="62" height="24" rx="2" fill="${C.art32}"/><path d="M86 404h48" stroke="${C.art52}" stroke-width="2"/></g>`],
+  fouille:[212,186,116,246,()=>`<rect x="215" y="190" width="110" height="240" fill="${C.art34}" stroke="${C.art40}" stroke-width="3"/><path d="M270 190v240M215 310h110" stroke="${C.art40}" stroke-width="3"/>${[[226,205],[281,205],[226,325],[281,325]].map(([x,y])=>`<path d="M${x} ${y}h32M${x} ${y+7}h32M${x} ${y+14}h32" stroke="${C.art20}" stroke-width="2"/><rect x="${x+12}" y="${y+60}" width="10" height="6" fill="${C.art46}"/>`).join('')}`],
+  pavillons:[356,66,298,108,`<rect x="360" y="70" width="290" height="100" fill="${C.art25}" stroke="${C.art09}" stroke-width="8"/>${['T','E','N','A','C','s2'].map((k,i)=>flagAt(k,374+i*46,104,40)).join('')}<rect x="476" y="150" width="58" height="10" fill="${C.art45}"/>`],
+  note:[378,302,98,48,`<g transform="rotate(-4 425 330)"><rect x="385" y="312" width="80" height="32" fill="${C.art56}"/><path d="M393 322h60M393 330h52M393 338h40" stroke="${C.art37}" stroke-width="1.5"/></g>`],
+  depos:[556,300,112,48,`<rect x="572" y="318" width="86" height="26" fill="${C.art52}"/><rect x="566" y="312" width="86" height="26" fill="${C.art56}"/><rect x="560" y="306" width="86" height="26" fill="${C.art56}"/><path d="M570 315h60M570 322h50" stroke="${C.art37}" stroke-width="1.3"/>`],
+  manuel:[704,222,40,52,`<rect x="708" y="228" width="30" height="44" fill="${C.flagBlue}" stroke="${C.art18}"/><rect x="712" y="240" width="22" height="8" fill="${C.flagYellow}"/>`],
+  lettreM:[772,130,52,44,`<rect x="780" y="140" width="34" height="22" fill="${C.art56}" stroke="${C.art46}" transform="rotate(-14 797 151)"/><path d="M782 142l14 9 15-12" stroke="${C.art46}" fill="none" transform="rotate(-14 797 151)"/>`],
+  porte:[852,136,136,298,()=>`<rect x="855" y="140" width="130" height="290" rx="60" fill="${C.art22}" stroke="${C.art44}" stroke-width="5"/><circle cx="920" cy="270" r="34" fill="none" stroke="${C.brass}" stroke-width="7"/><path d="M920 236v68M886 270h68M896 246l48 48M944 246l-48 48" stroke="${C.brass}" stroke-width="4"/>${F().porte?'':padlock(905,340)}`]}},
+central:{bg:()=>`<defs><linearGradient id="wp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${F().surface?C.art22:C.art12}"/><stop offset="1" stop-color="${F().surface?C.art08:C.art02}"/></linearGradient><radialGradient id="rl" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="${C.alarmGlow}" stop-opacity=".2"/><stop offset="1" stop-color="${C.alarmGlow}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="500" fill="url(#wp)"/><path d="M0 0H1000V40Q500 0 0 40z" fill="${C.art02}"/>
+  ${[90,106,122].map((y,i)=>`<path d="M0 ${y}H1000" stroke="${[C.art37,C.art31,C.art27][i]}" stroke-width="${8-i*2}"/>`).join('')}
+  <rect y="440" width="1000" height="60" fill="${C.art09}"/>${Array.from({length:40},(_,i)=>`<path d="M${i*25} 440v60" stroke="${C.art04}" stroke-width="2"/>`).join('')}
+  <rect x="500" y="40" width="22" height="300" fill="${C.art31}"/><rect x="480" y="300" width="62" height="44" rx="6" fill="${C.art27}"/><path d="M482 322h-26M540 322h26" stroke="${C.art37}" stroke-width="8" stroke-linecap="round"/>
+  <path d="M592 70V440M640 70V440" stroke="${C.art39}" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<path d="M592 ${100+i*28}h48" stroke="${C.art39}" stroke-width="4"/>`).join('')}
+  <rect x="260" y="352" width="190" height="14" fill="${C.art37}"/><path d="M280 366v74M430 366v74" stroke="${C.art31}" stroke-width="8"/>
   ${F().surface?'':`<rect class="redpulse" width="1000" height="500" fill="url(#rl)"/>`}`,
  at:{
-  mano:[36,76,178,118,`<rect x="40" y="80" width="170" height="110" rx="6" fill="#2a2e30" stroke="#555" stroke-width="2"/><circle cx="85" cy="135" r="32" fill="#e9e6d8" stroke="#888" stroke-width="4"/><path d="M85 135l-16 16" stroke="#c4513f" stroke-width="3"/><circle cx="165" cy="135" r="32" fill="#e9e6d8" stroke="#888" stroke-width="4"/><path d="M165 135l20 -14" stroke="#c4513f" stroke-width="3"/>`],
-  remontee:[36,214,198,220,()=>`<rect x="40" y="220" width="190" height="210" rx="6" fill="#2a2e30" stroke="#555" stroke-width="2"/>${[90,180].map(cx=>`<circle cx="${cx}" cy="300" r="34" fill="none" stroke="#c9a253" stroke-width="6"/><path d="M${cx} 266v68M${cx-34} 300h68M${cx-24} 276l48 48M${cx+24} 276l-48 48" stroke="#c9a253" stroke-width="3"/>`).join('')}<rect x="70" y="360" width="130" height="40" rx="4" fill="#111"/><text x="135" y="388" text-anchor="middle" font-family="Share Tech Mono" font-size="22" fill="#6fe3a0">${F().surface?'000':'118'} m</text>`],
-  phone:[246,126,58,88,`<rect x="252" y="140" width="40" height="66" rx="5" fill="#1a1a1a" stroke="#555"/><rect x="258" y="130" width="28" height="12" rx="6" fill="#111"/><circle cx="272" cy="170" r="10" fill="none" stroke="#777" stroke-width="2"/><path d="M292 160c12 0 12 30 0 30" stroke="#333" stroke-width="3" fill="none"/>`],
-  armoire:[316,86,128,208,()=>`<rect x="320" y="90" width="120" height="200" rx="4" fill="#3c4a52" stroke="#6b7a80" stroke-width="3"/>${F().armoire?`<path d="M380 90l-36 14v172l36 14z" fill="#2c383e" stroke="#6b7a80" stroke-width="2"/>`:`<path d="M380 90v200" stroke="#6b7a80"/>${padlock(366,180)}`}<text x="${F().armoire?410:380}" y="118" text-anchor="middle" font-family="Stardos Stencil" font-size="14" fill="#c9d4da">CHIFFRE</text>`],
-  journal:[288,322,114,42,`<path d="M300 350L345 340V352L300 358zM345 340L390 350V358L345 352z" fill="#efe9d8" stroke="#888"/><path d="M308 350l30-6M353 345l30 6" stroke="#666" stroke-width="1.2"/>`],
-  message:[400,318,52,36,`<rect x="404" y="328" width="40" height="22" fill="#efe9d8" transform="rotate(10 424 339)"/><path d="M410 334h28M410 340h24" stroke="#555" stroke-width="1.2" transform="rotate(10 424 339)"/>`],
-  bouee:[556,6,120,70,()=>`<ellipse cx="616" cy="40" rx="52" ry="24" fill="#3c4a52" stroke="#6b7a80" stroke-width="4"/><circle cx="616" cy="40" r="15" fill="#d9481e"/><circle cx="616" cy="40" r="6" fill="#3c4a52"/>${F().cahier?'':padlock(650,46)}`],
-  aide:[700,88,84,64,`<rect x="706" y="96" width="70" height="50" fill="#efe9d8" transform="rotate(3 741 121)"/><circle cx="741" cy="99" r="3" fill="#c4513f"/><path d="M714 112h52M714 122h48M714 132h40" stroke="#666" stroke-width="1.3"/>`],
-  sonar:[686,156,178,278,`<rect x="690" y="160" width="170" height="270" rx="6" fill="#20282c" stroke="#555" stroke-width="2"/><circle cx="775" cy="235" r="52" fill="#03140c" stroke="#1f4a33" stroke-width="5"/><circle cx="775" cy="235" r="32" fill="none" stroke="#1f4a33"/><path class="sweep" d="M775 235L812 205" stroke="#6fe3a0" stroke-width="3"/>${[715,745,775,805,835].map(x=>`<circle cx="${x}" cy="330" r="8" fill="#3a3a3a" stroke="#777"/>`).join('')}<rect x="712" y="360" width="126" height="40" rx="3" fill="#0b1a12"/>`],
-  dette:[716,444,80,40,`<path d="M725 470l10-14 18 4 14-8 12 12-6 12-20 2-14-2z" fill="#e6e0cc" stroke="#999"/>`],
-  calib:[876,146,118,288,`<rect x="880" y="150" width="110" height="280" rx="4" fill="#2c3438" stroke="#6fe3a0" stroke-width="2"/><text x="935" y="180" text-anchor="middle" font-family="Stardos Stencil" font-size="17" fill="#6fe3a0">SÉLÈNE</text>${[0,1,2,3,4,5].map(i=>`<circle class="${i%2?'redpulse':''}" cx="${900+(i%3)*35}" cy="${210+Math.floor(i/3)*24}" r="5" fill="${i%2?'#6fe3a0':'#f0c060'}"/>`).join('')}<rect x="898" y="270" width="74" height="96" fill="#efe9d8"/><path d="M906 286h58M906 298h58M906 310h50M906 322h58M906 334h44" stroke="#666" stroke-width="1.2"/>`]}},
-machines:{bg:()=>`<defs><linearGradient id="wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2a1c"/><stop offset="1" stop-color="#0f0d08"/></linearGradient><radialGradient id="lm" cx=".45" cy=".05" r=".7"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient></defs>
-  <rect width="1000" height="500" fill="url(#wm)"/><path d="M0 0H1000V36Q500 0 0 36z" fill="#0c0a06"/>
-  ${[60,78].map((y,i)=>`<path d="M0 ${y}Q500 ${y-40} 1000 ${y}" stroke="${['#5c5440','#45402f'][i]}" stroke-width="${10-i*3}" fill="none"/>`).join('')}
-  <rect y="436" width="1000" height="64" fill="#14110b"/><path d="M0 446h1000" stroke="#2a2416" stroke-width="3"/>
-  <rect x="360" y="96" width="130" height="110" rx="4" fill="#2a2e30" stroke="#555" stroke-width="2"/><text x="425" y="116" text-anchor="middle" font-family="Stardos Stencil" font-size="11" fill="#c9d4da">TABLEAU ÉLECTRIQUE</text>${[0,1,2].map(i=>`<circle cx="${385+i*40}" cy="150" r="13" fill="#e9e6d8" stroke="#777" stroke-width="2"/>`).join('')}<path d="M372 182h106" stroke="#777" stroke-width="3"/>
-  ${[[300,'#3a3a32'],[530,'#36362e']].map(([x,c])=>`<rect x="${x}" y="250" width="200" height="180" rx="8" fill="${c}" stroke="#5a5a4a" stroke-width="3"/>${[0,1,2,3].map(i=>`<rect x="${x+16+i*46}" y="226" width="30" height="34" rx="4" fill="#4a4a40" stroke="#5a5a4a"/>`).join('')}<path d="M${x+10} 320h180M${x+10} 370h180" stroke="#2a2a22" stroke-width="4"/>`).join('')}
-  <g class="flick"><rect width="1000" height="500" fill="url(#lm)"/><circle cx="450" cy="30" r="10" fill="#ffe7b0"/></g>`,
+  mano:[36,76,178,118,`<rect x="40" y="80" width="170" height="110" rx="6" fill="${C.art20}" stroke="${C.art37}" stroke-width="2"/><circle cx="85" cy="135" r="32" fill="${C.art56}" stroke="${C.art44}" stroke-width="4"/><path d="M85 135l-16 16" stroke="${C.alarm}" stroke-width="3"/><circle cx="165" cy="135" r="32" fill="${C.art56}" stroke="${C.art44}" stroke-width="4"/><path d="M165 135l20 -14" stroke="${C.alarm}" stroke-width="3"/>`],
+  remontee:[36,214,198,220,()=>`<rect x="40" y="220" width="190" height="210" rx="6" fill="${C.art20}" stroke="${C.art37}" stroke-width="2"/>${[90,180].map(cx=>`<circle cx="${cx}" cy="300" r="34" fill="none" stroke="${C.brass}" stroke-width="6"/><path d="M${cx} 266v68M${cx-34} 300h68M${cx-24} 276l48 48M${cx+24} 276l-48 48" stroke="${C.brass}" stroke-width="3"/>`).join('')}<rect x="70" y="360" width="130" height="40" rx="4" fill="${C.art04}"/><text x="135" y="388" text-anchor="middle" font-family='${FT.mono}' font-size="22" fill="${C.accent}">${F().surface?'000':'118'} m</text>`],
+  phone:[246,126,58,88,`<rect x="252" y="140" width="40" height="66" rx="5" fill="${C.flagBlack}" stroke="${C.art37}"/><rect x="258" y="130" width="28" height="12" rx="6" fill="${C.art04}"/><circle cx="272" cy="170" r="10" fill="none" stroke="${C.art41}" stroke-width="2"/><path d="M292 160c12 0 12 30 0 30" stroke="${C.art20}" stroke-width="3" fill="none"/>`],
+  armoire:[316,86,128,208,()=>`<rect x="320" y="90" width="120" height="200" rx="4" fill="${C.art33}" stroke="${C.art41}" stroke-width="3"/>${F().armoire?`<path d="M380 90l-36 14v172l36 14z" fill="${C.art22}" stroke="${C.art41}" stroke-width="2"/>`:`<path d="M380 90v200" stroke="${C.art41}"/>${padlock(366,180)}`}<text x="${F().armoire?410:380}" y="118" text-anchor="middle" font-family='${FT.stencil}' font-size="14" fill="${C.art51}">CHIFFRE</text>`],
+  journal:[288,322,114,42,`<path d="M300 350L345 340V352L300 358zM345 340L390 350V358L345 352z" fill="${C.art56}" stroke="${C.art44}"/><path d="M308 350l30-6M353 345l30 6" stroke="${C.art39}" stroke-width="1.2"/>`],
+  message:[400,318,52,36,`<rect x="404" y="328" width="40" height="22" fill="${C.art56}" transform="rotate(10 424 339)"/><path d="M410 334h28M410 340h24" stroke="${C.art37}" stroke-width="1.2" transform="rotate(10 424 339)"/>`],
+  bouee:[556,6,120,70,()=>`<ellipse cx="616" cy="40" rx="52" ry="24" fill="${C.art33}" stroke="${C.art41}" stroke-width="4"/><circle cx="616" cy="40" r="15" fill="${C.art43}"/><circle cx="616" cy="40" r="6" fill="${C.art33}"/>${F().cahier?'':padlock(650,46)}`],
+  aide:[700,88,84,64,`<rect x="706" y="96" width="70" height="50" fill="${C.art56}" transform="rotate(3 741 121)"/><circle cx="741" cy="99" r="3" fill="${C.alarm}"/><path d="M714 112h52M714 122h48M714 132h40" stroke="${C.art39}" stroke-width="1.3"/>`],
+  sonar:[686,156,178,278,`<rect x="690" y="160" width="170" height="270" rx="6" fill="${C.art14}" stroke="${C.art37}" stroke-width="2"/><circle cx="775" cy="235" r="52" fill="${C.sonarGround}" stroke="${C.rule2}" stroke-width="5"/><circle cx="775" cy="235" r="32" fill="none" stroke="${C.rule2}"/><path class="sweep" d="M775 235L812 205" stroke="${C.accent}" stroke-width="3"/>${[715,745,775,805,835].map(x=>`<circle cx="${x}" cy="330" r="8" fill="${C.art27}" stroke="${C.art41}"/>`).join('')}<rect x="712" y="360" width="126" height="40" rx="3" fill="${C.art06}"/>`],
+  dette:[716,444,80,40,`<path d="M725 470l10-14 18 4 14-8 12 12-6 12-20 2-14-2z" fill="${C.art56}" stroke="${C.art46}"/>`],
+  calib:[876,146,118,288,`<rect x="880" y="150" width="110" height="280" rx="4" fill="${C.art20}" stroke="${C.accent}" stroke-width="2"/><text x="935" y="180" text-anchor="middle" font-family='${FT.stencil}' font-size="17" fill="${C.accent}">SÉLÈNE</text>${[0,1,2,3,4,5].map(i=>`<circle class="${i%2?'redpulse':''}" cx="${900+(i%3)*35}" cy="${210+Math.floor(i/3)*24}" r="5" fill="${i%2?C.accent:C.art50}"/>`).join('')}<rect x="898" y="270" width="74" height="96" fill="${C.art56}"/><path d="M906 286h58M906 298h58M906 310h50M906 322h58M906 334h44" stroke="${C.art39}" stroke-width="1.2"/>`]}},
+machines:{bg:()=>`<defs><linearGradient id="wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.art15}"/><stop offset="1" stop-color="${C.art03}"/></linearGradient><radialGradient id="lm" cx=".45" cy=".05" r=".7"><stop offset="0" stop-color="${C.art54}" stop-opacity=".22"/><stop offset="1" stop-color="${C.art54}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="500" fill="url(#wm)"/><path d="M0 0H1000V36Q500 0 0 36z" fill="${C.art01}"/>
+  ${[60,78].map((y,i)=>`<path d="M0 ${y}Q500 ${y-40} 1000 ${y}" stroke="${[C.art36,C.art29][i]}" stroke-width="${10-i*3}" fill="none"/>`).join('')}
+  <rect y="436" width="1000" height="64" fill="${C.art04}"/><path d="M0 446h1000" stroke="${C.art11}" stroke-width="3"/>
+  <rect x="360" y="96" width="130" height="110" rx="4" fill="${C.art20}" stroke="${C.art37}" stroke-width="2"/><text x="425" y="116" text-anchor="middle" font-family='${FT.stencil}' font-size="11" fill="${C.art51}">TABLEAU ÉLECTRIQUE</text>${[0,1,2].map(i=>`<circle cx="${385+i*40}" cy="150" r="13" fill="${C.art56}" stroke="${C.art41}" stroke-width="2"/>`).join('')}<path d="M372 182h106" stroke="${C.art41}" stroke-width="3"/>
+  ${[[300,C.art27],[530,C.art21]].map(([x,c])=>`<rect x="${x}" y="250" width="200" height="180" rx="8" fill="${c}" stroke="${C.art37}" stroke-width="3"/>${[0,1,2,3].map(i=>`<rect x="${x+16+i*46}" y="226" width="30" height="34" rx="4" fill="${C.art34}" stroke="${C.art37}"/>`).join('')}<path d="M${x+10} 320h180M${x+10} 370h180" stroke="${C.art15}" stroke-width="4"/>`).join('')}
+  <g class="flick"><rect width="1000" height="500" fill="url(#lm)"/><circle cx="450" cy="30" r="10" fill="${C.art55}"/></g>`,
  at:{
-  vannes:[26,96,238,238,()=>`<rect x="30" y="100" width="230" height="230" rx="6" fill="#2a2e30" stroke="#555" stroke-width="3"/><text x="145" y="124" text-anchor="middle" font-family="Stardos Stencil" font-size="13" fill="#c9d4da">CHASSE D’URGENCE</text>${S.valves.map((v,i)=>{const x=65+(i%4)*55,y=175+Math.floor(i/4)*80;return `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${v?'#6fe3a0':'#c4513f'}" stroke-width="5"/><path d="M${x} ${y-20}v40M${x-20} ${y}h40" stroke="${v?'#6fe3a0':'#c4513f'}" stroke-width="2"/><text x="${x}" y="${y+38}" text-anchor="middle" font-family="Share Tech Mono" font-size="12" fill="#ebcf8c">V${i+1}</text>`}).join('')}`],
-  consignes:[56,348,178,72,`<rect x="60" y="352" width="170" height="64" rx="4" fill="#d8d2bf" stroke="#888"/><text x="145" y="370" text-anchor="middle" font-family="Stardos Stencil" font-size="12" fill="#2a2a2a">CONSIGNES DE CHASSE</text><path d="M72 384h146M72 394h130M72 404h140" stroke="#666" stroke-width="1.3"/>`],
-  jmach:[276,104,68,104,`<path d="M310 104v10" stroke="#888" stroke-width="3"/><rect x="284" y="114" width="52" height="86" rx="3" fill="#6b4a2a"/><rect x="290" y="122" width="40" height="72" fill="#efe9d8"/><path d="M296 134h28M296 144h28M296 154h22M296 164h28M296 174h18" stroke="#666" stroke-width="1.2"/>`],
-  purge:[776,196,212,244,`<rect x="800" y="330" width="180" height="100" rx="10" fill="#33413f" stroke="#5f7468" stroke-width="3"/><text x="890" y="390" text-anchor="middle" font-family="Stardos Stencil" font-size="14" fill="#9fb3a8">BALLAST ARR.</text><path d="M890 330V232" stroke="#6b7a80" stroke-width="12"/><path d="M890 232l34-24" stroke="#c4513f" stroke-width="8" stroke-linecap="round"/><circle cx="890" cy="234" r="14" fill="#c4513f"/>${[0,1,2].map(i=>`<circle class="drip" style="animation-delay:${i*.6}s" cx="${812+i*8}" cy="372" r="3.5" fill="#7fb0c8"/>`).join('')}`]}}};
+  vannes:[26,96,238,238,()=>`<rect x="30" y="100" width="230" height="230" rx="6" fill="${C.art20}" stroke="${C.art37}" stroke-width="3"/><text x="145" y="124" text-anchor="middle" font-family='${FT.stencil}' font-size="13" fill="${C.art51}">CHASSE D’URGENCE</text>${S.valves.map((v,i)=>{const x=65+(i%4)*55,y=175+Math.floor(i/4)*80;return `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${v?C.accent:C.alarm}" stroke-width="5"/><path d="M${x} ${y-20}v40M${x-20} ${y}h40" stroke="${v?C.accent:C.alarm}" stroke-width="2"/><text x="${x}" y="${y+38}" text-anchor="middle" font-family='${FT.mono}' font-size="12" fill="${C.brass2}">V${i+1}</text>`}).join('')}`],
+  consignes:[56,348,178,72,`<rect x="60" y="352" width="170" height="64" rx="4" fill="${C.art52}" stroke="${C.art44}"/><text x="145" y="370" text-anchor="middle" font-family='${FT.stencil}' font-size="12" fill="${C.art15}">CONSIGNES DE CHASSE</text><path d="M72 384h146M72 394h130M72 404h140" stroke="${C.art39}" stroke-width="1.3"/>`],
+  jmach:[276,104,68,104,`<path d="M310 104v10" stroke="${C.art44}" stroke-width="3"/><rect x="284" y="114" width="52" height="86" rx="3" fill="${C.art35}"/><rect x="290" y="122" width="40" height="72" fill="${C.art56}"/><path d="M296 134h28M296 144h28M296 154h22M296 164h28M296 174h18" stroke="${C.art39}" stroke-width="1.2"/>`],
+  purge:[776,196,212,244,`<rect x="800" y="330" width="180" height="100" rx="10" fill="${C.art27}" stroke="${C.art40}" stroke-width="3"/><text x="890" y="390" text-anchor="middle" font-family='${FT.stencil}' font-size="14" fill="${C.art48}">BALLAST ARR.</text><path d="M890 330V232" stroke="${C.art41}" stroke-width="12"/><path d="M890 232l34-24" stroke="${C.alarm}" stroke-width="8" stroke-linecap="round"/><circle cx="890" cy="234" r="14" fill="${C.alarm}"/>${[0,1,2].map(i=>`<circle class="drip" style="animation-delay:${i*.6}s" cx="${812+i*8}" cy="372" r="3.5" fill="${C.art47}"/>`).join('')}`]}}};
 function sceneSvg(r){const sc=SCENES[r];let o=`<svg viewBox="0 0 1000 500" role="img" aria-label="${esc(ROOMS[r].n)}">${sc.bg()}`;
   OBJ.filter(x=>x.r===r&&(!x.show||x.show())&&sc.at[x.id]).forEach(x=>{const a=sc.at[x.id].slice();if(typeof a[4]==='function')a[4]=a[4]();o+=hsSvg(x,a)});return o+'</svg>'}
 
 /* ---------- interrogatoires ---------- */
 const PEOPLE={
- aubry:{n:'LV Paul Aubry',r:'Officier en second',room:'central',pitch:150,look:{hat:'off',coat:'#1d2b4a',skin:'#e7c2a0'},
+ aubry:{n:'LV Paul Aubry',r:'Officier en second',room:'central',pitch:150,look:{hat:'off',coat:C.art16,skin:C.art50},
   intro:'« Faites vite, messieurs. J’ai un bâtiment à remonter. »',
   topics:[['version','Où étiez-vous entre 02h25 et 02h40 ?','« En ronde aux machines. J’ai confié le poste à Le Goff à 02h25 et j’y étais encore quand l’alarme a sonné. Rien vu d’anormal. »'],
    ['combi','Vous connaissiez la combinaison du coffre ?','« Évidemment, je suis le second. Mme Marchetti aussi, d’ailleurs. Demandez-lui donc pourquoi elle écrit à Gênes. »']],
   show:{jmach:'Il lit, et sa mâchoire se crispe. « Pujol se trompe d’heure. Les mécaniciens n’ont pas d’horloge, ils ont des diesels. »',cle:'« Elle n’est pas à moi. N’importe qui peut ouvrir un caisson. »',grille:'Un long silence. « Je ne dirai plus rien hors de la présence du commandant. »',message:'« Un message sans indicatif ? Le radio aurait dû le jeter. »',journal:'« Mon journal est exact. Je suis parti vers l’arrière à 02h25. »',lettreM:'« Vous voyez ? Elle veut partir à Gênes. Tout est dit. »',cabine:'« Une montre arrêtée à 02h32… J’étais aux machines, à ce moment-là. »',depos:'« Ma déposition est claire. Je n’ai rien à y ajouter. »',default:'« Je ne vois pas le rapport. »'}},
- marchetti:{n:'Mme Ilse Marchetti',r:'Ingénieure, conceptrice de SÉLÈNE',room:'central',pitch:260,look:{hat:'bun',coat:'#d8dcd8',skin:'#f0d2b8'},
+ marchetti:{n:'Mme Ilse Marchetti',r:'Ingénieure, conceptrice de SÉLÈNE',room:'central',pitch:260,look:{hat:'bun',coat:C.art53,skin:C.art52},
   intro:'« SÉLÈNE, c’est onze ans de ma vie. Retrouvez-le. »',
   topics:[['version','Où étiez-vous entre 02h20 et 02h50 ?','« Ici même, au compartiment sonar, avec le matelot Tanguy. Nous calibrions SÉLÈNE. Il a contresigné chaque ligne. »'],
    ['combi','Vous connaissiez la combinaison du coffre ?','« Oui. J’y range mes relevés chaque soir. Le commandant et le second la connaissent aussi. »']],
   show:{lettreM:'Elle rougit. « Oui, j’écris à mon oncle. On me paierait mieux à Gênes, c’est vrai. Mais voler mes propres plans ? Ils portent déjà mon nom. »',calib:'« Tanguy a signé toutes les cinq minutes. Je n’ai pas bougé d’ici. »',cahier:'Elle serre le cahier contre elle. « Merci. Merci… »',grille:'« Une grille tournante… On en voyait pendant la guerre, à Trieste. C’est un outil d’espion, pas d’ingénieur. »',message:'« Soixante-quatre lettres, un carré de huit sur huit. Ce n’est pas du hasard : il faut une grille pour lire ça. »',default:'« Je suis ingénieure, pas policière. »'}},
- legoff:{n:'SM Yves Le Goff',r:'Sonariste',room:'central',pitch:200,look:{hat:'bachi',coat:'stripes',skin:'#e9c4a4'},
+ legoff:{n:'SM Yves Le Goff',r:'Sonariste',room:'central',pitch:200,look:{hat:'bachi',coat:'stripes',skin:C.art50},
   intro:'« Le pacha va s’en sortir, mon lieutenant ? »',
   topics:[['version','Qu’avez-vous fait entre 02h25 et 02h41 ?','« J’ai tenu le poste central, seul à la console. Le second est revenu à 02h41, juste après l’alarme. »'],
    ['vu','Par où est parti le second à 02h25 ?','« Vers l’arrière, par la coursive. La cabine du pacha est juste derrière le panneau. Je n’ai pas vu où il entrait : j’avais le casque sur les oreilles. »'],
    ['retour','Dans quel état est-il revenu ?','« Essoufflé. Et il s’essuyait les mains sur un chiffon, comme un mécano. »']],
   show:{dette:'Il pâlit. « C’est le bar de Santoni, à Toulon… Je rembourserai au retour. Ça n’a rien à voir, je n’ai pas quitté ma console. »',journal:'« C’est moi qui ai contresigné. Tout est exact. »',cabine:'« C’est moi qui l’ai trouvé, à 02h50. La montre était déjà par terre. »',default:'« Je sais pas, mon lieutenant. »'}},
- pujol:{n:'QM Raymond Pujol',r:'Mécanicien',room:'machines',pitch:120,look:{hat:'knit',coat:'#2f4a6a',skin:'#d9b08c',mus:1},
+ pujol:{n:'QM Raymond Pujol',r:'Mécanicien',room:'machines',pitch:120,look:{hat:'knit',coat:C.art33,skin:C.art49,mus:1},
   intro:'« Vous venez pour la purge ? C’est du sabotage, je vous dis. »',
   topics:[['version','Qui est passé aux machines cette nuit ?','« Personne, à part le second. Il est arrivé à 02h38, la première fois de la nuit. Il est allé au fond pendant que Royer et moi étions au tableau électrique. Une minute après, la purge lâchait. »'],
    ['graisse','Cette graisse rouge, c’est quoi ?','« C’est moi qui graisse les tiges des purges, à 02h10. La graisse rouge, on n’en met qu’aux purges. Si vous en voyez ailleurs, c’est que quelqu’un a touché la purge. »']],
@@ -683,28 +878,28 @@ const PEOPLE={
 const EVID=[['journal','Journal de bord'],['jmach','Journal des machines'],['depos','Dépositions'],['cabine','Montre du commandant'],['calib','Feuille de calibration'],['lettreM','Lettre de Mme Marchetti'],['dette','Reconnaissance de dette'],['purge','Purge faussée'],['cle','Clé à molette'],['grille','Grille de carton'],['message','Message de 23h00'],['cahier','Cahier SÉLÈNE']];
 function evidAvail(){const sp={cle:F().fouille,grille:F().fouille,message:F().armoire,cahier:F().cahier};return EVID.filter(([k])=>k in sp?sp[k]:!!S.seen[k])}
 function portrait(pid){const L=PEOPLE[pid].look;let o=`<svg viewBox="0 0 120 140">`;
-  if(L.hat==='bun')o+=`<circle cx="60" cy="26" r="11" fill="#3a2418"/>`;
-  o+=L.coat==='stripes'?`<path d="M14 140c4-34 24-46 46-46s42 12 46 46z" fill="#f2f2f2"/>${[104,114,124,134].map(y=>`<path d="M${20} ${y}h80" stroke="#1b2b52" stroke-width="4"/>`).join('')}<path d="M38 96l22 22 22-22" fill="#1b2b52"/>`:`<path d="M14 140c4-34 24-46 46-46s42 12 46 46z" fill="${L.coat}"/>`;
-  if(L.hat==='off')o+=`<path d="M46 96l14 18 14-18" fill="#f2f2f2"/><path d="M60 114v26" stroke="#111" stroke-width="3"/>${[118,130].map(y=>`<circle cx="74" cy="${y}" r="2.5" fill="#c9a253"/>`).join('')}`;
-  if(L.coat==='#d8dcd8')o+=`<path d="M60 96v44" stroke="#aab" stroke-width="2"/>`;
-  if(L.hat==='knit')o+=`<circle cx="42" cy="124" r="5" fill="#1a1a1a" opacity=".5"/>`;
-  o+=`<rect x="51" y="78" width="18" height="20" fill="${L.skin}"/><ellipse cx="60" cy="60" rx="24" ry="28" fill="${L.skin}"/><circle cx="51" cy="60" r="2.6" fill="#222"/><circle cx="69" cy="60" r="2.6" fill="#222"/><path d="M53 76q7 4 14 0" stroke="#7a4a3a" stroke-width="2" fill="none"/>`;
-  if(L.mus)o+=`<path d="M49 71q11-7 22 0" stroke="#3a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  if(L.hat==='off')o+=`<path d="M33 40c0-15 54-15 54 0z" fill="#16203a"/><rect x="31" y="38" width="58" height="9" rx="3" fill="#0d1428"/><rect x="34" y="40" width="52" height="3" fill="#c9a253"/><path d="M38 47q22 8 44 0" stroke="#111" stroke-width="4" fill="none"/>`;
-  if(L.hat==='bun')o+=`<path d="M35 56c-3-28 53-28 50 0-6-14-44-14-50 0z" fill="#3a2418"/>`;
-  if(L.hat==='bachi')o+=`<ellipse cx="60" cy="38" rx="28" ry="7" fill="#1b2b52"/><path d="M36 40q24-16 48 0z" fill="#1b2b52"/><rect x="35" y="39" width="50" height="5" fill="#0d1428"/><circle cx="60" cy="25" r="6" fill="#d9302a"/>`;
-  if(L.hat==='knit')o+=`<path d="M35 48c0-26 50-26 50 0z" fill="#5a4a3a"/><path d="M35 46h50" stroke="#4a3a2a" stroke-width="5"/>`;
+  if(L.hat==='bun')o+=`<circle cx="60" cy="26" r="11" fill="${C.art17}"/>`;
+  o+=L.coat==='stripes'?`<path d="M14 140c4-34 24-46 46-46s42 12 46 46z" fill="${C.art56}"/>${[104,114,124,134].map(y=>`<path d="M${20} ${y}h80" stroke="${C.art19}" stroke-width="4"/>`).join('')}<path d="M38 96l22 22 22-22" fill="${C.art19}"/>`:`<path d="M14 140c4-34 24-46 46-46s42 12 46 46z" fill="${L.coat}"/>`;
+  if(L.hat==='off')o+=`<path d="M46 96l14 18 14-18" fill="${C.art56}"/><path d="M60 114v26" stroke="${C.art04}" stroke-width="3"/>${[118,130].map(y=>`<circle cx="74" cy="${y}" r="2.5" fill="${C.brass}"/>`).join('')}`;
+  if(L.coat===C.art53)o+=`<path d="M60 96v44" stroke="${C.art48}" stroke-width="2"/>`;
+  if(L.hat==='knit')o+=`<circle cx="42" cy="124" r="5" fill="${C.flagBlack}" opacity=".5"/>`;
+  o+=`<rect x="51" y="78" width="18" height="20" fill="${L.skin}"/><ellipse cx="60" cy="60" rx="24" ry="28" fill="${L.skin}"/><circle cx="51" cy="60" r="2.6" fill="${C.art11}"/><circle cx="69" cy="60" r="2.6" fill="${C.art11}"/><path d="M53 76q7 4 14 0" stroke="${C.art35}" stroke-width="2" fill="none"/>`;
+  if(L.mus)o+=`<path d="M49 71q11-7 22 0" stroke="${C.art17}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(L.hat==='off')o+=`<path d="M33 40c0-15 54-15 54 0z" fill="${C.art10}"/><rect x="31" y="38" width="58" height="9" rx="3" fill="${C.art08}"/><rect x="34" y="40" width="52" height="3" fill="${C.brass}"/><path d="M38 47q22 8 44 0" stroke="${C.art04}" stroke-width="4" fill="none"/>`;
+  if(L.hat==='bun')o+=`<path d="M35 56c-3-28 53-28 50 0-6-14-44-14-50 0z" fill="${C.art17}"/>`;
+  if(L.hat==='bachi')o+=`<ellipse cx="60" cy="38" rx="28" ry="7" fill="${C.art19}"/><path d="M36 40q24-16 48 0z" fill="${C.art19}"/><rect x="35" y="39" width="50" height="5" fill="${C.art08}"/><circle cx="60" cy="25" r="6" fill="${C.art43}"/>`;
+  if(L.hat==='knit')o+=`<path d="M35 48c0-26 50-26 50 0z" fill="${C.art34}"/><path d="M35 46h50" stroke="${C.art28}" stroke-width="5"/>`;
   return o+'</svg>'}
 function voice(pid){const p=PEOPLE[pid].pitch;for(let i=0;i<4;i++)tone(p*(.9+Math.random()*.3),.07,'triangle',.05,i*.08)}
 function talk(pid){const p=PEOPLE[pid];S.pv=S.pv||{};const ev=evidAvail();
-  modal(`<h3 class="mtitle">${p.n}</h3><p class="mdesc">${p.r}</p><div class="talk"><div class="pic">${portrait(pid)}</div><div><div class="bubble" id="bub">${p.intro}</div>
+  modal(`<h2 class="mtitle">${p.n}</h2><p class="mdesc">${p.r}</p><div class="talk"><div class="pic">${portrait(pid)}</div><div><div class="bubble" id="bub">${p.intro}</div>
   <div class="asks">${p.topics.map(([k,q])=>`<button class="btn sm ghost" data-act="ask2" data-k="${k}">${q}</button>`).join('')}</div>
-  <p class="hintline" style="text-align:left;margin:14px 0 0">Lui montrer une pièce :</p><div class="evid">${ev.length?ev.map(([k,n])=>`<button class="btn sm" data-act="show" data-k="${k}">${n}</button>`).join(''):'<span class="empty">Aucune pièce pour l’instant.</span>'}</div></div></div>`,{wide:true});
+  <p class="evLbl">Lui montrer une pièce :</p><div class="evid">${ev.length?ev.map(([k,n])=>`<button class="btn sm" data-act="show" data-k="${k}">${n}</button>`).join(''):'<span class="empty">Aucune pièce pour l’instant.</span>'}</div></div></div>`,{wide:true});
   voice(pid);
   const say=(key,txt,label,keep)=>{const b=$('#bub');b.innerHTML=txt;b.classList.remove('shake');void b.offsetWidth;voice(pid);if(keep&&!S.pv[pid+':'+key]){S.pv[pid+':'+key]={p:pid,l:label,t:txt};save();render()}};
   MA.ask2=t=>{const tp=p.topics.find(x=>x[0]===t.dataset.k);say('q_'+tp[0],tp[2],tp[1],true)};
   MA.show=t=>{const k=t.dataset.k,n=EVID.find(e=>e[0]===k)[1];say('s_'+k,p.show[k]||p.show.default,'Pièce montrée : '+n,!!p.show[k])}}
-function pvDoc(){const pv=Object.values(S.pv||{});doc('Procès-verbal des interrogatoires',`<div class="paper typed" style="font-size:15px">${Object.keys(PEOPLE).map(pid=>{const l=pv.filter(x=>x.p===pid);return l.length?`<p style="margin:0 0 4px"><b>${PEOPLE[pid].n}</b></p>${l.map(x=>`<p style="margin:0 0 8px 12px"><i>${esc(x.l)}</i><br>${x.t}</p>`).join('')}`:''}).join('')||'<p>Rien pour l’instant.</p>'}</div>`,'Tenu à jour au fil de vos questions.',true)}
+function pvDoc(){const pv=Object.values(S.pv||{});doc('Procès-verbal des interrogatoires',`<div class="paper typed">${Object.keys(PEOPLE).map(pid=>{const l=pv.filter(x=>x.p===pid);return l.length?`<p style="margin:0 0 var(--space-2xs)"><b>${PEOPLE[pid].n}</b></p>${l.map(x=>`<p style="margin:0 0 var(--space-xs) var(--space-sm)"><i>${esc(x.l)}</i><br>${x.t}</p>`).join('')}`:''}).join('')||'<p>Rien pour l’instant.</p>'}</div>`,'Tenu à jour au fil de vos questions.',true)}
 
 /* ---------- monde ---------- */
 const ROOMS={carre:{n:'Carré des officiers',d:'Une table pliante, des banquettes de moleskine, une étagère de livres retenus par une barre. Les lampes clignotent. Vers l’avant, le panneau du poste central est cadenassé. On entend la coque craquer sous la pression.'},
@@ -719,17 +914,17 @@ const OBJ=[
  {id:'depos',r:'carre',n:'Dépositions',i:'depos',o:D.depos},
  {id:'lettreM',r:'carre',n:'Lettre dans un livre',i:'lettre',o:D.lettreM},
  {id:'fouille',r:'carre',n:'Caissons de l’équipage',i:'fouille',lock:()=>!F().fouille,o:fouille},
- {id:'porte',r:'carre',n:()=>F().porte?'Vers le poste central':'Panneau du poste central',i:'hatch',lock:()=>!F().porte,o:()=>F().porte?go('central'):lock({title:'Panneau du poste central',desc:'Un cadenas de sécurité à six lettres, posé par le commandant.',cs:AZ,len:6,key:'porte',ok:()=>{F().porte=true;save();go('central');toast('🔓 Le panneau pivote : vous entrez dans le poste central, baigné de rouge.')}})},
+ {id:'porte',r:'carre',n:()=>F().porte?'Vers le poste central':'Panneau du poste central',i:'hatch',lock:()=>!F().porte,o:()=>F().porte?go('central'):lock({title:'Panneau du poste central',desc:'Un cadenas de sécurité à six lettres, posé par le commandant.',cs:AZ,len:6,key:'porte',ok:()=>{F().porte=true;save();go('central');toast('Le panneau pivote : vous entrez dans le poste central, baigné de rouge.')}})},
  {id:'journal',r:'central',n:'Journal de bord',i:'journal',o:D.journal},
  {id:'mano',r:'central',n:'Manomètres',i:'mano',o:D.mano},
  {id:'sonar',r:'central',n:'Console sonar',i:'sonar',o:sonar},
  {id:'aide',r:'central',n:'Aide-mémoire du sonariste',i:'aide',o:D.aide},
  {id:'calib',r:'central',n:'Prototype SÉLÈNE',i:'calib',o:D.calib},
  {id:'dette',r:'central',n:'Papier froissé',i:'dette',o:D.dette},
- {id:'armoire',r:'central',n:'Armoire du chiffre',i:'armoire',lock:()=>!F().armoire,o:()=>F().armoire?message():lock({title:'Armoire du chiffre',desc:'Un cadenas à quatre chiffres. « Code changé chaque nuit. »',cs:DIG,len:4,key:'armoire',ok:()=>{F().armoire=true;save();render();toast('🗄️ Dans l’armoire, un seul papier : un <b>message radio</b> de 64 lettres, classé « incompréhensible ».',6000);setTimeout(message,400)}})},
+ {id:'armoire',r:'central',n:'Armoire du chiffre',i:'armoire',lock:()=>!F().armoire,o:()=>F().armoire?message():lock({title:'Armoire du chiffre',desc:'Un cadenas à quatre chiffres. « Code changé chaque nuit. »',cs:DIG,len:4,key:'armoire',ok:()=>{F().armoire=true;save();render();toast('Dans l’armoire, un seul papier : un <b>message radio</b> de 64 lettres, classé « incompréhensible ».',6000);setTimeout(message,400)}})},
  {id:'message',r:'central',n:'Message de 23h00',i:'message',show:()=>F().armoire,o:message},
- {id:'bouee',r:'central',n:'Logement de la bouée de détresse',i:'bouee',lock:()=>!F().cahier,o:()=>F().cahier?D.cahier():lock({title:'Logement de la bouée de détresse',desc:'Le logement de la bouée, dans le kiosque, est fermé par un petit cadenas à trois chiffres qui n’a rien de réglementaire.',cs:DIG,len:3,key:'bouee',ok:()=>{F().cahier=true;save();render();sfx('win');modal(`<h3 class="mtitle center">Le cahier SÉLÈNE !</h3><div class="center">${I.cahier.replace('<svg','<svg width="150"')}</div><p class="center">Glissé dans un étui étanche, attaché à la bouée de détresse. Larguée au bon moment, elle aurait flotté jusqu’à ceux qui attendaient.</p><p class="center"><b>Le commandant accepte de remonter. Il ne reste qu’à chasser.</b></p>`)}})},
- {id:'phone',r:'central',n:()=>F().machines?'Vers les machines':'Téléphone des machines',i:'phone',o:()=>{if(F().machines)return go('machines');F().machines=true;save();sfx('click');toast('📞 Pujol décroche : « Le compartiment est étanche, je vous ouvre ! »');setTimeout(()=>go('machines'),600)}},
+ {id:'bouee',r:'central',n:'Logement de la bouée de détresse',i:'bouee',lock:()=>!F().cahier,o:()=>F().cahier?D.cahier():lock({title:'Logement de la bouée de détresse',desc:'Le logement de la bouée, dans le kiosque, est fermé par un petit cadenas à trois chiffres qui n’a rien de réglementaire.',cs:DIG,len:3,key:'bouee',ok:()=>{F().cahier=true;save();render();sfx('win');modal(`<h2 class="mtitle center">Le cahier SÉLÈNE !</h2><div class="bigIcon ok">${I.cahier.replace('<svg','<svg width="150"')}</div><p class="center">Glissé dans un étui étanche, attaché à la bouée de détresse. Larguée au bon moment, elle aurait flotté jusqu’à ceux qui attendaient.</p><p class="center"><b>Le commandant accepte de remonter. Il ne reste qu’à chasser.</b></p>`)}})},
+ {id:'phone',r:'central',n:()=>F().machines?'Vers les machines':'Téléphone des machines',i:'phone',o:()=>{if(F().machines)return go('machines');F().machines=true;save();sfx('click');toast('Pujol décroche : « Le compartiment est étanche, je vous ouvre ! »');setTimeout(()=>go('machines'),600)}},
  {id:'remontee',r:'central',n:'Remontée d’urgence',i:'remontee',lock:()=>!F().surface,o:remontee},
  {id:'jmach',r:'machines',n:'Journal des machines',i:'jmach',o:D.jmach},
  {id:'consignes',r:'machines',n:'Consignes de chasse',i:'consignes',o:D.consignes},
@@ -738,26 +933,26 @@ const OBJ=[
 const INV={pv:()=>pvDoc(),grille:D.grille,cle:D.cle,cahier:D.cahier,manuel:D.manuel,aide:D.aide,messageInv:message};
 function openObj(id){if(INV[id]&&!OBJ.find(o=>o.id===id&&o.r===S.room))return INV[id]();
   const o=OBJ.find(o=>o.id===id);if(!o)return;S.seen[id]=1;save();o.o();if(!rm||!rm.on)render()}
-function go(r){const ok={carre:1,central:F().porte,machines:F().machines};if(!ok[r])return toast('🔒 Le panneau est fermé.');S.room=r;save();closeModal();render()}
+function go(r){const ok={carre:1,central:F().porte,machines:F().machines};if(!ok[r])return toast('Le panneau est fermé.');S.room=r;save();closeModal();render()}
 function render(){
   const tabs=[['carre',1],['central',F().porte],['machines',F().machines]];
-  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:'🔒 ???'}</button>`).join('')+(F().surface&&!F().won?`<button class="tab accuse" data-act="accuse">⚖️ Conclusions</button>`:'');
+  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:LOCK+'<span aria-label="Compartiment verrouillé">???</span>'}</button>`).join('')+(F().surface&&!F().won?`<button class="tab accuse" data-act="accuse">Conclusions</button>`:'');
   const room=$('#room'),R=ROOMS[S.room];room.classList.toggle('red',S.room==='central'&&!F().surface);
   const vis=OBJ.filter(o=>o.r===S.room&&(!o.show||o.show())),seenO=vis.filter(o=>S.seen[o.id]),crew=Object.entries(PEOPLE).filter(([k,p])=>p.room===S.room);
-  room.innerHTML=`<h2>${R.n}</h2><p class="desc">${R.d}</p><div class="scenebar"><span class="count">Examinés : ${seenO.length} / ${vis.length}</span><button class="btn sm ghost" data-act="lamp">🔦 Balayer à la lampe</button></div><div class="scene" id="scene">${sceneSvg(S.room)}</div>
-  ${seenO.length?`<div class="seenlist">${seenO.map(o=>{const L=o.lock&&o.lock(),nm=typeof o.n==='function'?o.n():o.n;return `<button class="${L?'lk':''}" data-act="obj" data-id="${o.id}">${L?'🔒 ':''}${nm}</button>`}).join('')}</div>`:''}
+  room.innerHTML=`<h2>${R.n}</h2><p class="desc">${R.d}</p><div class="scenebar"><span class="count">Examinés : ${seenO.length} / ${vis.length}</span><button class="btn sm ghost" data-act="lamp">Balayer à la lampe</button></div><div class="scene" id="scene">${sceneSvg(S.room)}</div>
+  ${seenO.length?`<div class="seenlist">${seenO.map(o=>{const L=o.lock&&o.lock(),nm=typeof o.n==='function'?o.n():o.n;return `<button class="${L?'lk':''}" data-act="obj" data-id="${o.id}">${L?LOCK:''}${nm}</button>`}).join('')}</div>`:''}
   ${crew.length?`<div class="crew"><span>Présents :</span>${crew.map(([k,p])=>`<button class="who" data-act="talk" data-p="${k}">${portrait(k)}<span>${p.n.replace(/^(LV|SM|QM) /,'')}</span></button>`).join('')}</div>`:''}`;
   ambUpdate();
   const inv=[];if(S.seen.manuel)inv.push(['manuel','manuel','Manuel des signaux']);if(S.seen.aide)inv.push(['aide','aide','Aide-mémoire du sonariste']);if(F().armoire)inv.push(['messageInv','message','Message de 23h00']);
   if(F().fouille){inv.push(['grille','grille','Grille de carton']);inv.push(['cle','cle','Clé à molette'])}if(F().cahier)inv.push(['cahier','cahier','Cahier SÉLÈNE']);if(Object.keys(S.pv||{}).length)inv.push(['pv','depos','Procès-verbal ('+Object.keys(S.pv).length+')']);
-  $('#inv').innerHTML=(inv.length?inv.map(([id,ic,n])=>`<button data-act="obj" data-id="${id}">${I[ic]}<span>${n}</span></button>`).join(''):'<span class="empty">Vos poches sont vides.</span>')+(F().surface&&!F().won?`<button class="btn accuseBtn" data-act="accuse">⚖️ Présenter vos conclusions</button>`:'');
-  $('#team').innerHTML=`⚓ ${esc(S.p1)}<br>⚓ ${esc(S.p2)}`;
+  $('#inv').innerHTML=(inv.length?inv.map(([id,ic,n])=>`<button data-act="obj" data-id="${id}">${I[ic]}<span>${n}</span></button>`).join(''):'<span class="empty">Vos poches sont vides.</span>')+(F().surface&&!F().won?`<button class="btn solid accuseBtn" data-act="accuse">Présenter vos conclusions</button>`:'');
+  $('#team').innerHTML=`<ul class="team"><li>${esc(S.p1)}</li><li>${esc(S.p2)}</li></ul>`;
   if(document.activeElement!==$('#notes'))$('#notes').value=S.notes||'';tick()}
 
 /* ---------- événements ---------- */
 const ACT={mute:toggleMute,talk:t=>talk(t.dataset.p),lamp:()=>{const sc=$('#scene');if(!sc)return;sc.classList.add('lamp');sfx('click');setTimeout(()=>sc.classList.remove('lamp'),2600)},obj:t=>openObj(t.dataset.id),tab:t=>go(t.dataset.r),close:closeModal,hints:()=>hints(),accuse,
  start:()=>{S.p1=($('#n1').value.trim()||'Officier 1');S.p2=($('#n2').value.trim()||'Officier 2');S.start=Date.now();save();ac();ambStart();$('#intro').classList.add('hidden');render();setTimeout(()=>openObj('note'),400)},
- restart:()=>modal(`<h3 class="mtitle">Recommencer ?</h3><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`),
+ restart:()=>modal(`<h2 class="mtitle">Recommencer ?</h2><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`),
  restartYes:()=>{S=fresh();save();closeModal();$('#end').classList.add('hidden');$('#intro').classList.remove('hidden');$('#n1').value='';$('#n2').value='';render()}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const fn=MA[t.dataset.act]||ACT[t.dataset.act];if(fn)fn(t,e)});
 $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
@@ -767,7 +962,7 @@ document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a'||k=
 window.addEventListener('blur',()=>{held={a:false,l:false}});
 $('#notes').addEventListener('input',e=>{S.notes=e.target.value;save()});
 if(S.start)$('#intro').classList.add('hidden');
-$('#mute').textContent=S.muted?'🔇':'🔊';
+$('#mute').textContent=S.muted?'Son coupé':'Son';$('#mute').setAttribute('aria-pressed',S.muted?'true':'false');
 document.addEventListener('pointerdown',()=>{if(S.start)ambStart()});
 render();if(F().won)win();
 })();
