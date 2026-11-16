@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Scarabée de Sénéb — Escape game à 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Special+Elite&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e18;--panel:#131a2a;--panel2:#1a2337;--line:#2b3552;--gold:#d6a94e;--gold2:#f0cf86;--turq:#4cc4b2;--cream:#f2e6c9;--ink:#2a1f12;--muted:#8f95a8;--red:#c0533f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#1c2a4a 0%,#0a0e18 65%) fixed;color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:700}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(8,11,20,.8);backdrop-filter:blur(4px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-family:'Cinzel';font-size:20px;color:var(--gold2)}
+.brand small{display:block;font-family:'Cormorant Garamond';font-size:12px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+.spacer{flex:1}
+.timer{font-family:'Special Elite';font-size:28px;color:var(--gold2);padding:2px 14px;border:1px solid var(--gold);border-radius:4px;min-width:118px;text-align:center}
+.timer.low{color:#ff8a72;border-color:#ff8a72;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:4px;transition:.15s}
+.btn:hover{background:var(--gold);color:#1a1208}
+.btn.solid{background:var(--gold);color:#1a1208;font-weight:700}
+.btn.solid:hover{background:var(--gold2)}
+.btn.ghost{border-color:#3d4663;color:var(--muted)}
+.btn.ghost:hover{background:#222b42;color:var(--cream)}
+.btn.big{font-size:21px;padding:12px 26px}
+.btn.sm{padding:4px 10px;font-size:16px}
+.layout{display:grid;grid-template-columns:1fr 290px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:6px 6px 0 0;font-family:'Cinzel';font-size:16px}
+.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
+.tab.locked{opacity:.45}
+.tab.accuse{color:#ffb4a6;border-color:var(--red)}
+.room{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:24px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.room:before{content:"";position:absolute;inset:8px;border:1px solid rgba(214,169,78,.16);border-radius:4px;pointer-events:none}
+.room.tomb{background:linear-gradient(180deg,#2a2116,#17130d)}
+.room.dark{background:radial-gradient(circle at 50% 60%,#2a2116 0,#0b0906 60%)}
+.room h2{color:var(--gold2);margin:0 0 4px;font-size:28px}
+.room .desc{color:#c9bfa9;font-style:italic;margin:0 0 20px;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.obj{background:rgba(0,0,0,.25);border:1px solid #3a3a46;border-radius:8px;padding:16px 10px 12px;text-align:center;color:var(--cream);transition:.18s;position:relative}
+.obj:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45);background:rgba(214,169,78,.06)}
+.obj svg{width:66px;height:66px;display:block;margin:0 auto 8px;color:var(--gold)}
+.obj .lbl{font-size:17px;line-height:1.15;font-weight:700}
+.obj .badge{position:absolute;top:6px;right:8px;font-size:11px;font-family:'Special Elite';letter-spacing:.05em}
+.obj .badge.new{color:#1a1208;background:var(--gold2);padding:1px 6px;border-radius:3px}
+.obj.locked svg{color:#8a7a5a}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin:0 0 10px;color:var(--gold2);font-size:16px;letter-spacing:.05em}
+.inv{display:flex;flex-direction:column;gap:6px}
+.inv button{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #3a3a46;color:var(--cream);padding:6px 8px;border-radius:6px;text-align:left}
+.inv button:hover{border-color:var(--gold)}
+.inv svg{width:28px;height:28px;color:var(--gold);flex:none}
+.empty{color:var(--muted);font-style:italic;font-size:16px}
+textarea{width:100%;min-height:150px;background:#efe0bd;color:var(--ink);border:none;border-radius:3px;padding:10px;font-family:'Caveat';font-size:21px;line-height:1.25;resize:vertical;background-image:repeating-linear-gradient(transparent 0 25px,#d6c194 25px 26px)}
+.tip{font-size:16px;color:var(--muted);font-style:italic}
+.accuseBtn{width:100%;margin-top:4px;border-color:var(--red)!important;color:#ffcabf!important;justify-content:center}
+.accuseBtn:hover{background:var(--red)!important;color:#fff!important}
+.overlay{position:fixed;inset:0;background:rgba(4,6,10,.84);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--gold);border-radius:8px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:26px 28px;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+.modal.wide{max-width:960px}
+.xclose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:26px;line-height:1}
+.xclose:hover{color:var(--gold2)}
+.mtitle{margin:0 0 6px;color:var(--gold2);font-size:24px;padding-right:30px}
+.mdesc{color:#cfc4ab;font-style:italic;margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.paper{background:linear-gradient(170deg,#f3e3bc,#e2cc98);color:var(--ink);padding:24px 28px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 70px rgba(130,90,30,.3);font-family:'Special Elite',monospace;font-size:16px;line-height:1.55;margin:6px 0 10px}
+.paper h4{font-family:'Cinzel';font-size:19px;margin:0 0 10px;text-align:center}
+.paper.tilt{transform:rotate(-.5deg)}
+.hand{font-family:'Caveat',cursive;font-size:26px;line-height:1.32}
+.hand.sm{font-size:23px}
+.right{text-align:right}.center{text-align:center}
+.typed p{margin:0 0 9px}
+.typed b{font-family:'Cormorant Garamond';font-size:18px}
+.stamp{display:inline-block;border:2px solid #9b2b20;color:#9b2b20;padding:2px 10px;transform:rotate(-6deg);font-family:'Special Elite';letter-spacing:.1em}
+table.reg{width:100%;border-collapse:collapse;font-size:15px}
+table.reg td,table.reg th{border-bottom:1px dashed #a08a5c;padding:6px 4px;text-align:left;vertical-align:middle}
+.num{color:#5b2e12;white-space:nowrap}
+.num svg{vertical-align:middle;margin-right:-4px}
+.carnet{background:#f6efdc;color:#1f2a44;font-family:'Caveat';font-size:23px;line-height:30px;padding:14px 22px 14px 54px;background-image:linear-gradient(90deg,transparent 40px,#d77 40px,#d77 41px,transparent 41px),repeating-linear-gradient(transparent 0 29px,#b8c6de 29px 30px);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.carnet p{margin:0}
+.tele{background:#f4e9b8;color:#1a1a1a;font-family:'Special Elite';font-size:17px;letter-spacing:.04em;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.tele .strip{background:#fff7d6;border:1px solid #d1c38a;padding:6px 10px;margin:4px 0;display:inline-block}
+.calque{background:linear-gradient(160deg,rgba(225,236,240,.93),rgba(200,214,222,.9));color:#2b2b2b;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px dashed #9fb2bd}
+.alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin:8px 0}
+.alpha div{display:flex;align-items:center;gap:6px;border:1px solid #c2a874;padding:4px 6px;border-radius:3px;color:#5b2e12}
+.alpha b{font-family:'Cinzel';font-size:18px;color:var(--ink)}
+.nums{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
+.nums div{display:flex;align-items:center;gap:6px;color:#5b2e12}
+.nums b{font-family:'Cinzel';color:var(--ink)}
+.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;background:#0c0f18;border:1px solid #3d4663;border-radius:8px;padding:4px}
+.wheel.cur{border-color:var(--gold2);box-shadow:0 0 12px rgba(240,207,134,.35)}
+.wheel button{background:none;border:none;color:var(--gold);font-size:18px;padding:4px 14px}
+.wheel .ch{font-family:'Special Elite';font-size:38px;width:52px;text-align:center;color:var(--cream);background:linear-gradient(#2a2418,#4a3c24,#2a2418);border-radius:4px;padding:4px 0;cursor:pointer}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lockmsg{text-align:center;color:#ff9b88;min-height:24px;margin-top:8px}
+.okmsg{color:#8fd6a0}
+.hintline{text-align:center;color:var(--muted);font-size:16px;font-style:italic}
+/* niches */
+.niches{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:10px 0}
+.niche{border:1px solid #5a4a2e;border-radius:60px 60px 6px 6px;background:linear-gradient(#0d0b08,#231c12);padding:16px 10px 12px;text-align:center}
+.niche svg{width:44px;height:44px;color:var(--gold2)}
+.niche select{margin-top:8px;width:100%;background:#120f0a;color:var(--cream);border:1px solid var(--gold);border-radius:4px;padding:6px;font:inherit;font-size:17px}
+/* rings */
+.ringsWrap{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ringsWrap svg.rings{width:min(330px,82vw);height:auto}
+.ring{transition:transform .45s cubic-bezier(.3,1.4,.6,1)}
+.rctl{display:flex;flex-direction:column;gap:10px}
+.rctl div{display:flex;align-items:center;gap:8px}
+.rctl span{min-width:120px}
+/* coop */
+.lane{position:relative;height:70px;border:1px solid var(--gold);border-radius:8px;background:#0c0f18;overflow:hidden;margin:12px 0}
+.hitline{position:absolute;top:0;bottom:0;width:4px;background:var(--gold2);box-shadow:0 0 12px var(--gold2);left:14%}
+.note{position:absolute;top:13px;height:44px;min-width:44px;padding:0 8px;margin-left:-22px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-family:'Special Elite';font-size:20px;color:#111}
+.note.na{background:#e6b35a}.note.nl{background:#4cc4b2}.note.nb{background:linear-gradient(90deg,#e6b35a 50%,#4cc4b2 50%);min-width:70px;margin-left:-35px}
+.note.ok{opacity:.15}.note.miss{background:#6a2a22;color:#fff}
+.herseRow{display:flex;gap:16px;align-items:center}
+.herseRow svg{width:150px;flex:none}
+.cbar{flex:1;height:18px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:#0c0f18}
+#cfill{height:100%;width:0;background:linear-gradient(90deg,#d6a94e,#fff1c8)}
+.coopBtns{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:14px}
+.latch{width:120px;height:110px;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:none;background:#0c0f18;color:var(--cream);transition:.08s}
+.latch.l{border-color:var(--turq)}
+.latch b{font-family:'Special Elite';font-size:42px;color:var(--gold2)}
+.latch.l b{color:var(--turq)}
+.latch span{font-size:15px;color:var(--muted)}
+.latch.on{transform:scale(.93);background:#2b2416}
+.jolt{flex:1;text-align:center;font-family:'Special Elite';font-size:19px;min-height:30px}
+.jolt.bad{color:#ff8a72}.jolt.good{color:#8fd6a0}
+/* mirrors */
+.mirwrap svg{width:100%;max-width:640px;display:block;margin:0 auto}
+.mirr{cursor:pointer}
+.mirr:hover .mline{stroke:#fff1c8}
+/* jars */
+.jars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.jar{background:none;border:none;padding:0;color:var(--gold);transition:transform .1s}
+.jar svg{width:88px;height:120px}
+.jar:hover{color:var(--gold2)}
+.jar.hit{transform:translateY(-6px) rotate(-3deg);color:#fff1c8}
+.jar span{display:block;font-size:16px;color:var(--cream)}
+.played{text-align:center;font-family:'Special Elite';color:var(--gold2);min-height:28px;letter-spacing:.04em}
+/* accusation */
+.q{margin:0 0 18px}
+.q h4{margin:0 0 8px;font-family:'Cinzel';color:var(--gold2);font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #3d4663;border-radius:6px;padding:10px;cursor:pointer;background:rgba(0,0,0,.2);font-size:17px}
+.opt:hover{border-color:var(--gold)}
+.opt input{accent-color:#d6a94e;margin-top:5px}
+.opt:has(input:checked){border-color:var(--gold2);background:rgba(214,169,78,.12)}
+/* screens */
+.screen{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at center,#1c2a4a 0%,#06080e 75%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+.screenInner{max-width:760px;width:100%;text-align:center}
+.deco{color:var(--gold);letter-spacing:.5em;font-size:15px}
+.screen h1{font-size:clamp(32px,6vw,56px);color:var(--gold2);margin:8px 0 2px;line-height:1.08}
+.screen .sub{font-family:'Special Elite';color:var(--muted);letter-spacing:.1em;margin-bottom:24px}
+.story{text-align:left}
+.rules{text-align:left;border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:rgba(0,0,0,.3);margin:18px 0;font-size:18px}
+.rules li{margin:4px 0}
+.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.names input{background:#0c0f18;border:1px solid var(--gold);color:var(--cream);padding:10px 14px;border-radius:4px;font:inherit;width:230px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0c0f18;border:1px solid var(--gold);color:var(--cream);padding:12px 20px;border-radius:6px;opacity:0;transition:.3s;z-index:40;max-width:min(560px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stat{border:1px solid var(--gold);border-radius:8px;padding:10px 20px;min-width:150px}
+.stat b{display:block;font-family:'Special Elite';font-size:28px;color:var(--gold2)}
+.hintbox{border-left:3px solid var(--gold);padding:8px 14px;margin:10px 0;background:rgba(214,169,78,.07)}
+@keyframes glowIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.scarabWrap svg{width:170px;height:auto;animation:glowIn 1s ease-out;filter:drop-shadow(0 0 22px rgba(76,196,178,.75))}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Le Scarabée de Sénéb<small>Louxor, rive ouest · nuit du 18 au 19 janvier 1926</small></div>
+  <div class="spacer"></div>
+  <div class="timer" id="timer">45:00</div>
+  <button class="btn" data-act="hints">💡 Indice</button>
+  <button class="btn ghost" data-act="restart" aria-label="Recommencer">↺</button>
+</header>
+
+<div class="layout">
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <section class="room" id="room"></section>
+  </main>
+  <aside class="side">
+    <div class="card"><h3>Les enquêteurs</h3><div id="team" style="font-size:18px"></div>
+      <p class="tip" style="margin:8px 0 0">Dans la tombe, plusieurs mécanismes peuvent être étudiés en même temps : répartissez-vous le travail.</p></div>
+    <div class="card"><h3>Inventaire</h3><div class="inv" id="inv"></div></div>
+    <div class="card"><h3>Carnet de notes</h3><textarea id="notes" placeholder="Heures, codes, soupçons…"></textarea></div>
+  </aside>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div></div>
+
+<div class="screen" id="intro">
+  <div class="screenInner">
+    <div class="deco">☥ ☥ ☥</div>
+    <h1>Le Scarabée<br>de Sénéb</h1>
+    <div class="sub">LOUXOR, RIVE OUEST · 19 JANVIER 1926 · 04H15</div>
+    <div class="paper story"><p style="margin-top:0">Hier, l'expédition du professeur <b>Émile Lacombe</b> a découvert intacte la tombe de <b>Sénéb</b>, scribe des greniers. Sur la poitrine de la momie reposait son <b>scarabée de cœur</b>, l'amulette qui protège le cœur du défunt.</p>
+    <p>À 23h00, le coffre de la tente-laboratoire était vide. Le scarabée a disparu.</p>
+    <p>À <b>5h00</b>, l'inspecteur du Service des Antiquités arrive pour l'inventaire. Si le scarabée manque, la concession est retirée et l'expédition déshonorée.</p>
+    <p style="margin-bottom:0">Le professeur est parti au poste de police de Louxor. Il vous a laissé ses notes. Retrouvez le scarabée et démasquez le voleur avant l'aube.</p></div>
+    <ul class="rules">
+      <li>🕵️ Jeu coopératif à <b>2 joueurs sur un seul écran</b>. Niveau : <b>difficile</b>.</li>
+      <li>🧩 Plusieurs pistes avancent en parallèle. Un document du camp peut servir au fond de la tombe, et certains suspects ne sont que des fausses pistes.</li>
+      <li>🔊 <b>Montez le son</b> : une énigme se résout à l'oreille.</li>
+      <li>✏️ Papier et crayon conseillés.</li>
+      <li>💡 Les indices coûtent du temps. Une accusation fausse aussi.</li>
+    </ul>
+    <div class="names"><input id="n1" maxlength="18" placeholder="Archéologue n°1"><input id="n2" maxlength="18" placeholder="Archéologue n°2"></div>
+    <button class="btn solid big" data-act="start">Descendre au camp</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="end"><div class="screenInner" id="endInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const TOTAL=45*60,KEY='seneb_v1';
+const $=s=>document.querySelector(s);
+const SECRET=JSON.parse(decodeURIComponent(escape(atob("eyJhIjp7ImdyaWxsZSI6IjFuYnpxb28iLCJuaWNoZXMiOiJrdzA0YTYiLCJuYW9zIjoiMWk1aXZ5ZCIsImphcnJlcyI6IjdpOXloaCIsIndobyI6IjFud29jMHIiLCJsaWUiOiIxbTNhMjh6IiwiaG93IjoiMXF6ZmRsdCIsInByb29mIjoiY3U2ZjBkIn0sImgiOnsiZ3JpbGxlIjpbIkxhIGxldHRyZSBkdSBwcm9mZXNzZXVyIGRpdCBvw7kgY2hlcmNoZXIgOiBsZSByZWdpc3RyZSBkZXMgdHJvdXZhaWxsZXMuIE1haXMgaWwgeSBhIHBsdXNpZXVycyBzY2FyYWLDqWVz4oCmIGxlcXVlbCBlc3QgbGUgc2NhcmFiw6llIGRlIGPFk3VyID8iLCJMZSBjYXJuZXQgZGUgcHJpc2VzIGRlIHZ1ZSBkZSBNZXJjaWVyIHNpdHVlIGxlIHNjYXJhYsOpZSBkZSBjxZN1ciAoY2FycsOpIGV0IGhldXJlKS4gTGVzIG51bcOpcm9zIGR1IHJlZ2lzdHJlIHNlIGxpc2VudCBhdmVjIGxlIG1hbnVlbCA6IGxvdHVzID0gMSAwMDAsIGNvcmRlIGVucm91bMOpZSA9IDEwMCwgYW5zZSA9IDEwLCB0cmFpdCA9IDEuIiwiQ2FycsOpIEQzLCBwaG90b2dyYXBoacOpIMOgIDE3aDA1IDogY+KAmWVzdCBsYSBsaWduZSBkZSAxN2gxMCwgc2NhcmFiw6llIGVuIHBpZXJyZSB2ZXJ0ZSDDoCBtb250dXJlIGTigJlvciwgbsKwIDEgMjYzLiBMZSBjb2RlIGVzdCAxMjYzLiJdLCJuaWNoZXMiOlsiTGUgcGFweXJ1cyBpbmRpcXVlIGRlIHF1ZWwgY8O0dMOpIHNlIHRpZW50IGNoYXF1ZSBmaWxzIGTigJlIb3J1cy4gUmVzdGUgw6Agc2F2b2lyIG/DuSBzZSB0cm91dmUgY2hhcXVlIG5pY2hlIDogbGUgcGxhbiBkZSBsYSB0b21iZSBlc3QgYXUgY2FtcC4iLCJTdXIgbGUgcGxhbiwgbGEgZmzDqGNoZSBkdSBub3JkIHBvaW50ZSB2ZXJzIGxhIGRyb2l0ZSwgcGFzIHZlcnMgbGUgaGF1dC4gTGUgc29sZWlsIG1hcnF1ZSBkb25jIGxlIG11ciBlc3QgKGzigJllbnRyw6llKSwgbOKAmcOpdG9pbGUgbGUgbm9yZCwgbGEgbHVuZSBs4oCZb3Vlc3QsIGxlIGxvdHVzIGxlIHN1ZC4iLCLDiXRvaWxlIChub3JkKSA6IGJhYm91aW4uIFNvbGVpbCAoZXN0KSA6IGNoYWNhbC4gTG90dXMgKHN1ZCkgOiBob21tZS4gTHVuZSAob3Vlc3QpIDogZmF1Y29uLiJdLCJuYW9zIjpbIkxhIHBsYXF1ZSBkZW1hbmRlIGxlIG5vbSBkdSBtYcOudHJlIGRlIGxhIHRvbWJlLiBJbCBlc3Qgw6ljcml0IGVuIHTDqnRlIGR1IHJlZ2lzdHJlIGRlcyB0cm91dmFpbGxlcy4iLCJMZXMgc2NyaWJlcyBu4oCZw6ljcml2YWllbnQgcGFzIGxlcyB2b3llbGxlcyAodm9pciBsZSBtYW51ZWwpIDogU8OJTsOJQiBz4oCZw6ljcml0IFPCt07Ct0IsIGxhIHByZW1pw6hyZSBsZXR0cmUgc3VyIGzigJlhbm5lYXUgZXh0w6lyaWV1ci4gQ2hhcXVlIGFubmVhdSBlbnRyYcOubmUgY2VsdWkgcXVpIGVzdCDDoCBs4oCZaW50w6lyaWV1ciA6IHLDqWdsZXotbGVzIGRlIGzigJlleHTDqXJpZXVyIHZlcnMgbGUgY2VudHJlLiIsIlNvdXMgbGUgcmVww6hyZSA6IMOpdG9mZmUgcGxpw6llIChTKSDDoCBs4oCZZXh0w6lyaWV1ciwgZWF1IChOKSBhdSBtaWxpZXUsIGphbWJlIChCKSBhdSBjZW50cmUuIFLDqWdsZXogbOKAmWV4dMOpcmlldXIsIHB1aXMgbGUgbWlsaWV1LCBwdWlzIGzigJlpbnTDqXJpZXVyLiJdLCJoZXJzZSI6WyJMZXMgbm90ZXMgZMOpZmlsZW50IHZlcnMgbGEgbGlnbmUgZG9yw6llLiBBID0gbGEgdG91Y2hlIEEsIEwgPSBsYSB0b3VjaGUgTCwgQStMID0gbGVzIGRldXggZW5zZW1ibGUuIEFwcHV5ZXogcXVhbmQgbGEgbm90ZSB0b3VjaGUgbGEgbGlnbmUsIG5pIGF2YW50IG5pIGFwcsOocywgZXQgc2V1bGVtZW50IHF1YW5kIGPigJllc3Qgdm90cmUgdG91ci4iXSwibWlyb2lycyI6WyJDbGlxdWV6IHN1ciB1biBtaXJvaXIgcG91ciBsZSBmYWlyZSBwaXZvdGVyIGTigJl1biBxdWFydCBkZSB0b3VyLiBMZSByYXlvbiBwYXJ0IGRlIHZvdHJlIGxhbXBlLCDDoCBnYXVjaGUsIGV0IGRvaXQgYXR0ZWluZHJlIGxlIGRpc3F1ZSBk4oCZYWxiw6J0cmUsIGVuIGhhdXQgw6AgZHJvaXRlLiBMZXMgcGlsaWVycyBhcnLDqnRlbnQgbGEgbHVtacOocmUuIiwiTGUgYm9uIHRyYWpldCBwYXNzZSBwYXIgbGVzIHNlcHQgbWlyb2lycy4gUGFydGV6IGR1IGRpc3F1ZSBldCByZW1vbnRleiBsZSBjaGVtaW4gw6AgbOKAmWVudmVycy4iLCJFbiBjb21wdGFudCBsZXMgbGlnbmVzIGRlIGhhdXQgZW4gYmFzIDogbGlnbmUgMiwgbGVzIGRldXggbWlyb2lycyBlbiDilbEgOyBsaWduZSAzIChjZWxsZSBkZSBsYSBsYW1wZSksIGxlcyB0cm9pcyBtaXJvaXJzIGVuIOKVsiA7IGxpZ25lIDUsIMOgIGdhdWNoZSBlbiDilbIsIMOgIGRyb2l0ZSBlbiDilbEuIl0sImphcnJlcyI6WyJMZXMgamFycmVzIHNlIHJlc3NlbWJsZW50IHRvdXRlcyA6IHNldWxlcyBsZXVycyBub3RlcyBsZXMgZGlzdGluZ3VlbnQuIEZyYXBwZXotbGVzIHVuZSDDoCB1bmUgZXQgY2xhc3Nlei1sZXMgZHUgcGx1cyBncmF2ZSBhdSBwbHVzIGFpZ3UuIiwiTOKAmWh5bW5lIG5vdGUgbGUgY2hhbnQgcGFyIGxhIGhhdXRldXIgZGVzIHNpZ25lcyA6IHBsdXMgbGUgc2lnbmUgZXN0IGhhdXQsIHBsdXMgbGEgbm90ZSBlc3QgYWlndcOrLiBMZSBtdXIgZXN0IGFiw65tw6ksIG1haXMgcXVlbHF14oCZdW4gZW4gYSBmYWl0IHVuZSBjb3BpZSBjb21wbMOodGUgYXUgY2FscXVl4oCmIiwiRHUgZ3JhdmUgw6AgbOKAmWFpZ3UgOiBQYXB5cnVzLCBEamVkLCDFkmlsLCBMb3R1cywgw4Jua2guIExlIGNoYW50IDogxZJpbCwgTG90dXMsIMOCbmtoLCBMb3R1cywgRGplZCwgUGFweXJ1cywgxZJpbC4iXSwiYWNjIjpbIkNvbXBhcmV6IGNoYXF1ZSBkw6lwb3NpdGlvbiBhdmVjIGxlcyBqb3VybmF1eCBkdSBnYXJkaWVuLCBkdSBncm91cGUgw6lsZWN0cm9nw6huZSBldCBkdSBwYXNzZXVyLiIsIkRlIDIxaDAwIMOgIDIxaDQ1LCB0b3V0IMOpdGFpdCDDqXRlaW50LCBsYSB0b21iZSBjb21tZSBsZSBjYW1wLCBldCBsZSBnYXJkaWVuIG7igJnDqXRhaXQgcGFzIMOgIGxhIGdyaWxsZS4gVW5lIHNldWxlIHBlcnNvbm5lIGFmZmlybWUgYXZvaXIgY29wacOpIHVuZSBpbnNjcmlwdGlvbiBwZW5kYW50IGNlIHRlbXBzLiBFdCBs4oCZw6ljbGF0IG5vaXIgZHUgY29mZnJlIHJlc3NlbWJsZSBiZWF1Y291cCDDoCBjZSBxdeKAmW9uIHRyb3V2ZSBkYW5zIHVuZSBjZXJ0YWluZSBzYWNvY2hl4oCmIiwiSGlsZGEgVm9ndCDCtyBlbGxlIHByw6l0ZW5kIGF2b2lyIGNvcGnDqSBzYW5zIGludGVycnVwdGlvbiBldCBu4oCZYXZvaXIgcmllbiByZW1hcnF1w6kgwrcgY29mZnJlIG91dmVydCBhdmVjIGxhIGNvbWJpbmFpc29uIHBlbmRhbnQgbGEgcGFubmUgwrcgZnVzYWluIGV0IGNhbHF1ZS4iXX0sImVuZCI6IjxwIHN0eWxlPVwibWFyZ2luLXRvcDowXCI+wqsgSmUgbuKAmWFpIHBhcyBxdWl0dMOpIGxhIHRvbWJlIGV0IGplIG7igJlhaSByaWVuIHJlbWFycXXDqSBkZSBwYXJ0aWN1bGllci4gwrsgPGI+SGlsZGEgVm9ndDwvYj4gYSBtZW50aS48L3A+XG48cD7DgCAyMWgwMCwgbGEgcGFubmUgcGxvbmdlIGxhIHRvbWJlIGRhbnMgbGUgbm9pciBldCBsZSBnYXJkaWVuIG1vbnRlIGFpZGVyIEhhc3Nhbi4gSGlsZGEgcmVtb250ZSBhdSBjYW1wIGRhbnMgbOKAmW9ic2N1cml0w6ksIG91dnJlIGxlIGNvZmZyZSBhdmVjIGxhIGNvbWJpbmFpc29uIHF1ZSB0b3V0ZSBs4oCZw6lxdWlwZSBjb25uYcOudCwgZXQgcHJlbmQgbGUgc2NhcmFiw6llLiBTZXMgZG9pZ3RzIG5vaXJjaXMgZGUgZnVzYWluIGxhaXNzZW50IHVuIMOpY2xhdCBhdSBmb25kIGR1IGNvZmZyZS48L3A+XG48cD5FbGxlIHJlZGVzY2VuZCBhdmFudCBsZSByZXRvdXIgZHUgY291cmFudC4gRWxsZSBhdmFpdCBwZXJjw6kgbGUgc2VjcmV0IGRlcyBqYXJyZXMgZW4gcmVjb3BpYW50IGzigJloeW1uZSA6IGVsbGUgY2FjaGUgbGUgc2NhcmFiw6llIGRlcnJpw6hyZSBsYSBwYXJvaSwgZW1iYWxsw6kgZGFucyB1biBtb3JjZWF1IGRlIGNhbHF1ZS4gRW4gcGFydGFudCwgZWxsZSBiYWlzc2UgbGEgaGVyc2UgZXQgZGlzc2ltdWxlIGxlcyBtYW5pdmVsbGVzIGRhbnMgbGVzIG3DqWNhbmlzbWVzIHF14oCZZWxsZSBzZXVsZSBzYXZhaXQgb3V2cmlyLiBFbGxlIGNvbXB0YWl0IHJldmVuaXIgbGVzIGNoZXJjaGVyIGFwcsOocyBs4oCZaW52ZW50YWlyZS48L3A+XG48cD5Tb24gYWxpYmkgbOKAmWEgdHJhaGllIDogc2Vsb24gc2EgZmV1aWxsZSwgZWxsZSBjb3BpYWl0IGzigJloeW1uZSBkZSAyMWgxNSDDoCAyMWg0MOKApiBkYW5zIHVuZSB0b21iZSBzYW5zIGx1bWnDqHJlLiBTaXIgUmVnaW5hbGQgbuKAmWEgZmFpdCBxdWUgcmVjZXZvaXIgdW5lIG9mZnJlIHF14oCZaWwgbmUgcG91cnJhIGphbWFpcyBob25vcmVyLjwvcD5cbjxwIHN0eWxlPVwibWFyZ2luLWJvdHRvbTowXCI+w4AgNWgwMCwgbOKAmWluc3BlY3RldXIgdHJvdXZlIGxlIHNjYXJhYsOpZSBkZSBjxZN1ciDDoCBzYSBwbGFjZSwgZXQgTWxsZSBWb2d0IGVudHJlIGRldXggcG9saWNpZXJzLjwvcD4ifQ=="))));
+const A=SECRET.a;
+function hh(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+const MIR={W:7,H:5,M:['3,1','5,2','1,4','3,2','6,1','5,4','1,2'],P:['2,0','3,0','2,3'],T:'6,0',init:[1,0,0,0,1,1,0]};
+function fresh(){return {p1:'',p2:'',start:0,penalty:0,flags:{},hints:{},hintsUsed:0,room:'camp',notes:'',seen:{},end:0,wrong:0,rings:[5,6,2],mir:MIR.init.slice()}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||fresh();
+const F=()=>S.flags;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dur=1,type='sine',vol=.2,when=0){const c=ac();if(!c)return;const t=c.currentTime+when;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur)}
+function sfx(k){if(k==='ok')[440,554,659].forEach((f,i)=>tone(f,.6,'sine',.15,i*.1));
+  else if(k==='bad'){tone(110,.35,'square',.07);tone(98,.4,'square',.05,.08)}
+  else if(k==='win')[440,554,659,880,659,880].forEach((f,i)=>tone(f,.9,'sine',.14,i*.13));
+  else if(k==='slip'){tone(80,.5,'sawtooth',.1);tone(60,.6,'square',.05,.06)}
+  else if(k==='crank')tone(180,.12,'triangle',.12);
+  else if(k==='stone'){tone(55,1.2,'sawtooth',.08);tone(41,1.4,'sine',.15,.1)}}
+function jarTone(f){tone(f,1.6,'sine',.24);tone(f*2.01,.7,'triangle',.05);tone(f*3.02,.35,'sine',.03)}
+
+/* ---------- utils ---------- */
+let toastT;
+function toast(m,ms=4500){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function remaining(){if(!S.start)return TOTAL;const now=S.end||Date.now();return Math.round(TOTAL-(now-S.start)/1000-S.penalty)}
+function fmt(s){const n=s<0;s=Math.abs(s);return (n?'−':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function pen(sec){S.penalty+=sec;save();tick()}
+function tick(){const r=remaining();const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<300&&!S.end);
+  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('🌅 Le soleil se lève sur la montagne thébaine : l’inspecteur arrive… Temps écoulé ! Vous pouvez finir l’enquête, hors chrono.',7000)}}
+setInterval(tick,500);
+
+/* ---------- modal ---------- */
+let MA={},modalKey=null,onCloseCb=null;
+function modal(html,o={}){MA={};modalKey=null;onCloseCb=o.onClose||null;$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0}
+function closeModal(){$('#overlay').classList.add('hidden');MA={};modalKey=null;if(onCloseCb){const c=onCloseCb;onCloseCb=null;c()}}
+function doc(title,html,desc,wide){modal(`<h3 class="mtitle">${title}</h3>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`,{wide})}
+
+/* ---------- glyphs (40x40) ---------- */
+const G={
+n1:'<path d="M20 6V34"/>',
+n10:'<path d="M11 34V19a9 9 0 0 1 18 0v15"/>',
+n100:'<path d="M20 35c-9 0-13-8-11-15 2-8 13-11 18-5 4 5 1 12-5 12-4 0-6-4-4-7 2-2 5-1 5 1"/>',
+n1000:'<path d="M20 36V17"/><path d="M20 17c-6-2-9-8-8-13 4 2 7 6 8 13 1-7 4-11 8-13 1 5-2 11-8 13"/><path d="M20 28c-4-3-9-3-12 0"/>',
+A:'<path d="M9 35l5-11c-3-5-1-13 5-15 4-1 7 1 6 4l4 1-4 2c5 3 8 10 6 19"/><path d="M14 24c6 1 11 0 16 3"/><path d="M17 35v-3M23 35v-3"/>',
+B:'<path d="M15 5v27l-1 3h17v-3l-11-1V5"/>',
+D:'<path d="M4 25h26c5 0 5-6 0-6H15l4-5"/><path d="M4 25v-6h11"/>',
+F:'<path d="M4 30c5 0 6-7 11-7s5 7 10 7 6-9 9-11"/><path d="M34 19l1-5M34 19l-3-3M34 19l3 1"/>',
+H:'<path d="M20 3c-8 4 8 8 0 12s8 8 0 12 8 8 0 10"/>',
+I:'<path d="M18 36V6"/><path d="M18 8c6 2 9 8 5 15-2-4-4-9-5-15z"/>',
+K:'<path d="M5 18h30c0 10-7 16-15 16S5 28 5 18z"/><path d="M29 18c1-5 6-6 6 0"/>',
+M:'<path d="M12 35V16c0-9 16-9 16 0v19"/><circle cx="16.5" cy="16" r="2.6"/><circle cx="23.5" cy="16" r="2.6"/><path d="M20 19l-1.5 3h3z"/><path d="M12 35h16"/>',
+N:'<path d="M3 21l4-5 4 8 4-8 4 8 4-8 4 8 4-8 4 5"/>',
+P:'<rect x="9" y="15" width="22" height="12"/><path d="M9 21h22" stroke-opacity=".5"/>',
+R:'<path d="M5 20c8-9 22-9 30 0-8 9-22 9-30 0z"/>',
+S:'<path d="M15 36V9h9c5 0 5 9 0 9h-4v18z"/>',
+T:'<path d="M8 29c0-14 24-14 24 0z"/>',
+W:'<path d="M11 30c-2-9 5-15 12-13 1-4 6-5 7-1l3 1-3 2c0 7-4 11-10 11z"/><path d="M17 30l-2 6M24 30l2 6"/>',
+soleil:'<circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="2.5" fill="currentColor"/>',
+etoile:'<path d="M20 5l3 11 11-1-9 7 4 11-9-7-9 7 4-11-9-7 11 1z"/>',
+lune:'<path d="M26 6a14 14 0 1 0 0 28 11 11 0 1 1 0-28z"/>',
+lotus:'<path d="M20 36V20"/><path d="M20 20c-7-2-11-9-9-15 5 2 8 8 9 15 1-7 4-13 9-15 2 6-2 13-9 15"/><path d="M20 20c-4 0-9-3-11-7M20 20c4 0 9-3 11-7" stroke-opacity=".6"/>'
+};
+function gl(k,size=34,sw=2.6){return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${G[k]}</svg>`}
+function egNum(n){const p=[[1000,'n1000'],[100,'n100'],[10,'n10'],[1,'n1']];let o='';for(const [v,k] of p){const c=Math.floor(n/v)%10;for(let i=0;i<c;i++)o+=gl(k,k==='n1'?14:24)}return `<span class="num">${o}</span>`}
+const LETTERS=[['A','vautour'],['B','jambe'],['D','main'],['F','vipère'],['H','mèche'],['I','roseau'],['K','corbeille'],['M','chouette'],['N','eau'],['P','tabouret'],['R','bouche'],['S','étoffe pliée'],['T','pain'],['W','poussin']];
+
+/* ---------- icons (64x64) ---------- */
+const sv=b=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const I={
+letter:sv('<rect x="8" y="16" width="48" height="34" rx="2"/><path d="M8 18l24 18 24-18"/><circle cx="32" cy="38" r="6" fill="#9b2b20" stroke="#9b2b20"/>'),
+depos:sv('<rect x="14" y="10" width="34" height="44" rx="2"/><path d="M10 14v44h34" stroke-opacity=".6"/><path d="M20 20h22M20 27h22M20 34h16M20 41h20"/>'),
+coffre:sv('<rect x="8" y="24" width="48" height="30" rx="3"/><path d="M8 34h48"/><path d="M8 24l6-10h36l6 10"/><circle cx="32" cy="42" r="5"/><path d="M32 42l3-2"/>'),
+registre:sv('<path d="M12 10h34a6 6 0 016 6v38H18a6 6 0 01-6-6z"/><path d="M12 48a6 6 0 016-6h34"/><path d="M22 20h22M22 26h22M22 32h14"/>'),
+photo:sv('<rect x="8" y="22" width="48" height="30" rx="3"/><path d="M22 22l4-8h12l4 8"/><circle cx="32" cy="37" r="9"/><circle cx="32" cy="37" r="4"/>'),
+manuel:sv('<path d="M10 14c8-3 15-3 22 2 7-5 14-5 22-2v38c-8-3-15-3-22 2-7-5-14-5-22-2z"/><path d="M32 16v38"/><path d="M21 22c-3 0-3 5 0 6 3-1 3-6 0-6zM16 28h10M21 28v10" stroke-width="1.6"/>'),
+plan:sv('<path d="M8 14l16-5 16 5 16-5v41l-16 5-16-5-16 5z"/><path d="M24 9v41M40 14v41" stroke-opacity=".5"/><path d="M14 30h6v8h-6zM30 24h4v14h-4z" stroke-width="1.5"/>'),
+tele:sv('<rect x="6" y="18" width="52" height="28" rx="2"/><path d="M12 26h40M12 32h32M12 38h36" stroke-width="1.6"/>'),
+groupe:sv('<rect x="8" y="24" width="40" height="24" rx="3"/><circle cx="22" cy="36" r="7"/><path d="M48 30h8v12h-8"/><path d="M36 30h6M36 36h6M36 42h6"/><path d="M14 48v6M42 48v6"/><path d="M30 6l-4 8h6l-4 8"/>'),
+passeur:sv('<path d="M8 44h48l-6 8H14z"/><path d="M30 44V10"/><path d="M30 12l18 28H30"/><path d="M4 58c4-2 8 2 12 0s8 2 12 0 8 2 12 0 8 2 12 0" stroke-opacity=".6"/>'),
+grille:sv('<path d="M12 58V22a20 20 0 0 1 40 0v36"/><path d="M22 58V8M32 58V4M42 58V8M12 32h40M12 46h40"/><rect x="28" y="38" width="8" height="10" rx="1" fill="currentColor" fill-opacity=".3"/>'),
+gardien:sv('<path d="M12 14h40v28L40 54H12z"/><path d="M40 54V42h12"/><path d="M18 22h10M18 28h24M18 34h20M18 40h14"/>'),
+sacoche:sv('<path d="M12 24h40v28a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="M12 24l4-8h32l4 8"/><path d="M24 16c0-6 16-6 16 0"/><path d="M12 34h40"/><rect x="28" y="30" width="8" height="8"/>'),
+papyrus:sv('<path d="M14 12h36v40H14z"/><circle cx="14" cy="12" r="4"/><circle cx="14" cy="52" r="4"/><circle cx="50" cy="12" r="4"/><circle cx="50" cy="52" r="4"/><path d="M22 22h20M22 30h20M22 38h14" stroke-width="1.5"/>'),
+canope:sv('<path d="M22 24h20v4c5 5 5 20 0 26H22c-5-6-5-21 0-26z"/><path d="M24 24c0-8 4-13 8-13s8 5 8 13"/><circle cx="29" cy="17" r="1" fill="currentColor"/><path d="M26 36h12M26 42h12" stroke-opacity=".5"/>'),
+naos:sv('<path d="M14 58V18l18-10 18 10v40z"/><path d="M14 18h36"/><circle cx="32" cy="38" r="12"/><circle cx="32" cy="38" r="7"/><circle cx="32" cy="38" r="2"/>'),
+herse:sv('<path d="M8 10h48M8 10v48M56 10v48"/><path d="M16 14v34M24 14v34M32 14v34M40 14v34M48 14v34M14 22h36M14 34h36"/><path d="M16 48v4M24 48v4M32 48v4M40 48v4M48 48v4" stroke-width="3"/>'),
+miroir:sv('<ellipse cx="32" cy="24" rx="14" ry="16"/><path d="M32 40v16M24 56h16"/><path d="M24 18c3-4 8-5 12-3" stroke-opacity=".6"/>'),
+sarco:sv('<path d="M22 6c-6 0-10 6-10 14v30c0 6 8 10 20 10s20-4 20-10V20c0-8-4-14-10-14z"/><path d="M24 14c2 4 14 4 16 0M22 24h20M24 32h16M26 40h12" stroke-opacity=".7"/>'),
+hymne:sv('<rect x="6" y="10" width="52" height="44"/><path d="M6 22h52M6 44h52" stroke-opacity=".5"/><path d="M16 26c-2 0-2 3 0 3s2-3 0-3zM13 29h6M16 29v6M30 30c-2 0-2 3 0 3s2-3 0-3zM27 33h6M30 33v6M44 27c-2 0-2 3 0 3s2-3 0-3zM41 30h6M44 30v6" stroke-width="1.6"/>'),
+jarres:sv('<path d="M8 50c-2-14 2-24 8-26v-6h10v6c6 2 10 12 8 26z"/><path d="M34 50c-2-12 2-20 7-22v-5h8v5c5 2 9 10 7 22z"/><path d="M4 54h56"/>'),
+cachette:sv('<rect x="8" y="8" width="48" height="48"/><path d="M22 22h20v20H22z" fill="currentColor" fill-opacity=".25"/><path d="M22 22l-6-6M42 22l6-6M22 42l-6 6M42 42l6 6" stroke-opacity=".6"/>'),
+eclat:sv('<path d="M18 42l8-16 14 2 8 13-11 9-13-2z" fill="currentColor" fill-opacity=".3"/><path d="M26 26l4 10 10-8" stroke-opacity=".5"/>'),
+calque:sv('<rect x="12" y="10" width="40" height="44" rx="1" stroke-dasharray="3 2"/><path d="M22 24c-3 0-3 4 0 4s3-4 0-4zM18 28h8M22 28v8M38 20c-3 0-3 4 0 4s3-4 0-4zM34 24h8M38 24v8" stroke-width="1.6"/>'),
+manivelle:sv('<circle cx="18" cy="44" r="8"/><path d="M18 44L44 18"/><path d="M44 18h10v9"/><circle cx="18" cy="44" r="2" fill="currentColor"/>'),
+scarab:'<svg viewBox="0 0 64 64" fill="none" stroke="#4cc4b2" stroke-width="2" stroke-linecap="round"><ellipse cx="32" cy="36" rx="14" ry="18" fill="rgba(76,196,178,.18)"/><ellipse cx="32" cy="36" rx="17" ry="21" stroke="#d6a94e"/><path d="M32 22v32"/><path d="M22 24c-2-6 2-10 10-10s12 4 10 10"/><path d="M18 30l-8-4M18 40l-9 2M19 48l-6 6M46 30l8-4M46 40l9 2M45 48l6 6"/></svg>'
+};
+const big=(k,w=110)=>`<div class="center" style="color:var(--gold)">${I[k].replace('<svg','<svg width="'+w+'"')}</div>`;
+
+/* ---------- canopic / jars drawings ---------- */
+const NICHES=[['lotus','Niche au lotus'],['soleil','Niche au soleil'],['etoile','Niche à l’étoile'],['lune','Niche à la lune']];
+const HEADS=[['h','Tête d’homme'],['b','Tête de babouin'],['c','Tête de chacal'],['f','Tête de faucon']];
+const JDEC={
+lotus:'<path d="M40 76V60"/><path d="M40 60c-6-2-9-8-8-13 4 2 7 6 8 13 1-7 4-11 8-13 1 5-2 11-8 13"/>',
+papyrus:'<path d="M40 78V58"/><path d="M40 58l-9-9h18z"/>',
+ankh:'<path d="M40 44c-5 0-6 8 0 9 6-1 5-9 0-9z"/><path d="M32 53h16M40 53v22"/>',
+djed:'<path d="M40 78V48"/><path d="M33 50h14M32 55h16M33 60h14"/>',
+oeil:'<path d="M28 58c6-7 18-7 24 0-6 6-18 6-24 0z"/><circle cx="40" cy="58" r="3"/><path d="M38 64l-3 10M44 64c4 4 8 4 10 1"/>'};
+const JARS=[['L','Lotus','lotus',392],['P','Papyrus','papyrus',261.63],['A','Ânkh','ankh',440],['D','Djed','djed',293.66],['O','Œil','oeil',329.63]];
+function jarSvg(dec){return `<svg viewBox="0 0 80 110" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 8h28v10c11 6 16 20 14 40-2 24-13 36-28 36S14 82 12 58C10 38 15 24 26 18z" fill="rgba(240,230,205,.08)"/><path d="M26 18h28" stroke-opacity=".6"/>${JDEC[dec]}</svg>`}
+
+/* ---------- hymn ---------- */
+const HYMN=[3,4,5,4,2,1,3];
+function ankhAt(x,y,col){return `<g transform="translate(${x},${y})" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M0-19c-7 0-8 11 0 13 8-2 7-13 0-13z"/><path d="M-10-6h20M0-6v24"/></g>`}
+function hymnSvg(wall){const col=wall?'#1f6f8b':'#333';let o=`<svg viewBox="0 0 420 175" style="width:100%">`;
+  if(wall)o+=`<rect x="0" y="0" width="420" height="175" fill="#d8b77a"/><path d="M0 6h420M0 169h420" stroke="#8a3b1c" stroke-width="5"/>`;
+  else o+=`<path d="M0 6h420M0 169h420" stroke="#555" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  HYMN.forEach((lv,i)=>{o+=ankhAt(40+i*56,152-lv*24,col)});
+  if(wall)o+=`<path d="M170 4 L194 30 L180 60 L202 92 L186 130 L204 172 L352 172 L338 140 L356 104 L334 70 L350 36 L330 4Z" fill="#7c6646"/><path d="M214 30l30 12 20-10M222 92l40 6 30-12M206 130l50-4 40 14M330 70l-30 6" stroke="#5a4a32" stroke-width="2" fill="none"/>`;
+  return o+'</svg>'}
+
+/* ---------- documents ---------- */
+const PLAN=()=>{const s=(k,x,y,z=26)=>`<g transform="translate(${x-z/2},${y-z/2}) scale(${z/40})" fill="none" stroke="#5b2e12" stroke-width="2.6" stroke-linecap="round">${G[k]}</g>`;
+  return `<svg viewBox="0 0 330 390" style="width:100%;max-width:420px;display:block;margin:0 auto" font-family="Special Elite" fill="#2a1f12">
+  <g fill="none" stroke="#2a1f12" stroke-width="2.2"><rect x="90" y="30" width="140" height="100"/><rect x="60" y="150" width="200" height="130"/><rect x="140" y="130" width="40" height="20"/><rect x="140" y="280" width="40" height="70"/></g>
+  <path d="M140 140h40" stroke="#9b2b20" stroke-width="4" stroke-dasharray="4 3"/><text x="188" y="145" font-size="11" fill="#9b2b20">herse</text>
+  <g stroke="#2a1f12" stroke-width="1.2">${[292,302,312,322,332,342].map(y=>`<path d="M140 ${y}h40"/>`).join('')}</g>
+  <text x="160" y="85" font-size="13" text-anchor="middle">Chambre</text><text x="160" y="100" font-size="13" text-anchor="middle">funéraire</text>
+  <text x="160" y="222" font-size="13" text-anchor="middle">Antichambre</text><text x="160" y="370" font-size="13" text-anchor="middle">Escalier</text><text x="160" y="384" font-size="13" text-anchor="middle">(entrée)</text>
+  ${s('lune',226,168)}${s('etoile',244,215)}${s('soleil',106,264)}${s('lotus',76,215)}
+  <g transform="translate(284,52)"><circle r="24" fill="none" stroke="#2a1f12" stroke-width="1.2"/><path d="M-20 0H18" stroke="#2a1f12" stroke-width="2"/><path d="M18 0l-8-5v10z" fill="#2a1f12"/><path d="M0-20V20" stroke="#2a1f12" stroke-width=".8"/><text x="28" y="5" font-size="16" font-weight="bold">N</text></g>
+  </svg>`};
+
+const D={
+lettre:()=>doc('Lettre du professeur',`<div class="paper hand sm tilt"><p style="margin:0">Mes amis,</p>
+<p>Je file au poste de police de Louxor. Sir Reginald exige qu’on fouille tous les employés. Entre nous, c’est de lui que je me méfie : il voulait racheter le scarabée.</p>
+<p>Le voleur n’a pas tout emporté. À 23h10, en descendant à la tombe, j’ai trouvé la herse de la chambre funéraire baissée et ses deux manivelles de bronze envolées. Mes ouvriers ont fouillé l’antichambre : rien. Il ne reste que les cachettes antiques que nous n’avons pas encore su ouvrir, les niches canopiques et le naos.</p>
+<p>J’ai cadenassé la grille de la tombe. Le code est le <u>numéro d’inventaire du scarabée de cœur</u>. Je l’ai noté au registre à l’égyptienne, par vieille habitude.</p>
+<p class="right" style="margin:0">É. Lacombe</p></div>`,'Épinglée à la toile de la tente-laboratoire.'),
+depos:()=>doc('Dépositions',`<div class="paper typed"><h4>Recueillies par le professeur, à 23h45</h4>
+<p><b>Sir Reginald Ashby, mécène :</b> « J’ai pris la felouque à 19h30 pour dîner à l’hôtel, sur la rive est. Je suis rentré à 23h25 pour apprendre ce scandale ! Fouillez donc les employés. »</p>
+<p><b>Mlle Hilda Vogt, épigraphiste :</b> « Je suis descendue à la tombe à 19h50 et je n’en suis pas sortie avant 22h55. J’ai copié des inscriptions sans interruption. Je n’ai rien remarqué de particulier. »</p>
+<p><b>M. Paul Mercier, photographe :</b> « Après ma photo de 18h20, j’ai dîné, puis j’ai joué aux échecs avec le professeur jusqu’à 22h45. Ensuite, au lit. »</p>
+<p style="margin:0"><b>Pr Émile Lacombe :</b> « J’ai rangé le scarabée au coffre à 18h30 et vérifié qu’il y était encore à 20h30. Puis échecs avec Mercier dans la tente-mess, de 20h40 à 22h45, à la lampe à pétrole après la panne. À 23h00, le coffre était vide. »</p></div>`,'',true),
+coffre:()=>doc('Le coffre de campagne',`${big('coffre')}<div class="paper typed"><h4>Constat — tente-laboratoire, 23h05</h4>
+<p>Le coffre est ouvert, <b>sans aucune trace d’effraction</b> : on l’a ouvert avec la combinaison. Toute l’équipe la connaît, puisqu’on y range la paie des ouvriers, les plaques photographiques et les relevés.</p>
+<p>La paie est intacte. Seul manque le scarabée de cœur.</p>
+<p style="margin:0">Au fond du coffre : <b>un minuscule éclat noir, friable</b>, qui noircit les doigts. Une trace de doigt noire sur la poignée.</p><p class="right" style="margin:0">É. L.</p></div>
+<p class="hintline">Vous emportez l’éclat noir dans un mouchoir.</p>`),
+registre:()=>doc('Registre des trouvailles',`<div class="paper typed" style="font-size:15px"><h4>Tombe de Sénéb, scribe des greniers<br><span style="font-size:15px">Chambre funéraire — 18 janvier 1926</span></h4>
+<table class="reg"><tr><th>N°</th><th>Objet</th><th>Carré</th><th>Heure</th></tr>
+${[[1186,'Collier de perles de cornaline','A2','10h20'],[1193,'Scarabée en faïence bleue','B2','11h05'],[1205,'Ouchebti en bois peint','A1','12h30'],[1212,'Scarabée en stéatite','D3','14h10'],[1230,'Amulette pilier-djed','C1','15h00'],[1241,'Scarabée en pierre verte','A3','15h40'],[1263,'Scarabée en pierre verte, monture d’or','D3','17h10'],[1270,'Fragment de papyrus','B3','17h30']].map(r=>`<tr><td>${egNum(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
+<p style="font-size:13px;margin:10px 0 0"><i>Les numéros sautent : les objets de l’antichambre sont inscrits dans le même registre.</i></p></div>`,'Sur la table de travail.',true),
+photo:()=>doc('Carnet de prises de vue — P. Mercier',`<div class="carnet"><p>Plaque 9 — 10h15 — collier de cornaline, carré A2</p><p>Plaque 10 — 12h25 — ouchebti, carré A1</p><p>Plaque 11 — 14h05 — scarabée de stéatite, in situ, carré D3</p><p>Plaque 12 — 15h35 — scarabée, carré A3</p><p>Plaque 13 — 16h50 — la momie de Sénéb, vue d’ensemble</p><p>Plaque 14 — 17h05 — <u>LE scarabée de cœur</u>, posé sur la poitrine de la momie, carré D3 !</p><p>Plaque 15 — 18h20 — le scarabée de cœur, à la tente-laboratoire, avant le coffre.</p><p>Soirée : échecs avec le patron.</p></div>`,'Posé à côté de l’appareil photographique.'),
+manuel:()=>doc('Manuel d’égyptien du Pr Lacombe',`<div class="paper"><h4>Extrait — à l’usage des étudiants</h4>
+<p style="margin:0"><b>Les nombres.</b> On répète chaque signe autant de fois qu’il le faut, du plus grand au plus petit.</p>
+<div class="nums">${[['n1000','1 000','lotus'],['n100','100','corde enroulée'],['n10','10','anse'],['n1','1','trait']].map(([k,v,n])=>`<div>${gl(k,30)}<span><b>${v}</b> ${n}</span></div>`).join('')}</div>
+<p style="margin:0 0 12px">Exemple : ${egNum(2035)} = 2 035</p>
+<p style="margin:0"><b>L’alphabet des scribes.</b></p>
+<div class="alpha">${LETTERS.map(([l,n])=>`<div>${gl(l,30)}<span><b>${l}</b><br><small>${n}</small></span></div>`).join('')}</div>
+<p style="margin:0">Les scribes <u>n’écrivaient pas les voyelles</u> : le mot <i>néfer</i> (« beau ») s’écrit N·F·R.</p></div>`,'Annoté de partout.',true),
+plan:()=>doc('Plan de la tombe',`<div class="paper">${PLAN()}<p class="center" style="margin:6px 0 0;font-size:14px">Relevé du 15 janvier. Les signes marquent les quatre niches murales de l’antichambre.</p></div>`,'Dessiné par le professeur, à l’encre de Chine.'),
+tele:()=>doc('Télégramme',`<div class="tele"><p style="margin:0 0 8px">TÉLÉGRAPHES ÉGYPTIENS — LONDRES 18 JANV 1926 — 17H40</p><p style="margin:0 0 8px">À : SIR R. ASHBY — CAMP LACOMBE — LOUXOR</p>
+<span class="strip">CLIENT OFFRE CINQ MILLE LIVRES POUR SCARABÉE DE CŒUR STOP</span><br><span class="strip">ACHAT DISCRET SOUHAITÉ STOP RÉPONSE AVANT SAMEDI</span><br><span class="strip">HARTLEY ANTIQUITÉS BOND STREET</span></div>`,'Ouvert, sur la table de la tente-mess.'),
+groupe:()=>doc('Journal du groupe électrogène',`<div class="carnet"><p>18h00 — Mise en route. Lumière au camp et à la tombe.</p><p>21h00 — Panne ! Carburateur encrassé. Tout s’éteint : camp, tentes, tombe. J’appelle Saïd pour me tenir la lampe.</p><p>21h45 — Ça repart. Saïd redescend à la tombe.</p><p>23h30 — Arrêt sur ordre du professeur.</p><p class="right">Hassan, mécanicien</p></div>`,'Accroché au groupe électrogène, derrière les tentes.'),
+passeur:()=>doc('Carnet du passeur',`<div class="carnet"><p>Felouque d’Abdou — traversées de la nuit du 18 janvier</p><p>19h30 — Sir Ashby, vers la rive est (hôtel).</p><p>23h25 — Sir Ashby, retour rive ouest. Il a payé double : il était pressé.</p><p>Aucune autre traversée.</p></div>`,'Laissé au débarcadère, sous une pierre.'),
+gardien:()=>doc('Registre du gardien',`<div class="carnet"><p>18h00 — Le courant arrive à la tombe.</p><p>19h50 — Mlle Vogt descend travailler, avec sa sacoche.</p><p>21h00 — Panne : tout s’éteint. Hassan appelle à l’aide, je monte au groupe lui tenir la lampe.</p><p>21h50 — Retour à la grille. La lumière est revenue.</p><p>22h55 — Mlle Vogt remonte se coucher. Elle laisse sa sacoche en bas, comme chaque soir.</p><p>23h10 — Le professeur descend : la herse de la chambre est baissée, les manivelles ont disparu ! Il ferme la grille.</p><p class="right">Saïd, gardien</p></div>`,'Posé sur un tabouret, au pied de l’escalier.'),
+sacoche:()=>doc('Sacoche de Mlle Vogt',`<p>Des bâtonnets de <b>fusain</b>, un rouleau de <b>papier calque</b> dont un morceau a été arraché, une gomme. Et deux feuilles :</p>
+<div class="paper hand sm"><p style="margin:0">18 janvier — relevés — H. Vogt</p><p style="margin:0">20h00 – 21h10 : antichambre, mur nord, registre 1</p><p style="margin:0">21h15 – 21h40 : chambre, mur est, registre 3 — hymne à Hathor, copie complète au calque</p><p style="margin:0">21h45 – 22h50 : antichambre, mur sud, registres 2 et 3</p><p style="margin:0">Travail continu, sans interruption.</p></div>
+<div class="calque">${hymnSvg(false)}<p class="hand sm" style="margin:4px 0 0;color:#333">Hymne à Hathor, mur est, registre 3 — copie H. V.</p></div>`,'Posée contre le mur sud de l’antichambre.',true),
+calque:()=>doc('Copie de l’hymne (calque)',`<div class="calque">${hymnSvg(false)}<p class="hand sm" style="margin:4px 0 0;color:#333">Hymne à Hathor, mur est, registre 3 — copie H. V.</p></div>`,'Prise dans la sacoche de Mlle Vogt.',true),
+papyrus:()=>doc('Papyrus des Quatre Fils',`<div class="paper hand sm" style="background:linear-gradient(90deg,#e9d39c,#dcc082 50%,#e9d39c)"><p style="margin:0">Quatre fils d’Horus veillent sur le cœur et les entrailles du mort, chacun à son orient.</p>
+<p style="margin:0">— Hâpy, au visage de babouin, garde le souffle du défunt.</p><p style="margin:0">— Le gardien du souffle se tient là d’où vient le vent du nord.</p><p style="margin:0">— Douamoutef, le chacal, salue Rê lorsqu’il se lève.</p><p style="margin:0">— Imsety, au visage d’homme, tourne le dos à Hâpy.</p><p style="margin:0">— Qébehsénouf, le faucon, prend la place qui reste.</p>
+<p class="right" style="margin:0;font-size:19px">Traduction É. L.</p></div>`,'Encadré sous verre, près des niches.'),
+sarco:()=>doc('Le sarcophage',`${big('sarco')}<p>Le couvercle a été déposé hier. Sur la poitrine de la momie, une empreinte ovale dans la résine : la place du scarabée de cœur. Selon le Livre des morts, il empêche le cœur de témoigner contre son maître lors de la pesée.</p>`),
+hymne:()=>doc('Mur est, registre 3',`${hymnSvg(true)}<p class="mdesc" style="margin-top:10px">Un hymne à Hathor, déesse de la musique. Une partie de l’enduit s’est effritée. Juste en dessous, cinq jarres d’albâtre sont alignées.</p>`,'',true),
+eclat:()=>doc('L’éclat noir',`${big('eclat',90)}<p>Trouvé au fond du coffre. Noir, mat, friable. Il laisse une trace grise sur le mouchoir.</p>`),
+manivelle:()=>doc('Manivelles de bronze',`${big('manivelle',90)}<p>Les manivelles des treuils de la herse.</p>`),
+scarab:()=>doc('Le scarabée de cœur',`<div class="center scarabWrap">${I.scarab.replace('<svg','<svg width="170"')}</div><p class="center">Pierre verte, monture d’or. Intact.</p>`)
+};
+
+/* ---------- lock (wheels) ---------- */
+const DIG='0123456789';
+function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
+  modal(`<h3 class="mtitle">${o.title}</h3><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
+  const draw=()=>{$('#wheels').innerHTML=v.map((x,i)=>`<div class="wheel ${i===cur?'cur':''}"><button data-act="up" data-i="${i}">▲</button><div class="ch" data-act="sel" data-i="${i}">${cs[x]}</div><button data-act="dn" data-i="${i}">▼</button></div>`).join('')};
+  const check=()=>{if(hh(o.key+':'+v.map(x=>cs[x]).join(''))===A[o.key]){sfx('ok');closeModal();o.ok()}else{sfx('bad');const w=$('#wheels');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');$('#lockmsg').textContent='Le cadenas ne cède pas.'}};
+  MA.up=t=>{const i=+t.dataset.i;v[i]=(v[i]+1)%cs.length;cur=i;draw()};MA.dn=t=>{const i=+t.dataset.i;v[i]=(v[i]-1+cs.length)%cs.length;cur=i;draw()};MA.sel=t=>{cur=+t.dataset.i;draw()};MA.tryit=check;
+  modalKey=e=>{const k=e.key.length===1?e.key.toUpperCase():e.key;const ix=cs.indexOf(k);
+    if(k.length===1&&ix>=0){v[cur]=ix;cur=Math.min(cur+1,o.len-1);draw();e.preventDefault()}else if(k==='Backspace'||k==='ArrowLeft'){cur=Math.max(0,cur-1);draw();e.preventDefault()}
+    else if(k==='ArrowRight'){cur=Math.min(o.len-1,cur+1);draw()}else if(k==='ArrowUp'){v[cur]=(v[cur]+1)%cs.length;draw();e.preventDefault()}else if(k==='ArrowDown'){v[cur]=(v[cur]-1+cs.length)%cs.length;draw();e.preventDefault()}else if(k==='Enter')check()};
+  draw()}
+
+/* ---------- niches canopiques ---------- */
+function niches(){
+  if(F().niches)return doc('Les niches canopiques',`<p>Les quatre vases sont à leur place. La niche au lotus a révélé sa cachette : vous y avez pris une <b>manivelle de bronze</b>.</p>`);
+  modal(`<h3 class="mtitle">Les niches canopiques</h3><p class="mdesc">Quatre niches, chacune marquée d’un signe. Quatre vases canopes, alignés au sol, attendent d’y être replacés. Sous chaque niche, une dalle semble mobile.</p>
+  <div class="niches">${NICHES.map(([k,n])=>`<div class="niche">${gl(k,44,2.2)}<div style="font-size:16px">${n}</div><select id="ni_${k}"><option value="">— vide —</option>${HEADS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`).join('')}</div>
+  <div class="row"><button class="btn solid" data-act="placer">Placer les vases</button></div><div class="lockmsg" id="nmsg"></div>`,{wide:true});
+  MA.placer=()=>{const v=NICHES.map(([k])=>$('#ni_'+k).value);
+    if(v.includes('')){$('#nmsg').textContent='Chaque niche doit recevoir un vase.';return}
+    if(new Set(v).size<4){$('#nmsg').textContent='Il n’y a qu’un vase de chaque sorte.';return}
+    if(hh('niches:'+v.join(''))===A.niches){F().niches=true;save();sfx('stone');closeModal();render();toast('🏺 Un grondement : la dalle sous la niche au lotus pivote. Dessous, une <b>manivelle de bronze</b> !',6000)}
+    else{sfx('bad');$('#nmsg').textContent='Les vases sont en place… et rien ne se passe.'}}}
+
+/* ---------- naos aux anneaux ---------- */
+const RINGS=[['T','S','R','N','K','B','A','M'],['B','I','N','F','S','W','P','R'],['N','D','S','H','T','B','K','I']];
+const RR=[[150,112,131,30],[110,72,91,26],[70,34,52,21]];
+function ringsSvg(){let o=`<svg class="rings" viewBox="-165 -175 330 340"><path d="M0-160l-9-12h18z" fill="#f0cf86"/>`;
+  RINGS.forEach((ring,ri)=>{const [ro,rin,rg,sz]=RR[ri];
+    o+=`<g class="ring" id="ring${ri}" style="transform:rotate(${-S.rings[ri]*45}deg)"><circle r="${ro}" fill="${['#4a3a22','#5c482a','#6e5632'][ri]}" stroke="#d6a94e" stroke-width="2"/><circle r="${rin}" fill="none" stroke="#2a1f12" stroke-width="2"/>`;
+    ring.forEach((l,i)=>{o+=`<g transform="rotate(${i*45}) translate(0,${-rg})"><g transform="translate(${-sz/2},${-sz/2}) scale(${sz/40})" fill="none" stroke="#f2e6c9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${G[l]}</g></g>`;
+      o+=`<path d="M0 ${-rin} V${-ro}" stroke="#2a1f12" stroke-width="1.5" transform="rotate(${i*45+22.5})"/>`});
+    o+='</g>'});
+  return o+`<circle r="32" fill="#2a1f12" stroke="#d6a94e" stroke-width="2"/><circle r="6" fill="#d6a94e"/></svg>`}
+function naos(){
+  if(F().naos)return doc('Le naos',`<p>Les portes du naos sont ouvertes. Vous y avez pris une <b>manivelle de bronze</b>.</p>`);
+  modal(`<h3 class="mtitle">Le naos aux trois anneaux</h3><p class="mdesc">Une petite chapelle de pierre. Sa porte est un disque à trois anneaux de signes. Ils sont reliés par des engrenages : chaque anneau entraîne celui qui est juste à l’intérieur. Une plaque est gravée au-dessus :</p>
+  <div class="paper hand sm center" style="margin-bottom:14px">« Sous l’œil de Rê, écris le nom du maître de cette demeure. Le scribe écrit du dehors vers le cœur. »</div>
+  <div class="ringsWrap"><div id="ringsBox">${ringsSvg()}</div>
+  <div class="rctl">${['Anneau extérieur','Anneau du milieu','Anneau intérieur'].map((n,i)=>`<div><span>${n}</span><button class="btn sm" data-act="rot" data-i="${i}" data-d="1">⟲</button><button class="btn sm" data-act="rot" data-i="${i}" data-d="-1">⟳</button></div>`).join('')}
+  <button class="btn solid" data-act="ecrire">Prononcer le nom</button><div class="lockmsg" id="rmsg"></div></div></div>`,{wide:true});
+  MA.rot=t=>{const i=+t.dataset.i,d=+t.dataset.d;for(let j=i;j<=Math.min(i+1,2);j++)S.rings[j]=S.rings[j]+d;save();sfx('crank');
+    for(let j=0;j<3;j++){const g=$('#ring'+j);if(g)g.style.transform=`rotate(${-S.rings[j]*45}deg)`};$('#rmsg').textContent=''};
+  MA.ecrire=()=>{const top=RINGS.map((r,i)=>r[((S.rings[i]%8)+8)%8]).join('');
+    if(hh('naos:'+top)===A.naos){F().naos=true;save();sfx('stone');closeModal();render();toast('⛩️ Les anneaux se verrouillent et les portes du naos s’ouvrent : une <b>manivelle de bronze</b> !',6000)}
+    else{sfx('bad');$('#rmsg').textContent='Le disque reste muet.'}}}
+
+/* ---------- herse (coop rythmique) ---------- */
+const PAT=['a','l','a','l','b'],NEED=18,WIN=230;
+let co=null;
+function herse(){
+  if(F().herse)return go('chambre');
+  const n=(F().niches?1:0)+(F().naos?1:0);
+  if(n<2)return doc('La herse de pierre',`${big('herse')}<p>Une lourde herse de pierre ferme la chambre funéraire. De chaque côté, un treuil de bois, mais aucune manivelle. ${n?'Vous en avez une : il en manque encore une.':'Il en manque deux.'}</p>`);
+  modal(`<h3 class="mtitle">Lever la herse</h3><p class="mdesc">Chacun son treuil. Le raïs bat la cadence au maillet : tournez <b>chacun votre tour</b>, au moment exact où la note touche la ligne. Sur <b>A+L</b>, tournez ensemble. Une note ratée ou un tour de trop, et la herse redescend.</p>
+  <div class="lane" id="lane"><div class="hitline"></div></div>
+  <div class="herseRow"><svg viewBox="0 0 150 120"><rect x="5" y="5" width="140" height="110" fill="#0b0906" stroke="#d6a94e" stroke-width="2"/><g id="gate"><rect x="12" y="10" width="126" height="102" fill="#6e5a3a"/>${[30,55,80,105,130].map(x=>`<path d="M${x-10} 10v102" stroke="#3a2e1c" stroke-width="3"/>`).join('')}<path d="M12 40h126M12 75h126" stroke="#3a2e1c" stroke-width="3"/></g></svg><div class="cbar"><div id="cfill"></div></div></div>
+  <div class="coopBtns"><div class="latch" id="la"><b>A</b><span>${esc(S.p1)}</span></div><div class="jolt" id="jolt">Préparez-vous…</div><div class="latch l" id="ll"><b>L</b><span>${esc(S.p2)}</span></div></div>
+  <p class="hintline">${esc(S.p1)} : touche <b>A</b>. ${esc(S.p2)} : touche <b>L</b>. Sur écran tactile, un doigt chacun.</p>`,{wide:true,onClose:()=>{if(co)co.on=false}});
+  co={on:true,beats:[],prog:0,next:performance.now()+1400,count:0,msgT:0};
+  [['la','a'],['ll','l']].forEach(([id,k])=>{$('#'+id).addEventListener('pointerdown',e=>{e.preventDefault();press(k)})});
+  requestAnimationFrame(cloop)}
+function say(m,c){const j=$('#jolt');if(!j)return;j.textContent=m;j.className='jolt '+(c||'');co.msgT=performance.now()}
+function press(k){if(!co||!co.on)return;const now=performance.now();const el=$(k==='a'?'#la':'#ll');if(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),110)}
+  const b=co.beats.find(b=>!b.done&&Math.abs(b.t-now)<=WIN);
+  if(b&&b[k])return;
+  if(!b||(b.who!=='b'&&b.who!==k)){co.prog=Math.max(0,co.prog-2);sfx('slip');say('Faux mouvement ! La herse redescend.','bad');return}
+  b[k]=true;if(b.who!=='b'||(b.a&&b.l)){b.done=true;b.ok=true;co.prog++;sfx('crank');say('Ça monte…','good')}}
+function cloop(now){if(!co||!co.on)return;const lane=$('#lane');if(!lane){co.on=false;return}
+  while(!co.beats.length||co.beats[co.beats.length-1].t<now+4000){co.next+=Math.max(540,780-co.prog*12);co.beats.push({t:co.next,who:PAT[co.count%PAT.length]});co.count++}
+  for(const b of co.beats){if(!b.tick&&now>=b.t){b.tick=true;tone(b.who==='b'?65:95,.2,'sine',.32)}
+    if(!b.done&&now>b.t+WIN){b.done=true;b.miss=true;co.prog=Math.max(0,co.prog-3);sfx('slip');say('Raté ! La herse glisse…','bad')}}
+  co.beats=co.beats.filter(b=>b.t>now-700);
+  const W=lane.clientWidth,hx=W*.14,sp=(W-hx)/3200;
+  lane.innerHTML='<div class="hitline"></div>'+co.beats.map(b=>`<div class="note ${b.who==='a'?'na':b.who==='l'?'nl':'nb'} ${b.ok?'ok':''} ${b.miss?'miss':''}" style="left:${hx+(b.t-now)*sp}px">${b.who==='a'?'A':b.who==='l'?'L':'A+L'}</div>`).join('');
+  $('#cfill').style.width=Math.min(100,co.prog/NEED*100)+'%';$('#gate').setAttribute('transform',`translate(0,${-co.prog/NEED*96})`);
+  if(now-co.msgT>1200)say('Tenez le rythme…','');
+  if(co.prog>=NEED){co.on=false;F().herse=true;save();sfx('stone');closeModal();go('chambre');toast('⛓️ Dans un raclement de pierre, la herse se lève. La chambre funéraire est plongée dans le noir.',6000);return}
+  requestAnimationFrame(cloop)}
+
+/* ---------- miroirs ---------- */
+function mtrace(st){const C=60;let x=-1,y=2,dx=1,dy=0;const pts=[[-.5*C+0,2.5*C]];const P=new Set(MIR.P);
+  for(let i=0;i<80;i++){x+=dx;y+=dy;
+    if(x<0||y<0||x>=MIR.W||y>=MIR.H){pts.push([(x+.5-dx*.5)*C,(y+.5-dy*.5)*C]);return {hit:false,pts}}
+    const k=x+','+y;pts.push([(x+.5)*C,(y+.5)*C]);
+    if(k===MIR.T)return {hit:true,pts};if(P.has(k))return {hit:false,pts};
+    const mi=MIR.M.indexOf(k);if(mi>=0){if(st[mi]===0){[dx,dy]=[-dy,-dx]}else{[dx,dy]=[dy,dx]}}}
+  return {hit:false,pts}}
+function mirSvg(){const C=60,r=mtrace(S.mir);let o=`<svg viewBox="-75 -10 510 320">`;
+  for(let y=0;y<MIR.H;y++)for(let x=0;x<MIR.W;x++)o+=`<rect x="${x*C+1}" y="${y*C+1}" width="${C-2}" height="${C-2}" fill="${(x+y)%2?'#1d170f':'#211a11'}"/>`;
+  MIR.P.forEach(k=>{const [x,y]=k.split(',').map(Number);o+=`<rect x="${x*C+8}" y="${y*C+8}" width="${C-16}" height="${C-16}" fill="#5a4a32" stroke="#8a7550"/><path d="M${x*C+14} ${y*C+20}h32M${x*C+14} ${y*C+40}h32" stroke="#3a2e1c" stroke-width="3"/>`});
+  const [tx,ty]=MIR.T.split(',').map(Number);
+  o+=`<circle cx="${tx*C+30}" cy="${ty*C+30}" r="21" fill="${r.hit?'#fff6dc':'#cfc3a8'}" stroke="#d6a94e" stroke-width="2" ${r.hit?'style="filter:drop-shadow(0 0 14px #fff1c8)"':''}/><circle cx="${tx*C+30}" cy="${ty*C+30}" r="9" fill="none" stroke="#a89670"/>`;
+  o+=`<g transform="translate(-58,128)" fill="none" stroke="#f0cf86" stroke-width="2"><rect x="0" y="6" width="26" height="22" rx="3"/><path d="M26 10l12-6v26l-12-6z"/></g>`;
+  o+=`<polyline points="${r.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff1c8" stroke-width="5" stroke-opacity=".35"/><polyline points="${r.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ffe39a" stroke-width="2"/>`;
+  MIR.M.forEach((k,i)=>{const [x,y]=k.split(',').map(Number);const s=S.mir[i];const X=x*C,Y=y*C;
+    const l=s===0?`M${X+10} ${Y+C-10}L${X+C-10} ${Y+10}`:`M${X+10} ${Y+10}L${X+C-10} ${Y+C-10}`;
+    o+=`<g class="mirr" data-act="mir" data-i="${i}"><rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="transparent"/><circle cx="${X+30}" cy="${Y+30}" r="5" fill="#8a7550"/><path class="mline" d="${l}" stroke="#d6a94e" stroke-width="6" stroke-linecap="round"/></g>`});
+  return o+'</svg>'}
+function miroirs(){
+  modal(`<h3 class="mtitle">Les miroirs de bronze</h3><p class="mdesc">Votre lampe éclaire vers l’intérieur de la chambre. Sept miroirs de bronze pivotent sur leur socle, des piliers barrent le passage. Au fond, un disque d’albâtre attend la lumière. Cliquez sur un miroir pour le faire pivoter.</p><div class="mirwrap" id="mirbox">${mirSvg()}</div>`,{wide:true});
+  MA.mir=t=>{if(F().light)return;const i=+t.dataset.i;S.mir[i]^=1;save();sfx('crank');$('#mirbox').innerHTML=mirSvg();
+    if(mtrace(S.mir).hit){F().light=true;save();sfx('ok');setTimeout(()=>{closeModal();render();toast('☀️ Le disque d’albâtre s’embrase et renvoie la lumière dans toute la chambre !',6000)},1100)}}}
+
+/* ---------- jarres ---------- */
+function jarres(){
+  if(F().jarres)return D.scarab();
+  let seq=[],busy=false;
+  modal(`<h3 class="mtitle">Les jarres d’albâtre</h3><p class="mdesc">Cinq jarres identiques, alignées sous l’hymne à Hathor. Frappées, elles chantent chacune une note. On dirait qu’elles attendent un chant de sept notes.</p>
+  <div class="jars">${JARS.map(([c,n,d],i)=>`<button class="jar" data-act="jar" data-i="${i}">${jarSvg(d)}<span>${n}</span></button>`).join('')}</div>
+  <div class="played" id="played">…</div><div class="row"><button class="btn ghost" data-act="jreset">Recommencer le chant</button></div><div class="lockmsg" id="jmsg"></div>`,{wide:true});
+  const show=()=>{$('#played').textContent=seq.length?seq.map(c=>JARS.find(j=>j[0]===c)[1]).join(' · '):'…'};
+  MA.jreset=()=>{seq=[];show();$('#jmsg').textContent=''};
+  MA.jar=t=>{if(busy)return;const j=JARS[+t.dataset.i];jarTone(j[3]);t.classList.add('hit');setTimeout(()=>t.classList.remove('hit'),160);seq.push(j[0]);show();$('#jmsg').textContent='';
+    if(seq.length===7){if(hh('jarres:'+seq.join(''))===A.jarres){busy=true;F().jarres=true;F().scarab=true;save();setTimeout(()=>{sfx('stone');render();
+        modal(`<h3 class="mtitle center">Le scarabée de cœur !</h3><div class="center scarabWrap" style="margin:14px 0">${I.scarab.replace('<svg','<svg width="170"')}</div><p class="center">Les jarres vibrent encore quand une dalle de la paroi pivote. Dans la cachette, emballé dans un <b>morceau de papier calque déchiré</b>, couvert de traces noires : le scarabée de Sénéb.</p><p class="center"><b>Reste à prouver qui l’a volé, et comment.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Présenter vos conclusions</button></div>`)},900)}
+      else{busy=true;setTimeout(()=>{sfx('bad');const p=$('#played');if(p){p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}$('#jmsg').textContent='Le chant s’éteint. Rien ne bouge.';seq=[];busy=false;setTimeout(show,500)},700)}}}}
+
+/* ---------- accusation ---------- */
+const Q=[
+ {k:'who',t:'Qui a volé le scarabée ?',o:[['a','Sir Reginald Ashby, le mécène'],['v','Mlle Hilda Vogt, l’épigraphiste'],['m','M. Paul Mercier, le photographe'],['l','Le Pr Émile Lacombe lui-même']]},
+ {k:'lie',t:'Quelle déclaration est un mensonge ?',o:[['r','Ashby : « J’ai dîné sur la rive est et suis rentré à 23h25. »'],['h','Vogt : « J’ai copié sans interruption et n’ai rien remarqué. »'],['p','Mercier : « J’ai joué aux échecs avec le professeur jusqu’à 22h45. »'],['e','Lacombe : « Le scarabée était au coffre à 20h30. »']]},
+ {k:'how',t:'Comment le scarabée a-t-il été volé ?',o:[['f','Coffre ouvert pendant le dîner, vers 19h30'],['n','Coffre ouvert avec la combinaison pendant la panne, entre 21h00 et 21h45'],['j','Le scarabée n’a jamais quitté la tombe'],['k','Coffre forcé à la pince, après 22h45']]},
+ {k:'proof',t:'Quelle preuve accable le voleur ?',o:[['c','De la cendre de cigare'],['f','L’éclat de fusain et le papier calque'],['r','Des taches de révélateur photographique'],['b','Une empreinte de botte cloutée']]}];
+function accuse(){
+  modal(`<h3 class="mtitle">Vos conclusions</h3><p class="mdesc">Sous la tente-mess, devant toute l’équipe réunie. Chaque série de conclusions fausses coûte 3 minutes.</p>
+  ${Q.map(q=>`<div class="q"><h4>${q.t}</h4><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="row"><button class="btn solid big" data-act="verdict">J’accuse !</button></div><div class="lockmsg" id="accmsg"></div>`,{wide:true});
+  MA.verdict=()=>{const ans=Q.map(q=>{const c=document.querySelector(`input[name="${q.k}"]:checked`);return c?c.value:null});
+    if(ans.includes(null)){$('#accmsg').textContent='Répondez aux quatre questions.';return}
+    const bad=ans.filter((a,i)=>hh(Q[i].k+':'+a)!==A[Q[i].k]).length;
+    if(!bad)win();else{pen(180);S.wrong++;save();sfx('bad');$('#accmsg').textContent=`Le professeur fronce les sourcils : ${bad} conclusion${bad>1?'s':''} ne tien${bad>1?'nent':'t'} pas. (−3 min)`}}}
+function win(){S.end=S.end||Date.now();F().won=true;save();sfx('win');closeModal();
+  const r=remaining(),used=TOTAL-r;let g;
+  if(r<0)g='Archéologues obstinés : résolu après l’aube, mais résolu !';else if(S.hintsUsed<=2&&used<35*60)g='Grands prêtres d’Amon';else if(S.hintsUsed<=5)g='Scribes royaux';else g='Apprentis de la Vallée';
+  $('#endInner').innerHTML=`<div class="deco">☥ ☥ ☥</div><h1>Affaire résolue</h1><div class="sub">${esc(S.p1)} &amp; ${esc(S.p2)} · ${g.toUpperCase()}</div>
+  <div class="paper story">${SECRET.end}</div>
+  <div class="stats"><div class="stat"><b>${fmt(Math.max(0,Math.round((S.end-S.start)/1000)))}</b>temps réel</div><div class="stat"><b>${S.hintsUsed}</b>indice${S.hintsUsed>1?'s':''}</div><div class="stat"><b>${fmt(r)}</b>chrono restant</div></div>
+  <button class="btn" data-act="restartYes">Rejouer</button>`;
+  $('#end').classList.remove('hidden')}
+
+/* ---------- indices ---------- */
+const P={
+ grille:{t:'La grille de la tombe',ok:()=>!F().grille},
+ niches:{t:'Les niches canopiques',ok:()=>F().grille&&!F().niches},
+ naos:{t:'Le naos aux anneaux',ok:()=>F().grille&&!F().naos},
+ herse:{t:'La herse',ok:()=>F().niches&&F().naos&&!F().herse},
+ miroirs:{t:'Les miroirs',ok:()=>F().herse&&!F().light},
+ jarres:{t:'Les jarres',ok:()=>F().light&&!F().jarres},
+ acc:{t:'Les conclusions',ok:()=>F().scarab&&!F().won}};
+const COST=[90,90,240];
+function hints(sel){MA={};const av=Object.keys(P).filter(k=>P[k].ok());
+  if(!av.length){modal('<h3 class="mtitle">💡 Indices</h3><p>Aucune énigme en cours.</p>');return}
+  const cur=sel&&av.includes(sel)?sel:(av.length===1?av[0]:null);
+  let h=`<h3 class="mtitle">💡 Indices</h3><p class="mdesc">Sur quelle énigme êtes-vous bloqués ?</p><div class="row" style="justify-content:flex-start">${av.map(k=>`<button class="btn ${k===cur?'solid':''}" data-act="pick" data-k="${k}">${P[k].t}</button>`).join('')}</div>`;
+  let rv=null;
+  if(cur){const H=SECRET.h[cur],lv=S.hints[cur]||0,free=H.length===1;
+    for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===2?'Solution':'Indice '+(i+1)}</b> — ${H[i]}</div>`;
+    if(lv<H.length){const c=free?0:COST[lv];h+=`<div class="row"><button class="btn ${lv===2?'':'solid'}" data-act="reveal">${lv===2?'Révéler la solution':'Révéler l’indice '+(lv+1)}${c?` (−${c%60?(c/60).toFixed(1).replace('.',','):c/60} min)`:''}</button></div>`}
+    else h+=`<p class="hintline">Plus d’indice pour cette énigme.</p>`;
+    rv=()=>{const c=free?0:COST[lv];S.hints[cur]=lv+1;if(c){S.penalty+=c;S.hintsUsed++}save();hints(cur)}}
+  modal(h);if(rv)MA.reveal=rv;MA.pick=t=>hints(t.dataset.k)}
+
+/* ---------- monde ---------- */
+const ROOMS={camp:{n:'Le camp de fouilles',d:'Tentes de toile claquant dans le vent du désert, lampes à pétrole, odeur de café et de poussière. Le coffre de la tente-laboratoire est resté ouvert. Au loin, l’entrée de la tombe, fermée par une grille.'},
+ tombe:{n:'Antichambre',d:'Un escalier taillé dans le roc descend vers une salle peinte : un ciel d’étoiles jaunes au plafond, quatre niches dans les murs, un petit naos de pierre. Au fond, une herse ferme la chambre funéraire.'},
+ chambre:{n:'Chambre funéraire',d:''}};
+const OBJ=[
+ {id:'lettre',r:'camp',n:'Lettre du professeur',i:'letter',o:D.lettre},
+ {id:'depos',r:'camp',n:'Dépositions',i:'depos',o:D.depos},
+ {id:'coffre',r:'camp',n:'Coffre de campagne',i:'coffre',o:D.coffre},
+ {id:'registre',r:'camp',n:'Registre des trouvailles',i:'registre',o:D.registre},
+ {id:'photo',r:'camp',n:'Carnet de prises de vue',i:'photo',o:D.photo},
+ {id:'manuel',r:'camp',n:'Manuel d’égyptien',i:'manuel',o:D.manuel},
+ {id:'plan',r:'camp',n:'Plan de la tombe',i:'plan',o:D.plan},
+ {id:'tele',r:'camp',n:'Télégramme',i:'tele',o:D.tele},
+ {id:'groupe',r:'camp',n:'Journal du groupe électrogène',i:'groupe',o:D.groupe},
+ {id:'passeur',r:'camp',n:'Carnet du passeur',i:'passeur',o:D.passeur},
+ {id:'grille',r:'camp',n:()=>F().grille?'Grille de la tombe (ouverte)':'Grille de la tombe',i:'grille',lock:()=>!F().grille,o:()=>F().grille?go('tombe'):lock({title:'Grille de la tombe',desc:'Un gros cadenas à quatre chiffres, posé par le professeur.',cs:DIG,len:4,key:'grille',ok:()=>{F().grille=true;save();go('tombe');toast('🔓 La grille grince : vous descendez dans la tombe de Sénéb.')}})},
+ {id:'gardien',r:'tombe',n:'Registre du gardien',i:'gardien',o:D.gardien},
+ {id:'sacoche',r:'tombe',n:'Sacoche de Mlle Vogt',i:'sacoche',o:D.sacoche},
+ {id:'papyrus',r:'tombe',n:'Papyrus des Quatre Fils',i:'papyrus',o:D.papyrus},
+ {id:'niches',r:'tombe',n:'Niches canopiques',i:'canope',lock:()=>!F().niches,o:niches},
+ {id:'naos',r:'tombe',n:'Naos aux anneaux',i:'naos',lock:()=>!F().naos,o:naos},
+ {id:'herse',r:'tombe',n:()=>F().herse?'Herse (levée)':'Herse de pierre',i:'herse',lock:()=>!F().herse,o:herse},
+ {id:'miroirs',r:'chambre',n:'Miroirs de bronze',i:'miroir',show:()=>!F().light,o:miroirs},
+ {id:'sarco',r:'chambre',n:'Sarcophage',i:'sarco',show:()=>F().light,o:D.sarco},
+ {id:'hymne',r:'chambre',n:'Mur est : l’hymne',i:'hymne',show:()=>F().light,o:D.hymne},
+ {id:'jarres',r:'chambre',n:'Jarres d’albâtre',i:'jarres',show:()=>F().light,lock:()=>!F().jarres,o:jarres},
+ {id:'cachette',r:'chambre',n:'Cachette',i:'cachette',show:()=>F().jarres,o:D.scarab}];
+const INV={manuel:D.manuel,plan:D.plan,eclat:D.eclat,calque:D.calque,manivelle:D.manivelle,scarab:D.scarab};
+function openObj(id){if(INV[id]&&!OBJ.find(o=>o.id===id&&o.r===S.room))return INV[id]();
+  const o=OBJ.find(o=>o.id===id);if(!o)return;S.seen[id]=1;save();o.o();render()}
+function go(r){if(r==='tombe'&&!F().grille)return toast('🔒 La grille de la tombe est cadenassée.');if(r==='chambre'&&!F().herse)return toast('🔒 La herse est baissée.');S.room=r;save();closeModal();render()}
+function render(){
+  const tabs=[['camp',true],['tombe',F().grille],['chambre',F().herse]];
+  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:'🔒 ???'}</button>`).join('')+(F().scarab&&!F().won?`<button class="tab accuse" data-act="accuse">⚖️ Conclusions</button>`:'');
+  const room=$('#room'),R=ROOMS[S.room];
+  room.classList.toggle('tomb',S.room!=='camp');room.classList.toggle('dark',S.room==='chambre'&&!F().light);
+  const desc=S.room==='chambre'?(F().light?'La lumière rebondit de miroir en miroir jusqu’au disque d’albâtre, qui éclaire toute la chambre : plafond d’or, sarcophage ouvert, et sur le mur est, un long hymne peint.':'Votre lampe n’éclaire qu’un mètre devant vous. Le long des murs, des miroirs de bronze sur pivots, comme ceux des ouvriers antiques pour amener la lumière au fond des tombes.'):R.d;
+  room.innerHTML=`<h2>${R.n}</h2><p class="desc">${desc}</p><div class="grid">${OBJ.filter(o=>o.r===S.room&&(!o.show||o.show())).map(o=>{const L=o.lock&&o.lock();const nm=typeof o.n==='function'?o.n():o.n;
+    return `<button class="obj ${L?'locked':''}" data-act="obj" data-id="${o.id}">${L?'<span class="badge">🔒</span>':(!S.seen[o.id]?'<span class="badge new">NOUVEAU</span>':'')}${I[o.i]}<div class="lbl">${nm}</div></button>`}).join('')}</div>`;
+  const inv=[];if(S.seen.manuel)inv.push(['manuel','manuel','Manuel d’égyptien']);if(S.seen.plan)inv.push(['plan','plan','Plan de la tombe']);if(S.seen.coffre)inv.push(['eclat','eclat','Éclat noir']);if(S.seen.sacoche)inv.push(['calque','calque','Copie de l’hymne']);
+  const nm=(F().niches?1:0)+(F().naos?1:0);if(nm&&!F().herse)inv.push(['manivelle','manivelle',nm===2?'2 manivelles de bronze':'1 manivelle de bronze']);if(F().scarab)inv.push(['scarab','scarab','Scarabée de cœur']);
+  $('#inv').innerHTML=inv.length?inv.map(([id,ic,n])=>`<button data-act="obj" data-id="${id}">${I[ic]}<span>${n}</span></button>`).join('')+(F().scarab&&!F().won?`<button class="btn accuseBtn" data-act="accuse">⚖️ Présenter vos conclusions</button>`:''):'<span class="empty">Vos poches sont vides.</span>';
+  $('#team').innerHTML=`𓀀 ${esc(S.p1)}<br>𓀀 ${esc(S.p2)}`;
+  if(document.activeElement!==$('#notes'))$('#notes').value=S.notes||'';tick()}
+
+/* ---------- événements ---------- */
+const ACT={obj:t=>openObj(t.dataset.id),tab:t=>go(t.dataset.r),close:closeModal,hints:()=>hints(),accuse,
+ start:()=>{S.p1=($('#n1').value.trim()||'Archéologue 1');S.p2=($('#n2').value.trim()||'Archéologue 2');S.start=Date.now();save();ac();$('#intro').classList.add('hidden');render();setTimeout(()=>openObj('lettre'),400)},
+ restart:()=>modal(`<h3 class="mtitle">Recommencer ?</h3><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`),
+ restartYes:()=>{S=fresh();save();closeModal();$('#end').classList.add('hidden');$('#intro').classList.remove('hidden');$('#n1').value='';$('#n2').value='';render()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const fn=MA[t.dataset.act]||ACT[t.dataset.act];if(fn)fn(t,e)});
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{if(co&&co.on){const k=e.key.toLowerCase();if(k==='a'||k==='l'){e.preventDefault();if(!e.repeat)press(k);return}}
+  if($('#overlay').classList.contains('hidden'))return;if(e.key==='Escape'){closeModal();return}if(modalKey)modalKey(e)});
+$('#notes').addEventListener('input',e=>{S.notes=e.target.value;save()});
+if(S.start)$('#intro').classList.add('hidden');
+render();if(F().won)win();
+})();
+</script>
+</body>
+</html>
