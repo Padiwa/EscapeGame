@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Passager du Ville-de-Rio — Escape game à 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Special+Elite&family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#120f0d;--panel:#1c1815;--panel2:#25201b;--line:#3a3028;--gold:#c9a45c;--gold2:#e6c886;--cream:#f3e8d0;--ink:#2b2219;--muted:#9a8f80;--red:#b5483a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#2c2219 0%,#120f0d 65%) fixed;color:var(--cream);font-family:'EB Garamond',Georgia,serif;font-size:18px;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+/* header */
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(10,8,6,.75);backdrop-filter:blur(4px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-family:'Playfair Display';font-size:21px;color:var(--gold2)}
+.brand small{display:block;font-family:'EB Garamond';font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
+.spacer{flex:1}
+.timer{font-family:'Special Elite';font-size:28px;color:var(--gold2);padding:2px 14px;border:1px solid var(--gold);border-radius:4px;min-width:118px;text-align:center}
+.timer.low{color:#ff8a72;border-color:#ff8a72;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;border-radius:4px;transition:.15s}
+.btn:hover{background:var(--gold);color:#1a1410}
+.btn.solid{background:var(--gold);color:#1a1410;font-weight:600}
+.btn.solid:hover{background:var(--gold2)}
+.btn.ghost{border-color:#4a3f35;color:var(--muted)}
+.btn.ghost:hover{background:#2c251f;color:var(--cream)}
+.btn.big{font-size:20px;padding:12px 26px}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--muted)}
+/* layout */
+.layout{display:grid;grid-template-columns:1fr 290px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:9px 16px;border-radius:6px 6px 0 0;font-family:'Playfair Display'}
+.tab.on{color:var(--gold2);border-color:var(--gold);background:var(--panel2)}
+.tab.locked{opacity:.45}
+.tab.accuse{color:#ffb4a6;border-color:var(--red)}
+.room{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:24px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.room:before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,164,92,.15);border-radius:4px;pointer-events:none}
+.room h2{color:var(--gold2);margin:0 0 4px;font-size:30px}
+.room .desc{color:#c8bba6;font-style:italic;margin:0 0 20px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.obj{background:rgba(0,0,0,.25);border:1px solid #3d342b;border-radius:8px;padding:16px 10px 12px;text-align:center;color:var(--cream);transition:.18s;position:relative}
+.obj:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45);background:rgba(201,164,92,.06)}
+.obj svg{width:66px;height:66px;display:block;margin:0 auto 8px;color:var(--gold)}
+.obj .lbl{font-size:16px;line-height:1.2}
+.obj .badge{position:absolute;top:6px;right:8px;font-size:11px;font-family:'Special Elite';letter-spacing:.05em}
+.obj .badge.new{color:#1a1410;background:var(--gold2);padding:1px 6px;border-radius:3px}
+.obj.locked svg{color:#8b7a60}
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin:0 0 10px;color:var(--gold2);font-size:17px;letter-spacing:.03em}
+.inv{display:flex;flex-direction:column;gap:6px}
+.inv button{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid #3d342b;color:var(--cream);padding:6px 8px;border-radius:6px;text-align:left}
+.inv button:hover{border-color:var(--gold)}
+.inv svg{width:28px;height:28px;color:var(--gold);flex:none}
+.empty{color:var(--muted);font-style:italic;font-size:15px}
+textarea{width:100%;min-height:150px;background:#f3e8d0;color:var(--ink);border:none;border-radius:3px;padding:10px;font-family:'Caveat';font-size:21px;line-height:1.25;resize:vertical;background-image:repeating-linear-gradient(transparent 0 25px,#d8c7a3 25px 26px)}
+.tip{font-size:15px;color:var(--muted);font-style:italic}
+.accuseBtn{width:100%;margin-top:4px;border-color:var(--red)!important;color:#ffcabf!important}
+.accuseBtn:hover{background:var(--red)!important;color:#fff!important}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(5,4,3,.82);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--gold);border-radius:8px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:26px 28px;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+.modal.wide{max-width:960px}
+.xclose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:26px;line-height:1}
+.xclose:hover{color:var(--gold2)}
+.mtitle{margin:0 0 6px;color:var(--gold2);font-size:26px;padding-right:30px}
+.mdesc{color:#cdbfa8;font-style:italic;margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* paper */
+.paper{background:linear-gradient(170deg,#f8efdb,#eadbb8);color:var(--ink);padding:26px 30px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 70px rgba(130,90,30,.28);font-family:'Special Elite',monospace;font-size:17px;line-height:1.55;transform:rotate(-.5deg);margin:6px 0 10px}
+.paper.r2{transform:rotate(.6deg)}
+.paper h4{font-family:'Playfair Display';font-size:22px;margin:0 0 10px;text-align:center}
+.hand{font-family:'Caveat',cursive;font-size:27px;line-height:1.35}
+.hand.sm{font-size:24px}.hand.xs{font-size:21px}
+.right{text-align:right}.center{text-align:center}
+.lines p{margin:0}
+.typed p{margin:0 0 10px}
+.typed b{font-family:'EB Garamond';font-size:18px}
+.stamp{display:inline-block;border:2px solid #9b2b20;color:#9b2b20;padding:2px 10px;transform:rotate(-6deg);font-family:'Special Elite';letter-spacing:.1em}
+table.reg{width:100%;border-collapse:collapse;font-size:15px}
+table.reg td,table.reg th{border-bottom:1px dashed #a79470;padding:6px 4px;text-align:left;vertical-align:top}
+.prog{font-family:'EB Garamond';font-size:19px}
+.prog .t{display:inline-block;width:62px;font-family:'Special Elite';color:#7a2e1f}
+.prog p{margin:0 0 8px}
+/* locks */
+.wheels{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;background:#0f0c0a;border:1px solid #4a3f35;border-radius:8px;padding:4px}
+.wheel.cur{border-color:var(--gold2);box-shadow:0 0 12px rgba(230,200,134,.35)}
+.wheel button{background:none;border:none;color:var(--gold);font-size:18px;padding:4px 14px}
+.wheel button:hover{color:var(--gold2)}
+.wheel .ch{font-family:'Special Elite';font-size:38px;width:52px;text-align:center;color:var(--cream);background:linear-gradient(#2b241e,#46392c,#2b241e);border-radius:4px;padding:4px 0;cursor:pointer}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lockmsg{text-align:center;color:#ff9b88;min-height:24px;margin-top:8px}
+.hintline{text-align:center;color:var(--muted);font-size:15px;font-style:italic}
+/* piano */
+.staff{width:100%;height:auto;display:block}
+.pianoGrid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+@media(max-width:760px){.pianoGrid{grid-template-columns:1fr}}
+.keys{display:flex;justify-content:center;margin:18px auto 8px;background:#0b0907;padding:10px 10px 14px;border-radius:6px;border-top:6px solid #3b2a1c;max-width:560px}
+.key{flex:1;height:150px;background:linear-gradient(#fffdf6,#e9e1cf);border:1px solid #333;border-radius:0 0 6px 6px;margin:0 1px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#3a2d20;font-family:'EB Garamond';font-size:17px;transition:background .08s}
+.key:active,.key.hit{background:linear-gradient(#e6c886,#c9a45c)}
+.played{text-align:center;font-family:'Special Elite';color:var(--gold2);min-height:26px;letter-spacing:.05em}
+/* torn letter */
+.strips{display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto}
+.strip{background:linear-gradient(170deg,#f8efdb,#e8d8b4);color:var(--ink);font-family:'Caveat';font-size:24px;line-height:1.3;padding:16px 26px;cursor:pointer;transition:.15s;box-shadow:0 6px 14px rgba(0,0,0,.5);clip-path:polygon(0 6px,4% 0,9% 5px,15% 1px,22% 6px,30% 2px,37% 5px,45% 0,52% 6px,60% 1px,68% 5px,75% 0,83% 6px,90% 2px,96% 5px,100% 0,100% calc(100% - 5px),95% 100%,89% calc(100% - 6px),82% calc(100% - 1px),74% calc(100% - 6px),66% 100%,58% calc(100% - 5px),50% calc(100% - 1px),42% calc(100% - 6px),34% 100%,26% calc(100% - 5px),18% calc(100% - 1px),10% calc(100% - 6px),4% 100%,0 calc(100% - 4px))}
+.strip p{margin:0}
+.strip.sel{outline:3px solid var(--gold2);filter:brightness(1.08) drop-shadow(0 0 8px #e6c886)}
+.strip.done{cursor:default;margin-top:-4px}
+/* globe */
+.globewrap{display:flex;justify-content:center}
+.globewrap svg{width:min(340px,80vw);height:auto}
+.hs{fill:rgba(230,200,134,0);stroke:transparent;cursor:pointer;transition:.15s}
+.hs:hover{fill:rgba(230,200,134,.25);stroke:#e6c886;stroke-dasharray:4 3}
+/* coop */
+.coop{display:flex;align-items:center;gap:16px;margin:22px 0}
+.latch{width:130px;height:130px;border:2px solid var(--gold);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:none;background:#0f0c0a;transition:.1s;cursor:pointer}
+.latch b{font-family:'Special Elite';font-size:46px;color:var(--gold2)}
+.latch span{font-size:14px;color:var(--muted);text-align:center;padding:0 6px}
+.latch.on{background:var(--gold);transform:scale(.95)}
+.latch.on b,.latch.on span{color:#1a1410}
+.cbar{flex:1;height:18px;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:#0f0c0a}
+#cfill{height:100%;width:0;background:linear-gradient(90deg,#c9a45c,#fff1c8)}
+/* loupe */
+.micro{font-size:4px;filter:blur(.6px);color:#5a4a36;letter-spacing:0;line-height:1;user-select:none}
+.lens{margin:12px auto 0;width:260px;height:260px;border-radius:50%;border:10px solid #2b2219;box-shadow:0 0 0 3px #c9a45c,inset 0 0 30px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.6);background:#f4ead2;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:'Caveat';font-size:23px;color:var(--ink);line-height:1.2}
+.cipher{font-family:'Special Elite';font-size:30px;letter-spacing:.18em;text-align:center;margin:14px 0;color:#1d1610}
+.abc{font-family:'Special Elite';font-size:14px;letter-spacing:.32em;text-align:center;border-top:1px solid #a79470;padding-top:8px;color:#5a4a36;word-break:break-all}
+/* accusation */
+.q{margin:0 0 18px}
+.q h4{margin:0 0 8px;font-family:'Playfair Display';color:var(--gold2);font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #4a3f35;border-radius:6px;padding:10px;cursor:pointer;background:rgba(0,0,0,.2);font-size:16px}
+.opt:hover{border-color:var(--gold)}
+.opt input{accent-color:#c9a45c;margin-top:4px}
+.opt:has(input:checked){border-color:var(--gold2);background:rgba(201,164,92,.12)}
+/* intro / end */
+.screen{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at center,#2c2219 0%,#0b0907 75%);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+.screenInner{max-width:760px;width:100%;text-align:center}
+.deco{color:var(--gold);letter-spacing:.5em;font-size:14px}
+.screen h1{font-size:clamp(34px,6vw,58px);color:var(--gold2);margin:8px 0 2px;line-height:1.05}
+.screen .sub{font-family:'Special Elite';color:var(--muted);letter-spacing:.1em;margin-bottom:24px}
+.story{text-align:left}
+.rules{text-align:left;border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:rgba(0,0,0,.3);margin:18px 0;font-size:17px}
+.rules li{margin:4px 0}
+.names{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.names input{background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:10px 14px;border-radius:4px;font:inherit;width:230px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f0c0a;border:1px solid var(--gold);color:var(--cream);padding:12px 20px;border-radius:6px;opacity:0;transition:.3s;z-index:40;max-width:min(560px,92vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.stat{border:1px solid var(--gold);border-radius:8px;padding:10px 20px;min-width:150px}
+.stat b{display:block;font-family:'Special Elite';font-size:28px;color:var(--gold2)}
+.hintbox{border-left:3px solid var(--gold);padding:8px 14px;margin:10px 0;background:rgba(201,164,92,.07)}
+@keyframes glowIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.diamondWrap svg{width:200px;height:auto;animation:glowIn 1s ease-out;filter:drop-shadow(0 0 25px rgba(120,170,255,.7))}
+
+:root{--gold:#c8b07a;--gold2:#ead8a6}
+body{background:linear-gradient(180deg,#0b1424 0%,#13233a 55%,#0a121e 100%) fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 72% 9%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 85% 32%,#fff7 50%,transparent),radial-gradient(1px 1px at 33% 6%,#fff5 50%,transparent),radial-gradient(1px 1px at 55% 22%,#fff6 50%,transparent)}
+.room{background:linear-gradient(180deg,#24262a,#17191c)}
+.typed2{font-family:'Special Elite';font-size:17px;line-height:1.9}
+.dE{position:relative;top:2px;display:inline-block}
+.fA{opacity:.3}
+.uR{position:relative;top:-3px;display:inline-block}
+.bO{font-weight:900;text-shadow:0 0 1px #000,0 0 1px #000}
+.codebook td:first-child{font-family:'Special Elite';letter-spacing:.15em;width:90px}
+.gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.gauge{background:#121418;border:1px solid #4a4438;border-radius:8px;padding:8px;text-align:center}
+.gauge svg{width:110px;height:110px}
+.gauge .ct{font-family:'Special Elite';font-size:20px;color:var(--gold2)}
+.gauge .u{font-size:13px;color:var(--muted)}
+.gauge button{margin-top:6px;font-size:14px;padding:5px 10px}
+.instr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.instr svg{width:100%;display:block;background:#0c0f14;border:2px solid #4a4438;border-radius:8px}
+.ctrls{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+.ctrls .grp{display:flex;gap:6px;align-items:center}
+.ctrls button{min-width:64px;height:52px;border-radius:8px;border:1px solid var(--gold);background:#121418;color:var(--gold2);font-family:'Special Elite';font-size:15px;touch-action:none;user-select:none}
+.ctrls button.on{background:var(--gold);color:#121418}
+.ctrls .nm{font-size:14px;color:var(--muted);padding:0 6px}
+.sect{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Le Passager du Ville-de-Rio<small>Dirigeable Marseille → Rio · nuit du 21 au 22 mars 1935</small></div>
+  <div class="spacer"></div>
+  <div class="timer" id="timer">45:00</div>
+  <button class="btn" data-act="hints">💡 Indice</button>
+  <button class="btn ghost" data-act="restart">↺</button>
+</header>
+
+<div class="layout">
+  <main><div class="tabs" id="tabs"></div><section class="room" id="room"></section></main>
+  <aside class="side">
+    <div class="card"><h3>Les enquêteurs</h3><div id="team" style="font-size:17px"></div><p class="tip" style="margin:8px 0 0">Plusieurs pistes avancent en parallèle : répartissez-vous les documents, puis mettez en commun.</p></div>
+    <div class="card"><h3>Inventaire</h3><div class="inv" id="inv"></div></div>
+    <div class="card"><h3>Carnet de notes</h3><textarea id="notes" placeholder="Heures, poids, soupçons…"></textarea></div>
+  </aside>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal"><button class="xclose" data-act="close" aria-label="Fermer">×</button><div id="mbody"></div></div></div>
+
+<div class="screen" id="intro" style="background:radial-gradient(ellipse at center,#13233a 0%,#04070c 75%)">
+  <div class="screenInner">
+    <div class="deco">✦ ◆ ✦</div>
+    <h1>Le Passager du<br>Ville-de-Rio</h1>
+    <div class="sub">DIRIGEABLE VILLE-DE-RIO · AU-DESSUS DE L’ATLANTIQUE · 22 MARS 1935 · 02H40</div>
+    <div class="paper story"><p style="margin-top:0">À 02h25, le steward a trouvé la cabine 7 vide, le hublot grand ouvert, avec un mot d’adieu sur la couchette. Son occupant, le banquier <b>Henri Desmarest</b>, a disparu.</p>
+    <p>Tombé ? Poussé ? À 600 mètres au-dessus de l’océan, la réponse paraît évidente. Le commandant Verdier doit décider avant <b>03h25</b> s’il fait demi-tour pour fouiller la mer, au risque de manquer de carburant.</p>
+    <p style="margin-bottom:0">Il vous confie l’enquête. Vous avez <b>45 minutes</b> pour découvrir ce qui est vraiment arrivé à Henri Desmarest.</p></div>
+    <ul class="rules">
+      <li>🕵️ Coopératif, <b>2 joueurs, un seul écran</b>. Niveau : <b>difficile</b>.</li>
+      <li>🧩 Plusieurs pistes en parallèle, des documents qui servent plusieurs fois, et des fausses pistes.</li>
+      <li>⛈️ Une épreuve finale où <b>chacun tient une commande du dirigeable</b> pendant l’orage.</li>
+      <li>✏️ Papier, crayon… et calculatrice autorisée.</li>
+    </ul>
+    <div class="names"><input id="n1" maxlength="18" placeholder="Enquêteur·rice n°1"><input id="n2" maxlength="18" placeholder="Enquêteur·rice n°2"></div>
+    <button class="btn solid big" data-act="start">Ouvrir l’enquête</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="end" style="background:radial-gradient(ellipse at center,#13233a 0%,#04070c 75%)"><div class="screenInner" id="endInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const TOTAL=45*60,KEY='villederio_v1';
+const $=s=>document.querySelector(s);
+function fresh(){return {p1:'',p2:'',start:0,penalty:0,flags:{},hints:{},hintsUsed:0,room:'salon',notes:'',seen:{},end:0,wrong:0}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||fresh();
+const F=()=>S.flags;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function H(s){let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)+s.charCodeAt(i))>>>0;return h.toString(36)}
+
+/* audio */
+let AC=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,dur=1,type='sine',vol=.2,when=0){const c=ac();if(!c)return;const t=c.currentTime+when;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur)}
+function sfx(k){if(k==='ok')[523,659,784].forEach((f,i)=>tone(f,.5,'sine',.16,i*.09));else if(k==='bad'){tone(110,.35,'square',.07);tone(98,.4,'square',.05,.08)}else if(k==='win')[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.9,'sine',.15,i*.13));else if(k==='click')tone(1800,.04,'square',.04);else if(k==='clack')tone(320,.12,'square',.08)}
+
+/* utils */
+let toastT;
+function toast(m,ms=4500){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function remaining(){if(!S.start)return TOTAL;const now=S.end||Date.now();return Math.round(TOTAL-(now-S.start)/1000-S.penalty)}
+function fmt(s){const n=s<0;s=Math.abs(s);return (n?'−':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function pen(sec){S.penalty+=sec;save();tick()}
+function tick(){const r=remaining();const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<300&&!S.end);
+  if(S.start&&!S.end&&r<=0&&!F().timeup){F().timeup=true;save();toast('🕞 03h25 : le commandant doit trancher… Temps écoulé ! Vous pouvez finir l’enquête hors chrono.',7000)}}
+setInterval(tick,500);
+
+/* modal */
+let MA={},modalKey=null,onCloseCb=null;
+function modal(html,o={}){MA={};modalKey=null;onCloseCb=o.onClose||null;$('#mbody').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0}
+function closeModal(){$('#overlay').classList.add('hidden');MA={};modalKey=null;if(onCloseCb){const c=onCloseCb;onCloseCb=null;c()}}
+function doc(title,html,desc,wide){modal(`<h3 class="mtitle">${title}</h3>${desc?`<p class="mdesc">${desc}</p>`:''}${html}`,{wide})}
+
+
+
+/* icons */
+const sv=b=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">${b}</svg>`;
+const I={
+letter:sv(`<rect x="8" y="16" width="48" height="34" rx="2"/><path d="M8 18l24 18 24-18"/><circle cx="32" cy="38" r="6" fill="#2b4a8b" stroke="#2b4a8b"/>`),
+route:sv(`<rect x="8" y="10" width="48" height="44" rx="2"/><path d="M14 18q14 10 18 22t16 8" stroke-dasharray="3 3"/><path d="M8 34h48" stroke="#c0392b" stroke-opacity=".7"/><circle cx="26" cy="28" r="3" fill="currentColor"/>`),
+list:sv(`<rect x="14" y="8" width="36" height="48" rx="2"/><path d="M22 18h20M22 27h20M22 36h20M22 45h12"/>`),
+plan:sv(`<ellipse cx="32" cy="26" rx="26" ry="10"/><path d="M14 26h36M22 18v16M32 16v20M42 18v16" stroke-opacity=".5"/><path d="M26 36h12v6H26z"/>`),
+book:sv(`<path d="M32 16c-6-4-16-5-22-3v38c6-2 16-1 22 3 6-4 16-5 22-3V13c-6-2-16-1-22 3z"/><path d="M32 16v38"/><path d="M14 24h12M14 30h10M38 24h12M38 30h10" stroke-opacity=".6"/>`),
+typewriter:sv(`<rect x="8" y="30" width="48" height="20" rx="3"/><path d="M14 30l4-10h28l4 10"/><path d="M20 20v-8h24v8"/><path d="M14 38h4M22 38h4M30 38h4M38 38h4M46 38h4M18 44h28" stroke-width="2.5"/>`),
+door:sv(`<path d="M16 58V12h32v46z"/><path d="M10 58h44"/><circle cx="32" cy="26" r="7"/><circle cx="42" cy="40" r="2.5"/>`),
+cabin:sv(`<rect x="8" y="14" width="48" height="40" rx="3"/><circle cx="44" cy="28" r="7"/><path d="M12 42h26v8H12z"/>`),
+note:sv(`<path d="M12 18l36-6 4 30-36 8z"/><path d="M18 26l24-4M19 32l22-3M20 38l14-2" stroke-opacity=".7"/>`),
+carnet:sv(`<rect x="14" y="8" width="36" height="48" rx="3"/><path d="M20 8v48"/><path d="M26 20h16M26 26h14M26 32h16"/>`),
+valise:sv(`<rect x="8" y="22" width="48" height="30" rx="3"/><path d="M24 22v-6h16v6"/><path d="M18 22v30M46 22v30"/><rect x="28" y="30" width="8" height="8" rx="1" fill="currentColor" fill-opacity=".3"/>`),
+iou:sv(`<rect x="10" y="16" width="44" height="30" rx="2"/><path d="M16 26h20M16 32h14"/><path d="M40 36c3-6 6 4 10-2" />`),
+log:sv(`<path d="M12 10h34a6 6 0 016 6v38H18a6 6 0 01-6-6z"/><path d="M12 48a6 6 0 016-6h34"/><path d="M22 20h22M22 26h22M22 32h14"/>`),
+radio:sv(`<rect x="8" y="22" width="48" height="30" rx="4"/><circle cx="22" cy="37" r="8"/><path d="M36 30h14M36 36h14M36 42h10"/><path d="M40 22L52 8"/>`),
+stations:sv(`<path d="M32 8v48M24 56h16"/><path d="M22 20q10-8 20 0M16 14q16-12 32 0" /><circle cx="32" cy="22" r="3" fill="currentColor"/>`),
+register:sv(`<rect x="10" y="20" width="44" height="24" rx="3"/><path d="M18 20v-6h28v6"/><path d="M18 30h4M26 30h10M40 30h4" stroke-width="3"/>`),
+press:sv(`<rect x="8" y="12" width="48" height="40" rx="2"/><path d="M14 20h36" stroke-width="3"/><path d="M14 28h16M14 34h16M14 40h16"/><rect x="34" y="28" width="16" height="16"/>`),
+search:sv(`<circle cx="26" cy="26" r="14"/><path d="M36 36l16 16" stroke-width="6" stroke-linecap="round"/>`),
+hooks:sv(`<path d="M8 10h48"/><path d="M18 10v8M32 10v8M46 10v8"/><circle cx="18" cy="24" r="6"/><circle cx="32" cy="24" r="6"/><circle cx="46" cy="24" r="6"/><rect x="12" y="34" width="12" height="18"/><rect x="26" y="34" width="12" height="18"/><rect x="40" y="34" width="12" height="18"/>`),
+card:sv(`<rect x="8" y="16" width="48" height="32" rx="3"/><path d="M14 26h36M14 32h28M14 38h20"/>`),
+statement:sv(`<path d="M16 8h24l10 10v38H16z"/><path d="M40 8v10h10M22 26h22M22 33h22M22 40h14"/>`),
+storm:sv(`<path d="M14 30a10 10 0 0110-10 14 14 0 0126 4 8 8 0 01-2 16H18a8 8 0 01-4-10z"/><path d="M30 40l-6 10h8l-6 10" stroke="#f1c40f"/>`),
+man:sv(`<circle cx="32" cy="18" r="8"/><path d="M14 56c2-14 8-22 18-22s16 8 18 22"/>`)
+};
+
+/* ---------- typewriters ---------- */
+const MACH={und:{n:'Underwood du salon',f:c=>c==='e'?`<span class="dE">e</span>`:c},rem:{n:'Remington de la cabine radio',f:c=>c==='a'?`<span class="fA">a</span>`:c},jap:{n:'Japy du bureau du commissaire',f:c=>c==='r'?`<span class="uR">r</span>`:c==='o'?`<span class="bO">o</span>`:c}};
+const tw=(m,t)=>esc(t).split('').map(MACH[m].f).join('');
+const PANG='Portez ce vieux whisky au juge blond qui fume sur son aérostat.';
+function sample(m,where){return doc('Feuille d’essai — '+MACH[m].n,`<div class="paper typed2">${tw(m,PANG)}<br>${tw(m,'Essai du 21 mars. Ruban neuf, rouleau propre.')}</div>`,where)}
+
+/* ---------- documents ---------- */
+const D={
+cdt:()=>doc('Mot du commandant',`<div class="paper hand sm"><p style="margin:0">Messieurs-dames,</p><p>Je reste au poste de commandement. Cette nuit, selon la tradition de bord, le code de la porte des cabines est l’<u>heure prévue du passage de l’Équateur</u>, celle où l’on sablera le champagne. L’officier de quart l’a calculée sur la carte de route, au mur du salon… mais il a encore oublié de l’écrire.</p><p>Je dois savoir avant 03h25 si cet homme est en mer.</p><p class="right" style="margin:0">L. Verdier, commandant</p></div>`,'Remis par le steward.'),
+route:()=>doc('Carte de route — affichée pour les passagers',`<div class="paper typed"><h4>Ville-de-Rio — 22 mars, 00h00</h4><p>Position : <b>2°40' N</b> — 34°10' W.</p><p>Cap : plein sud, vers Recife.</p><p>Vitesse propre du dirigeable : <b>110 km/h</b>.</p><p>Vent : du sud, de face, <b>20 km/h</b>.</p><p style="margin:0;font-size:14px"><i>Pour mémoire : 1 degré de latitude = 60 minutes d’arc = 111 km.</i></p></div><p class="hand xs center" style="margin:8px 0 0">« Passage de la ligne : champagne pour tous ! » — l’heure a été laissée en blanc.</p>`,'Encadrée près du grand hublot du salon.'),
+manifeste:()=>doc('Manifeste des passagers',`<div class="paper typed" style="font-size:15px"><h4>Pesée à l’embarquement — Marseille, 17 mars</h4><table class="reg"><tr><th>Cab.</th><th>Passager</th><th>Poids</th></tr>
+<tr><td>4</td><td>Comtesse Irina Volkova</td><td>61 kg</td></tr><tr><td>5</td><td>M. Achille Pons, journaliste</td><td>70 kg</td></tr><tr><td>7</td><td>M. Henri Desmarest, banquier</td><td>78 kg</td></tr><tr><td>8</td><td>M. et Mme Albuquerque</td><td>84 kg / 66 kg</td></tr></table>
+<p style="font-size:13px;margin:8px 0 0"><i>À bord d’un dirigeable, chaque kilo compte : passagers et bagages sont pesés.</i></p></div>`,'Tenu par le commissaire de bord, oublié sur le piano.',true),
+plan:()=>{const S0=[['A','Poste de commandement',20],['B','Salon et salle à manger',70],['C','Cabines passagers',92],['D','Cuisine',120],['E','Quartiers de l’équipage',150],['F','Soute postale',196],['G','Soute à bagages',220]];
+  let o=`<svg viewBox="0 0 600 220" style="width:100%;background:#eae2cc"><path d="M30 90 Q60 40 300 38 Q540 40 580 90 Q540 140 300 142 Q60 140 30 90Z" fill="#d8ceb4" stroke="#2b2219" stroke-width="2"/><path d="M570 60l20-20v100l-20-20" fill="#c8bea4" stroke="#2b2219"/>`;
+  S0.forEach(([k,n,d])=>{const x=30+d*2.3;o+=`<line x1="${x}" y1="140" x2="${x}" y2="170" stroke="#7a2e1f"/><circle cx="${x}" cy="128" r="9" fill="#2b2219"/><text x="${x}" y="132" text-anchor="middle" font-family="Special Elite" font-size="11" fill="#eae2cc">${k}</text><text x="${x}" y="184" text-anchor="middle" font-family="Special Elite" font-size="11" fill="#7a2e1f">${d} m</text>`});
+  o+=`<text x="30" y="210" font-family="EB Garamond" font-size="13" fill="#2b2219">Distances mesurées depuis le nez du dirigeable (longueur : 245 m)</text></svg>`;
+  doc('Plan du dirigeable',`<div class="paper" style="padding:10px">${o}<table class="reg" style="font-size:14px;margin-top:8px">${S0.map(([k,n,d])=>`<tr><td><b>${k}</b></td><td>${n}</td><td>${d} m</td></tr>`).join('')}</table></div>`,'Gravé sur une plaque de laiton, à l’entrée du salon.',true)},
+codebook:()=>doc('Code télégraphique commercial — extrait',`<div class="paper typed" style="font-size:15px"><h4>Code ABC international, 5e édition</h4><p style="font-size:13px;margin:0 0 6px"><i>Chaque mot de cinq lettres remplace une phrase ou un nombre : les télégrammes coûtent moins cher… et restent discrets.</i></p><table class="reg codebook">
+${[['ARVEL','Arrivée retardée'],['BEXOL','Huit'],['BEXUL','Sept'],['DORIM','Annulez tout'],['KESIP','Passeport remis à l’arrivée'],['KESOP','Passeport refusé'],['MURAN','Paiement confirmé'],['MURIN','Paiement en attente'],['ODRAN','Trois'],['ODRIN','Deux'],['PILOM','Zéro'],['PILUM','Un'],['TOVAL','Colis perdu'],['VOLTA','Tout est prêt'],['VOLTI','Rien n’est prêt']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>`,'Dans la petite bibliothèque du salon.',true),
+und:()=>sample('und','Sur la machine à écrire du salon, à la disposition des passagers.'),
+declarations:()=>doc('Premières déclarations',`<div class="paper typed" style="font-size:15px">
+<p><b>Comtesse Volkova :</b> « Desmarest me devait 200 000 francs au poker. Mort, il ne me rembourse plus rien : je n’avais aucun intérêt à le pousser ! J’ai joué aux cartes au salon jusqu’à 02h30. »</p>
+<p><b>Émile Roux, navigateur :</b> « Il fumait dans sa cabine, dans un dirigeable gonflé à l’hydrogène ! Je lui ai dit que je le jetterais par-dessus bord. C’était une façon de parler. J’étais de quart toute la nuit. »</p>
+<p><b>Achille Pons, journaliste :</b> « Je suis Desmarest depuis Marseille. Sa banque vient de sauter et la police le cherche. Un homme comme lui ne se jette pas à l’eau : il disparaît. »</p>
+<p style="margin:0"><b>Rodolphe Bassot, commissaire de bord :</b> « Ce pauvre homme était désespéré. Il m’a confié hier soir qu’il ne voyait plus d’issue. Je n’ai rien entendu cette nuit, je dormais dans mon bureau. »</p></div>`,'Recueillies par le commandant à 02h30.',true),
+adieu:()=>doc('Mot d’adieu',`<div class="paper typed2" style="text-align:center">${tw('jap','Je n’ai plus la force de porter mon nom. Pardonnez-moi tous.')}<br>${tw('jap','Henri Desmarest')}</div><p class="hintline">Tapé à la machine. Même la signature.</p>`,'Sur la couchette de la cabine 7.'),
+cabine:()=>doc('Cabine 7',`<div class="paper typed"><p>Le hublot est grand ouvert sur la nuit. La couchette n’est pas défaite. Les chaussures de Desmarest sont alignées dessous.</p><p>Dans le cendrier, trois mégots de cigare… dans un dirigeable à hydrogène.</p><p style="margin:0">Le hublot fait 32 cm de diamètre.</p></div>`),
+carnetD:()=>doc('Carnet de Desmarest',`<div class="paper hand sm"><p style="margin:0">17 mars — Embarqué. Personne ne m’a reconnu.</p><p style="margin:0">Valise : PILOM · BEXUL · ODRAN · PILOM</p><p style="margin:0">B. sait ce qu’il a à faire. Rio, nouvelle vie.</p></div>`,'Dans la poche intérieure de son veston.'),
+iou:()=>doc('Reconnaissance de dette',`<div class="paper hand sm r2"><p style="margin:0">Je soussigné Henri Desmarest reconnais devoir à la comtesse Irina Volkova la somme de 200 000 francs, perdue au poker.</p><p class="right" style="margin:0">À bord, le 20 mars. H. D.</p></div>`,'Sur la tablette de la cabine 7.'),
+coupure:()=>doc('Coupure de presse',`<div class="paper typed center"><h4>LE PETIT PARISIEN — 18 mars 1935</h4><p style="margin:0">KRACH DE LA BANQUE DESMAREST : 4 000 ÉPARGNANTS RUINÉS.<br>Un mandat d’arrêt est lancé contre le banquier, introuvable depuis hier.</p></div>`,'Dans la valise de Desmarest.'),
+offlog:()=>doc('Journal de l’officier de quart',`<div class="paper typed" style="font-size:15px"><h4>Quart 00h–04h — É. Roux</h4><table class="reg">
+<tr><td>00h00</td><td>Position affichée au salon. Veille radio de nuit sur <b>Recife-Radio</b>.</td></tr>
+<tr><td>02h05</td><td>Assiette nulle. Masse totale stable.</td></tr>
+<tr><td>02h10</td><td>Alourdissement de l’arrière : le moment de tangage augmente de <b>8 112 kg·m</b>. Corrigé au gouvernail de profondeur. <b>Aucune variation de la masse totale</b> : altitude stable, ni lest ni hydrogène lâché.</td></tr>
+<tr><td>02h25</td><td>Le steward signale la cabine 7 vide, hublot ouvert.</td></tr></table>
+<p style="font-size:13px;margin:8px 0 0"><i>Moment de tangage = masse × déplacement vers l’arrière (en mètres).</i></p></div>`,'Recopié par le commandant pour vous.',true),
+manuel:()=>doc('Manuel de l’officier — extrait',`<div class="paper typed"><p>« Toute perte de masse soudaine allège le dirigeable, qui se met aussitôt à monter. Un homme de 75 kg qui quitterait le bord ferait gagner plusieurs dizaines de mètres en quelques secondes. L’officier de quart devrait alors lâcher de l’hydrogène pour rester à son altitude. »</p></div>`,'Sur l’étagère de la coursive des officiers.'),
+stations:()=>doc('Stations côtières — veille de nuit',`<div class="paper typed"><h4>Stations radio de l’Atlantique Sud</h4><table class="reg"><tr><th>Station</th><th>Longueur d’onde</th></tr><tr><td>Dakar-Radio</td><td>600 m</td></tr><tr><td>Recife-Radio</td><td>375 m</td></tr><tr><td>Fernando de Noronha</td><td>500 m</td></tr></table>
+<p style="font-size:14px;margin:8px 0 0">Rappel : fréquence (en kilocycles) = 300 000 ÷ longueur d’onde (en mètres).</p><p class="hand xs" style="margin:6px 0 0">Porte de la cabine radio : le code est la fréquence de veille de la nuit, en kilocycles. — L’opérateur</p></div>`,'Punaisé sur la porte de la cabine radio.'),
+rem:()=>sample('rem','Sur la machine de l’opérateur radio.'),
+telegrammes:()=>doc('Registre des radiotélégrammes',`<div class="paper typed" style="font-size:15px"><table class="reg"><tr><th>Heure</th><th>De / Pour</th><th>Texte</th></tr>
+<tr><td>21 mars 18h10</td><td>Marseille → Commandant</td><td>MÉTÉO : ORAGES PROBABLES SUR L’ÉQUATEUR CETTE NUIT</td></tr>
+<tr><td>21 mars 23h40</td><td>Rio, M. Teixeira → <b>R. Bassot</b>, à bord</td><td><b>VOLTA KESIP MURAN</b></td></tr>
+<tr><td>22 mars 01h15</td><td>Paris, rédaction → A. Pons, à bord</td><td>CONTINUEZ FILATURE STOP ENVOYEZ PAPIER DÈS ESCALE</td></tr></table></div>`,'Dans la cabine radio.',true),
+jap:()=>sample('jap','Sur le bureau du commissaire de bord.'),
+bassotOffice:()=>doc('Bureau du commissaire',`<div class="paper typed"><p>Un bureau étroit, encombré de registres et de bordereaux postaux. La couchette pliante est relevée… et intacte : on n’y a pas dormi cette nuit.</p><p style="margin:0">Dans la corbeille : un ruban de machine à écrire usagé et un trousseau étiqueté « Soute postale (F) ».</p></div>`),
+postal:()=>doc('Registre postal',`<div class="paper typed"><h4>Conteneurs de la soute postale (F)</h4><table class="reg"><tr><th>Conteneur</th><th>Contenu</th><th>Poids déclaré</th></tr>
+<tr><td>S1</td><td>Courrier ordinaire</td><td>120 kg</td></tr><tr><td>S2</td><td>Courrier ordinaire</td><td>95 kg</td></tr><tr><td>S3</td><td>Colis</td><td>140 kg</td></tr><tr><td>S4</td><td>Valises diplomatiques</td><td>60 kg</td></tr><tr><td>S5</td><td>Colis</td><td>110 kg</td></tr><tr><td>S6</td><td>Imprimés</td><td>85 kg</td></tr></table><p class="right" style="margin:0">Visa : R. Bassot</p></div>`,'Accroché à l’entrée de la soute.',true),
+akron:()=>doc('Plaque des pesons',`<div class="paper typed center"><p style="margin:0">Pesons à ressort — certains fabriqués à Marseille (kilogrammes), d’autres à Akron, Ohio (<b>livres</b>, lb).</p><p style="margin:6px 0 0;font-size:20px">1 lb = 0,4536 kg</p></div>`,'Rivetée à la poutrelle de la soute.')
+};
+
+/* ---------- locks (hashed) ---------- */
+const DIG='0123456789';
+function lock(o){const cs=o.cs,v=Array(o.len).fill(0);let cur=0;
+  modal(`<h3 class="mtitle">${o.title}</h3><p class="mdesc">${o.desc}</p><div id="wheels" class="wheels"></div><p class="hintline">Flèches ▲▼ ou clavier, puis Entrée.</p><div class="row"><button class="btn solid" data-act="tryit">Essayer</button></div><div id="lockmsg" class="lockmsg"></div>`);
+  const draw=()=>{$('#wheels').innerHTML=v.map((x,i)=>`<div class="wheel ${i===cur?'cur':''}"><button data-act="up" data-i="${i}">▲</button><div class="ch" data-act="sel" data-i="${i}">${cs[x]}</div><button data-act="dn" data-i="${i}">▼</button></div>`).join('')};
+  const check=()=>{if(H(v.map(x=>cs[x]).join(''))===o.h){sfx('ok');closeModal();o.ok()}else{sfx('bad');const w=$('#wheels');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');$('#lockmsg').textContent='Le mécanisme résiste.'}};
+  MA.up=t=>{const i=+t.dataset.i;v[i]=(v[i]+1)%cs.length;cur=i;draw()};MA.dn=t=>{const i=+t.dataset.i;v[i]=(v[i]-1+cs.length)%cs.length;cur=i;draw()};MA.sel=t=>{cur=+t.dataset.i;draw()};MA.tryit=check;
+  modalKey=e=>{const k=e.key.length===1?e.key.toUpperCase():e.key;const ix=cs.indexOf(k);
+    if(k.length===1&&ix>=0){v[cur]=ix;cur=Math.min(cur+1,o.len-1);draw();e.preventDefault()}else if(k==='Backspace'||k==='ArrowLeft'){cur=Math.max(0,cur-1);draw();e.preventDefault()}
+    else if(k==='ArrowRight'){cur=Math.min(o.len-1,cur+1);draw()}else if(k==='ArrowUp'){v[cur]=(v[cur]+1)%cs.length;draw();e.preventDefault()}else if(k==='ArrowDown'){v[cur]=(v[cur]-1+cs.length)%cs.length;draw();e.preventDefault()}else if(k==='Enter')check()};
+  draw()}
+
+/* ---------- fouille (mid-game deduction) ---------- */
+const SECT=[['D','Cuisine (120 m)'],['E','Quartiers de l’équipage (150 m)'],['F','Soute postale (196 m)'],['G','Soute à bagages (220 m)'],['MER','Aucune : il est tombé à la mer']];
+function fouille(){
+  if(F().fouille)return doc('Rapport au commandant','<p>Le commandant a fait ouvrir la soute postale (F).</p>');
+  modal(`<h3 class="mtitle">Rapport au commandant</h3><p class="mdesc">« Je ne peux faire desceller qu’<b>une seule</b> section sans retarder tout l’équipage. Ou bien je fais demi-tour pour fouiller la mer. Que décidez-vous ? »</p>
+  <div class="sect">${SECT.map(([k,n])=>`<label class="opt"><input type="radio" name="sec" value="${k}"><span>${n}</span></label>`).join('')}</div>
+  <div class="row"><button class="btn solid" data-act="ask">Transmettre au commandant</button></div><div class="lockmsg" id="fmsg"></div>`);
+  MA.ask=()=>{const c=document.querySelector('input[name=sec]:checked');if(!c){$('#fmsg').textContent='Choisissez une réponse.';return}
+    if(H(c.value)==='3t2j'){F().fouille=true;save();sfx('ok');closeModal();render();toast('📯 Le commandant fait desceller la <b>soute postale</b>. Il vous attend à l’arrière.',6000);return}
+    sfx('bad');pen(120);$('#fmsg').textContent=c.value==='MER'?'« Le dirigeable n’a pas bougé d’un mètre à 02h10. Vous en êtes sûrs ? » Le commandant refuse de faire demi-tour sur une impression. (−2 min)':'La section est descellée et fouillée de fond en comble : rien. L’équipage grogne. (−2 min)'}}
+
+/* ---------- pesons ---------- */
+const GA=[['S1',120,'kg'],['S2',210,'lb'],['S3',140,'kg'],['S4',304,'lb'],['S5',110,'kg'],['S6',187,'lb']];
+function gaugeSVG(v,u){const max=u==='kg'?200:400,a=-120+240*v/max;let o=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#f2ead2" stroke="#c8b07a" stroke-width="4"/>`;
+  for(let i=0;i<=10;i++){const t=(-120+24*i)*Math.PI/180;o+=`<line x1="${60+42*Math.sin(t)}" y1="${60-42*Math.cos(t)}" x2="${60+50*Math.sin(t)}" y2="${60-50*Math.cos(t)}" stroke="#2b2219" stroke-width="${i%5?1:2}"/>`;if(i%5===0)o+=`<text x="${60+32*Math.sin(t)}" y="${60-32*Math.cos(t)+4}" text-anchor="middle" font-size="10" font-family="Special Elite">${max*i/10}</text>`}
+  return o+`<line x1="60" y1="60" x2="${60+40*Math.sin(a*Math.PI/180)}" y2="${60-40*Math.cos(a*Math.PI/180)}" stroke="#c0392b" stroke-width="3"/><circle cx="60" cy="60" r="4" fill="#2b2219"/><text x="60" y="96" text-anchor="middle" font-size="12" font-family="Special Elite" fill="#2b2219">${u}</text></svg>`}
+function pesons(){
+  if(F().s4)return coffre();
+  modal(`<h3 class="mtitle">Les conteneurs suspendus</h3><p class="mdesc">Six conteneurs postaux pendent aux poutrelles, chacun sous un peson à ressort. Le commandant ne vous laissera en ouvrir qu’un, sous peine de retarder le courrier.</p>
+  <div class="gauges">${GA.map(([n,v,u])=>`<div class="gauge"><b style="color:var(--gold2)">${n}</b><br>${gaugeSVG(v,u)}<div class="ct">${v}</div><div class="u">${u==='kg'?'kilogrammes':'livres (lb)'}</div><button class="btn" data-act="open" data-n="${n}">Ouvrir</button></div>`).join('')}</div><div class="lockmsg" id="gmsg"></div>`,{wide:true});
+  MA.open=t=>{const n=t.dataset.n;if(H(n)==='3hnos'){F().s4=true;save();closeModal();render();coffre();return}
+    sfx('bad');pen(60);$('#gmsg').textContent=`Le conteneur ${n} ne contient que des sacs de lettres. Le commandant soupire. (−1 min)`}}
+
+/* ---------- coop: storm ---------- */
+let oOn=false,K={a:0,z:0,o:0,p:0},pit=0,alt=0,vz=0,prog=0,last=0,tt=0,phs=[0,0,0,0];const NEED=8;
+function coffre(){
+  if(F().stable)return doc('Conteneur S4','<p>Le conteneur S4 est ouvert.</p>');
+  modal(`<h3 class="mtitle">L’orage de l’Équateur</h3><p class="mdesc">Au moment où vous approchez du conteneur S4, le dirigeable entre dans l’orage annoncé. Le commandant vous appelle en renfort au poste : il faut tenir l’engin dans la zone verte le temps que l’équipage arrime la soute.<br>${esc(S.p1)} tient le <b>gouvernail de profondeur</b> (le nez). ${esc(S.p2)} tient le <b>lest et l’hydrogène</b> (l’altitude). Attention : quand le nez monte, le dirigeable grimpe aussi.</p>
+  <div class="instr"><svg viewBox="0 0 300 180" id="ip"></svg><svg viewBox="0 0 300 180" id="ia"></svg></div><div class="cbar" style="margin-top:10px"><div id="cfill"></div></div><div class="jolt" id="smsg">Tenez-le dans le vert !</div>
+  <div class="ctrls"><div class="grp"><span class="nm">${esc(S.p1)}</span><button id="ka">A<br>nez ▼</button><button id="kz">Z<br>nez ▲</button></div><div class="grp"><button id="ko">O<br>gaz ▼</button><button id="kp">P<br>lest ▲</button><span class="nm">${esc(S.p2)}</span></div></div>`,{wide:true,onClose:()=>{oOn=false}});
+  ['a','z','o','p'].forEach(k=>{const el=$('#k'+k);el.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1;try{el.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>{K[k]=0}))});
+  oOn=true;pit=3;alt=-10;vz=0;prog=0;tt=0;phs=[Math.random()*6,Math.random()*6,Math.random()*6,Math.random()*6];last=performance.now();requestAnimationFrame(oLoop)}
+function oLoop(now){if(!oOn)return;if(!$('#ip')){oOn=false;return}const dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;
+  const tp=7*Math.sin(.9*tt+phs[0])+4*Math.sin(2.3*tt+phs[1]),ta=14*Math.sin(.7*tt+phs[2])+8*Math.sin(1.9*tt+phs[3]);
+  pit+=((K.z?1:0)-(K.a?1:0))*16*dt+tp*dt*.9;pit=Math.max(-20,Math.min(20,pit));
+  alt+=(pit*3+((K.p?1:0)-(K.o?1:0))*34+ta)*dt;alt=Math.max(-120,Math.min(120,alt));
+  const gp=Math.abs(pit)<5,ga=Math.abs(alt)<30;
+  if(gp&&ga)prog+=dt;else prog=Math.max(0,prog-dt*.5);
+  if(Math.abs(alt)>=118||Math.abs(pit)>=19.5){prog=Math.max(0,prog-3);pit=0;alt=0;sfx('bad')}
+  ['a','z','o','p'].forEach(k=>{const b=$('#k'+k);if(b)b.classList.toggle('on',!!K[k])});
+  $('#ip').innerHTML=`<rect width="300" height="180" fill="#0c0f14"/><rect x="0" y="0" width="300" height="180" fill="${gp?'#13361f':'#3a1414'}" opacity=".35"/><text x="10" y="20" font-family="Special Elite" font-size="13" fill="#ead8a6">ASSIETTE (nez)</text>
+   <g transform="translate(150 95) rotate(${-pit*2.5})"><ellipse cx="0" cy="0" rx="90" ry="20" fill="#c8b07a"/><path d="M80 -6l20 -14v40l-20 -14" fill="#a8905a"/><rect x="-30" y="16" width="40" height="10" fill="#8a7a5a"/></g><text x="150" y="168" text-anchor="middle" font-family="Special Elite" font-size="14" fill="${gp?'#8fcf8a':'#ff8a72'}">${pit>0?'+':''}${pit.toFixed(1)}° (vert : ±5°)</text>`;
+  const y=90-alt*.65;
+  $('#ia').innerHTML=`<rect width="300" height="180" fill="#0c0f14"/><rect x="0" y="${90-30*.65}" width="300" height="${60*.65}" fill="#13361f" opacity=".6"/><text x="10" y="20" font-family="Special Elite" font-size="13" fill="#ead8a6">ALTITUDE (écart)</text>
+   <line x1="40" y1="90" x2="260" y2="90" stroke="#ead8a6" stroke-dasharray="4 4" opacity=".5"/><path d="M130 ${y}h40l-6 -6M170 ${y}l-6 6" stroke="${ga?'#8fcf8a':'#ff8a72'}" stroke-width="4" fill="none"/><circle cx="130" cy="${y}" r="7" fill="${ga?'#8fcf8a':'#ff8a72'}"/>
+   <text x="150" y="168" text-anchor="middle" font-family="Special Elite" font-size="14" fill="${ga?'#8fcf8a':'#ff8a72'}">${alt>0?'+':''}${alt.toFixed(0)} m (vert : ±30 m)</text>`;
+  $('#cfill').style.width=Math.min(100,prog/NEED*100)+'%';
+  const m=$('#smsg');m.className='jolt '+(gp&&ga?'ok':'warn');m.textContent=gp&&ga?'Stable… l’équipage arrime la soute !':(!gp&&!ga?'Assiette ET altitude hors limites !':!gp?esc(S.p1)+' : le nez !':esc(S.p2)+' : l’altitude !');
+  if(prog>=NEED){oOn=false;F().stable=true;save();sfx('win');render();
+    modal(`<h3 class="mtitle center">Conteneur S4</h3><div class="center" style="color:var(--gold2);margin:10px 0">${I.man.replace('<svg','<svg width="100"')}</div><p class="center">L’orage passé, on soulève le couvercle du conteneur des « valises diplomatiques »… Recroquevillé entre deux couvertures, une gourde et un passeport brésilien au nom de « Henrique Mares » : <b>Henri Desmarest</b>, bien vivant.</p><p class="center">Il refuse de dire un mot. <b>À vous d’établir ce qui s’est passé, et qui l’a aidé.</b></p><div class="row"><button class="btn solid big" data-act="accuse">Présenter vos conclusions</button></div>`);return}
+  requestAnimationFrame(oLoop)}
+
+/* ---------- accusation ---------- */
+const Q=[
+ {k:'what',t:'Que s’est-il réellement passé ?',o:[['a','Desmarest est tombé par accident'],['b','Desmarest a été poussé par-dessus bord'],['c','Desmarest s’est jeté par le hublot'],['d','Desmarest a simulé sa disparition et s’est caché à bord']]},
+ {k:'who',t:'Qui l’a aidé ?',o:[['a','La comtesse Volkova'],['b','Rodolphe Bassot, le commissaire de bord'],['c','Émile Roux, le navigateur'],['d','Achille Pons, le journaliste']]},
+ {k:'proof',t:'Quelle preuve accuse le complice ?',o:[['a','Le mot d’adieu, tapé sur la machine de son bureau'],['b','La reconnaissance de dette'],['c','Les mégots de cigare'],['d','Le registre des stations radio']]},
+ {k:'why',t:'Pourquoi Desmarest a-t-il voulu disparaître ?',o:[['a','Pour échapper au mandat d’arrêt après le krach de sa banque'],['b','Pour ne pas payer sa dette de poker'],['c','Pour faire toucher une assurance à sa femme'],['d','Par peur du navigateur']]}];
+function accuse(){
+  modal(`<h3 class="mtitle">Vos conclusions</h3><p class="mdesc">Au salon, devant le commandant, l’équipage et les passagers. Chaque conclusion fausse coûte 3 minutes.</p>
+  ${Q.map(q=>`<div class="q"><h4>${q.t}</h4><div class="opts">${q.o.map(([v,l])=>`<label class="opt"><input type="radio" name="${q.k}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('')}
+  <div class="row"><button class="btn solid big" data-act="verdict">Conclure</button></div><div class="lockmsg" id="accmsg"></div>`,{wide:true});
+  MA.verdict=()=>{const ans=Q.map(q=>{const c=document.querySelector(`input[name="${q.k}"]:checked`);return c?c.value:null});
+    if(ans.includes(null)){$('#accmsg').textContent='Répondez aux quatre questions.';return}
+    if(H(ans.join('|'))==='h6r9r5')win();else{pen(180);S.wrong++;save();sfx('bad');$('#accmsg').textContent='Le commandant fronce les sourcils : quelque chose ne tient pas dans votre raisonnement. (−3 min)'}}}
+function win(){S.end=S.end||Date.now();F().won=true;save();sfx('win');closeModal();
+  const r=remaining(),used=TOTAL-r;let g;
+  if(r<0)g='Enquêteurs tenaces : le dirigeable a failli faire demi-tour, mais l’affaire est résolue !';else if(S.hintsUsed<=2&&used<35*60)g='Capitaines au long cours';else if(S.hintsUsed<=5)g='Fins limiers';else g='Détectives prometteurs';
+  $('#endInner').innerHTML=`<div class="deco">✦ ◆ ✦</div><h1>Affaire résolue</h1><div class="sub">${esc(S.p1)} &amp; ${esc(S.p2)} · ${g.toUpperCase()}</div>
+  <div class="paper story"><p style="margin-top:0">Ruiné, recherché pour le krach de sa banque, <b>Henri Desmarest</b> ne voulait pas mourir : il voulait <i>passer pour mort</i>. Un banquier tombé dans l’Atlantique, personne ne le cherche plus.</p>
+  <p>Contre une forte somme, le commissaire de bord <b>Rodolphe Bassot</b> a tout organisé. À 23h40, son contact à Rio lui confirme par télégramme codé : tout est prêt, le passeport sera remis à l’arrivée, le paiement est confirmé. Bassot tape lui-même le mot d’adieu sur sa Japy, au <i>r</i> sautillant et au <i>o</i> trop gras. À 02h10, il conduit Desmarest de la cabine 7 jusqu’à la soute postale et l’enferme dans le conteneur des valises diplomatiques. Puis il ouvre le hublot.</p>
+  <p style="margin-bottom:0">Ce qu’ils avaient oublié : un dirigeable est une balance. 78 kg qui passent de 92 à 196 mètres du nez, ça fait 8 112 kg·m à l’arrière… et pas un mètre d’altitude gagné.</p></div>
+  <div class="stats"><div class="stat"><b>${fmt(Math.max(0,Math.round((S.end-S.start)/1000)))}</b>temps réel</div><div class="stat"><b>${S.hintsUsed}</b>indice${S.hintsUsed>1?'s':''}</div><div class="stat"><b>${fmt(r)}</b>chrono restant</div></div>
+  <button class="btn" data-act="restartYes">Rejouer</button>`;
+  $('#end').classList.remove('hidden')}
+
+/* ---------- hints ---------- */
+const P={
+ cab:{t:'La porte des cabines',ok:()=>!F().cabines,h:['Le code est l’heure du passage de l’Équateur (latitude 0°). La carte de route du salon donne la position à minuit, la vitesse et le vent.','Le vent souffle de face : la vitesse au sol est de 110 − 20 = 90 km/h. 2°40’ = 2,67° de latitude, soit environ 296 km.','296 ÷ 90 = 3 h 17 min après minuit → 0317.']},
+ rad:{t:'La cabine radio',ok:()=>F().cabines&&!F().radio,h:['La note sur la porte donne la règle. Le journal de l’officier de quart dit quelle station on écoute cette nuit.','Veille sur Recife-Radio, longueur d’onde 375 m. Attention à ne pas confondre longueur d’onde et fréquence.','300 000 ÷ 375 = 800 → 800.']},
+ val:{t:'La valise de Desmarest',ok:()=>F().cabines&&!F().valise,h:['Son carnet donne le code de sa valise, en mots de cinq lettres. Un livre du salon les traduit.','Code ABC : attention aux mots presque identiques (BEXUL et BEXOL, ODRAN et ODRIN…).','PILOM BEXUL ODRAN PILOM → 0730.']},
+ fou:{t:'Le rapport au commandant',ok:()=>F().cabines&&!F().fouille,h:['S’il était tombé, le dirigeable se serait allégé de 78 kg. Le journal de quart dit-il cela ? Que s’est-il passé à 02h10 ?','Rien n’a quitté le bord, mais 78 kg se sont déplacés vers l’arrière : 8 112 ÷ 78 = 104 mètres. Il est parti de sa cabine, à 92 m du nez.','92 + 104 = 196 m → soute postale (F).']},
+ pes:{t:'Les conteneurs',ok:()=>F().fouille&&!F().s4,h:['Comparez le poids déclaré au registre postal avec ce qu’indique chaque peson. Lisez bien l’unité de chaque peson.','Convertissez les livres en kilogrammes (× 0,4536). Le bon conteneur pèse environ 78 kg de trop.','S4 : 304 lb ≈ 138 kg au lieu de 60 kg.']},
+ orage:{t:'L’orage',ok:()=>F().s4&&!F().stable,h:['Le nez agit aussi sur l’altitude : si le nez monte, le dirigeable grimpe. Celui qui tient le nez doit le garder à plat, l’autre corrige l’altitude. Annoncez vos manœuvres à voix haute.']},
+ acc:{t:'Les conclusions',ok:()=>F().stable&&!F().won,h:['Qui avait la clé de la soute postale ? Qui a reçu un télégramme codé de Rio ? Sur quelle machine le mot d’adieu a-t-il été tapé ?','Comparez les défauts des lettres (r, o, e, a) du mot d’adieu avec les trois feuilles d’essai. Traduisez le télégramme de 23h40 avec le code ABC.','Disparition simulée · Bassot · mot tapé sur la Japy de son bureau · échapper au mandat d’arrêt.']}};
+const COST=[90,90,240];
+function hints(sel){MA={};const av=Object.keys(P).filter(k=>P[k].ok());
+  if(!av.length){modal('<h3 class="mtitle">💡 Indices</h3><p>Aucune énigme en cours.</p>');return}
+  const cur=sel&&av.includes(sel)?sel:(av.length===1?av[0]:null);
+  let h=`<h3 class="mtitle">💡 Indices</h3><p class="mdesc">Sur quelle énigme êtes-vous bloqués ?</p><div class="row" style="justify-content:flex-start">${av.map(k=>`<button class="btn ${k===cur?'solid':''}" data-act="pick" data-k="${k}">${P[k].t}</button>`).join('')}</div>`;
+  let rv=null;
+  if(cur){const Hh=P[cur].h,lv=S.hints[cur]||0,free=Hh.length===1;
+    for(let i=0;i<lv;i++)h+=`<div class="hintbox"><b>${i===2?'Solution':'Indice '+(i+1)}</b> — ${Hh[i]}</div>`;
+    if(lv<Hh.length){const c=free?0:COST[lv];h+=`<div class="row"><button class="btn ${lv===2?'':'solid'}" data-act="reveal">${lv===2?'Révéler la solution':'Révéler l’indice '+(lv+1)}${c?` (−${c%60?(c/60).toFixed(1).replace('.',','):c/60} min)`:''}</button></div>`}
+    else h+=`<p class="hintline">Plus d’indice pour cette énigme.</p>`;
+    rv=()=>{const c=free?0:COST[lv];S.hints[cur]=lv+1;if(c){S.penalty+=c;S.hintsUsed++}save();hints(cur)}}
+  modal(h);if(rv)MA.reveal=rv;MA.pick=t=>hints(t.dataset.k)}
+
+/* ---------- world ---------- */
+const ROOMS={salon:{n:'Salon panoramique',d:'De grandes baies inclinées sur l’océan noir, des fauteuils en aluminium, un piano allégé. On sent le dirigeable rouler doucement.'},
+ cabines:{n:'Coursive des cabines',d:'Un couloir étroit, cloisons de toile tendue. Au bout, la cabine 7, porte ouverte. Plus loin, la cabine radio et le bureau du commissaire.'},
+ soute:{n:'Soute postale',d:'Tout à l’arrière, sous les ballonnets d’hydrogène. Une forêt de poutrelles d’aluminium, et six conteneurs suspendus qui se balancent.'}};
+const OBJ=[
+ {id:'cdt',r:'salon',n:'Mot du commandant',i:'letter',o:D.cdt},
+ {id:'route',r:'salon',n:'Carte de route',i:'route',o:D.route},
+ {id:'manifeste',r:'salon',n:'Manifeste des passagers',i:'list',o:D.manifeste},
+ {id:'plan',r:'salon',n:'Plan du dirigeable',i:'plan',o:D.plan},
+ {id:'codebook',r:'salon',n:'Code télégraphique',i:'book',o:D.codebook},
+ {id:'und',r:'salon',n:'Machine à écrire du salon',i:'typewriter',o:D.und},
+ {id:'declarations',r:'salon',n:'Déclarations',i:'statement',o:D.declarations},
+ {id:'pcab',r:'salon',n:()=>F().cabines?'Aller aux cabines':'Porte des cabines',i:'door',lock:()=>!F().cabines,o:()=>F().cabines?go('cabines'):lock({title:'Porte des cabines',desc:'Un cadenas à quatre chiffres.',cs:DIG,len:4,h:'yjakhc',ok:()=>{F().cabines=true;save();go('cabines');toast('🚪 La porte coulisse sur la coursive des cabines.')}})},
+ {id:'cabine',r:'cabines',n:'Cabine 7',i:'cabin',o:D.cabine},
+ {id:'adieu',r:'cabines',n:'Mot d’adieu',i:'note',o:D.adieu},
+ {id:'carnetD',r:'cabines',n:'Veston de Desmarest',i:'carnet',o:D.carnetD},
+ {id:'iou',r:'cabines',n:'Papier sur la tablette',i:'iou',o:D.iou},
+ {id:'valise',r:'cabines',n:'Valise de Desmarest',i:'valise',lock:()=>!F().valise,o:()=>F().valise?D.coupure():lock({title:'Valise de Desmarest',desc:'Une serrure à quatre chiffres.',cs:DIG,len:4,h:'yjanvz',ok:()=>{F().valise=true;save();render();D.coupure()}})},
+ {id:'offlog',r:'cabines',n:'Journal de quart',i:'log',o:D.offlog},
+ {id:'manuel',r:'cabines',n:'Manuel de l’officier',i:'book',o:D.manuel},
+ {id:'stations',r:'cabines',n:'Note sur la porte radio',i:'stations',o:D.stations},
+ {id:'pradio',r:'cabines',n:()=>F().radio?'Cabine radio':'Porte de la cabine radio',i:'radio',lock:()=>!F().radio,o:()=>F().radio?doc('Cabine radio',`<p>L’opérateur est au poste de commandement. Sur la table : le registre des radiotélégrammes et la machine à écrire de l’opérateur.</p>`):lock({title:'Cabine radio',desc:'Un cadenas à trois chiffres.',cs:DIG,len:3,h:'3762yl',ok:()=>{F().radio=true;save();render();toast('📻 La cabine radio est ouverte.')}})},
+ {id:'telegrammes',r:'cabines',n:'Registre des télégrammes',i:'register',show:()=>F().radio,o:D.telegrammes},
+ {id:'rem',r:'cabines',n:'Machine de l’opérateur',i:'typewriter',show:()=>F().radio,o:D.rem},
+ {id:'bureau',r:'cabines',n:'Bureau du commissaire',i:'cabin',o:D.bassotOffice},
+ {id:'jap',r:'cabines',n:'Machine du commissaire',i:'typewriter',o:D.jap},
+ {id:'fouille',r:'cabines',n:'Rapport au commandant',i:'search',lock:()=>!F().fouille,o:fouille},
+ {id:'psoute',r:'cabines',n:'Passerelle vers l’arrière',i:'door',show:()=>F().fouille,o:()=>go('soute')},
+ {id:'postal',r:'soute',n:'Registre postal',i:'list',o:D.postal},
+ {id:'akron',r:'soute',n:'Plaque des pesons',i:'card',o:D.akron},
+ {id:'pesons',r:'soute',n:'Conteneurs suspendus',i:'hooks',lock:()=>!F().stable,o:pesons}];
+const byId=id=>OBJ.find(o=>o.id===id);
+function openObj(id){const o=byId(id);if(!o)return;S.seen[id]=1;save();o.o();render()}
+function go(r){const ok={salon:1,cabines:F().cabines,soute:F().fouille};if(!ok[r])return toast('🔒 C’est fermé.');S.room=r;save();closeModal();render()}
+function render(){
+  const tabs=[['salon',1],['cabines',F().cabines],['soute',F().fouille]];
+  $('#tabs').innerHTML=tabs.map(([r,ok])=>`<button class="tab ${S.room===r?'on':''} ${ok?'':'locked'}" data-act="tab" data-r="${r}">${ok?ROOMS[r].n:'🔒 ???'}</button>`).join('')+(F().stable&&!F().won?`<button class="tab accuse" data-act="accuse">⚖️ Conclusions</button>`:'');
+  const R=ROOMS[S.room];
+  $('#room').innerHTML=`<h2>${R.n}</h2><p class="desc">${R.d}</p><div class="grid">${OBJ.filter(o=>o.r===S.room&&(!o.show||o.show())).map(o=>{const L=o.lock&&o.lock();const nm=typeof o.n==='function'?o.n():o.n;
+    return `<button class="obj ${L?'locked':''}" data-act="obj" data-id="${o.id}">${L?'<span class="badge">🔒</span>':(!S.seen[o.id]?'<span class="badge new">NOUVEAU</span>':'')}${I[o.i]}<div class="lbl">${nm}</div></button>`}).join('')}</div>`;
+  $('#inv').innerHTML=(F().valise?`<button data-act="obj" data-id="valise">${I.press}<span>Coupure de presse</span></button>`:'<span class="empty">Vos poches sont vides.</span>')+(F().stable&&!F().won?`<button class="btn accuseBtn" data-act="accuse" style="justify-content:center;margin-top:6px">⚖️ Présenter vos conclusions</button>`:'');
+  $('#team').innerHTML=`🕵️ ${esc(S.p1)}<br>🕵️ ${esc(S.p2)}`;
+  if(document.activeElement!==$('#notes'))$('#notes').value=S.notes||'';tick()}
+
+/* events */
+const ACT={obj:t=>openObj(t.dataset.id),tab:t=>go(t.dataset.r),close:closeModal,hints:()=>hints(),accuse,
+ start:()=>{S.p1=($('#n1').value.trim()||'Enquêteur 1');S.p2=($('#n2').value.trim()||'Enquêteur 2');S.start=Date.now();save();ac();$('#intro').classList.add('hidden');render();setTimeout(()=>openObj('cdt'),400)},
+ restart:()=>modal(`<h3 class="mtitle">Recommencer ?</h3><p>Toute la progression et le chrono seront remis à zéro.</p><div class="row"><button class="btn ghost" data-act="close">Annuler</button><button class="btn solid" data-act="restartYes">Recommencer</button></div>`),
+ restartYes:()=>{S=fresh();save();closeModal();$('#end').classList.add('hidden');$('#intro').classList.remove('hidden');$('#n1').value='';$('#n2').value='';render()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const fn=MA[t.dataset.act]||ACT[t.dataset.act];if(fn)fn(t,e)});
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{if(oOn){const k=e.key.toLowerCase();if(k in K){K[k]=1;e.preventDefault();return}}
+  if($('#overlay').classList.contains('hidden'))return;if(e.key==='Escape'){closeModal();return}if(modalKey)modalKey(e)});
+document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in K)K[k]=0});
+window.addEventListener('blur',()=>{K={a:0,z:0,o:0,p:0}});
+$('#notes').addEventListener('input',e=>{S.notes=e.target.value;save()});
+if(S.start)$('#intro').classList.add('hidden');
+render();if(F().won)win();
+})();
+</script>
+</body>
+</html>
