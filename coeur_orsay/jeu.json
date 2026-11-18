@@ -1,7 +1,9 @@
 {
   "titre": "L’Affaire du Cœur d’Orsay",
   "fichier": "index.html",
-  "resume": "Le premier escape game de la collection.",
+  "annee": 1962,
+  "cadre": "Le manoir de Valcourt, pendant une coupure de courant",
+  "resume": "Un diamant bleu disparaît de sa vitrine pendant trois minutes de noir.",
   "duree": "45 min",
   "joueurs": "2",
   "multi": false

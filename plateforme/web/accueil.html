@@ -3,69 +3,303 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escape games</title>
+<title>Escape games, les enquêtes</title>
+<meta name="description" content="Les escape games de la maison, de 1899 à 1962 : choisissez une enquête et lancez-la sur la télé ou sur un seul écran.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;700&family=Radio+Canada:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --fond:#100f0d;--fond-2:#1a1815;--trait:#34302a;--encre:#efe8dc;--encre-2:#a99f90;--accent:#f0b45a;--accent-encre:#1a1205;
-  --titre:"Fraunces",Georgia,serif;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+/* Hallmark · shape: Index-first (draw 4b00cc dealt Feature Stack; swapped, the list of enquêtes is the reason to come) · genre: editorial · theme: Grid (deal 3/3, seed launcher-home-collection-browser-bdf4·26df2b97·2026-11-16·r0) · redesign: full
+ * hero: Index · nav: edge-aligned, the wordmark and one link (draw's search-led bar swapped: eleven items need no search) · footer: colophon (draw's index columns swapped: the hub has no sitemap) · imagery: screenshots 12 (capture.mjs and puppeteer, the games' own title screens and the phone controller), kept in colour as product · signature: the chronological index, the chosen year set red at poster size beside the game's own title screen
+ * axes: light/grotesk-sans/cool · posture: full-palette · contrast: pass · fold: pass · job: try (play a game) · draw: 4b00cc · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, eleven rows and a preview share the first screen; the rows step down to title size and the red year carries the hierarchy */
+/* Hallmark · reworded "Escape games" to "Onze enquêtes, de 1899 à 1962" · 58 and 44b want the head to say what the screen holds; the wordmark keeps the name */
+/* Hallmark · dismissed 77 · four sections for a launcher with one job: the index, joining from a phone, adding a game, then the colophon */
+/* Hallmark · waive 44c · Index posture: the head sits above the list and the preview stands beside the rows, not beside the head · on the TV the eye picks from the rows, so the preview answers them */
+
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-figure: clamp(4.5rem, 7.5vw, 8rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --nav-height: 80px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97.5% 0.005 90); --color-paper-2: oklch(94.2% 0.006 90); --color-paper-3: oklch(90.5% 0.008 90);
+  --color-ink: oklch(19% 0.022 266); --color-ink-2: oklch(31% 0.02 266); --color-muted: oklch(47% 0.016 266);
+  --color-rule: oklch(87.5% 0.008 90);
+  --color-accent: oklch(44% 0.2 266); --color-accent-ink: oklch(97.5% 0.005 90); --color-focus: oklch(46% 0.2 266);
+  --color-field: oklch(44% 0.2 266); --color-field-ink: oklch(97.5% 0.005 90); --color-field-muted: oklch(86% 0.06 266);
+  --color-mark: oklch(55% 0.215 29); --color-mark-ink: oklch(97.5% 0.005 90);
+  --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif; --font-body: "Radio Canada", ui-sans-serif, system-ui, sans-serif;
+  --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-card: 0; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.035em; --display-weight: 700;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--fond);color:var(--encre);font:18px/1.5 var(--font);overflow-x:clip}
-.page{max-width:1280px;margin-inline:auto;padding:clamp(24px,5vw,64px) clamp(16px,4vw,48px)}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:40px}
-h1{font:600 clamp(2.2rem,5vw,3.6rem)/1.05 var(--titre);margin:0;overflow-wrap:break-word;min-width:0}
-header p{margin:8px 0 0;color:var(--encre-2);max-width:40rem}
-.astuce{color:var(--encre-2);font-size:.9rem;margin:0}
-h2{font-size:1rem;font-weight:600;color:var(--encre-2);margin:40px 0 14px}
-.jeux{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
-.jeu{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--trait);border-radius:10px;background:var(--fond-2)}
-.jeu.multi{border-color:var(--accent)}
-.jeu h3{font:600 1.45rem/1.15 var(--titre);margin:0;overflow-wrap:break-word}
-.jeu p{margin:0;color:var(--encre-2)}
-.jeu .infos{font-size:.9rem}
-.jeu .acts{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--trait);background:none;color:var(--encre);font:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none}
-.btn:hover{border-color:var(--encre-2)}
-.btn.principal{background:var(--accent);border-color:var(--accent);color:var(--accent-encre)}
-.btn.principal:hover{filter:brightness(1.08)}
-.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.btn[aria-busy=true]{opacity:.6}
-.erreur{color:#ff8a80;margin-top:16px}
-.vide{color:var(--encre-2)}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: var(--color-mark); color: var(--color-mark-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display-s); }
+h2 { max-width: 24ch; font-size: var(--text-section); }
+p { margin: 0; text-wrap: pretty; }
+img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }
+button { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* les captures sont les jeux eux-mêmes : en couleurs, sans le duotone des photographies du thème */
+[data-slot] { position: relative; overflow: hidden; background: var(--color-paper-2); }
+[data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+[data-slot]:has(> img) { outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+
+/* ---------- commandes ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding-inline: var(--space-lg); border: 0; border-radius: 0; font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.btn--primary { background: var(--color-ink); color: var(--color-paper); }
+.btn--primary:hover { background: var(--color-ink-2); }
+.btn--primary:active { background: var(--color-mark); color: var(--color-mark-ink); }
+.btn--primary[aria-busy="true"], .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.lien { color: inherit; text-decoration: underline var(--rule-hair); text-underline-offset: 0.32em; font-weight: 500; transition: color var(--dur-short) var(--ease-out); }
+.lien:hover { color: var(--color-mark); }
+.lien:active { color: var(--color-ink-2); }
+
+/* ---------- barre ---------- */
+.barre { height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+.wordmark { display: inline-grid; grid-template-columns: auto auto; column-gap: var(--space-sm); align-items: center; font: var(--display-weight) var(--text-lg)/0.92 var(--font-display); letter-spacing: -0.01em; text-decoration: none; }
+.wordmark::before { content: ""; grid-row: span 2; align-self: stretch; aspect-ratio: 1; background: var(--color-mark); }
+.wordmark span + span { font-weight: 400; }
+.barre .lien { font-size: var(--text-sm); white-space: nowrap; }
+
+/* ---------- l'index (le premier écran) ---------- */
+.index { min-height: calc(100dvh - var(--nav-height)); padding-block: var(--space-lg) var(--space-xl); display: flex; flex-direction: column; gap: var(--space-xl); }
+.tete { align-items: end; row-gap: var(--space-md); }
+.tete h1 { grid-column: 1 / 8; }
+.tete .lede { grid-column: 8 / 13; font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink-2); max-width: 36ch; }
+.corps { flex: 1; align-items: start; }
+.liste { grid-column: 1 / 7; list-style: none; margin: 0; padding: 0; }
+.liste li + li { border-top: var(--rule-hair) solid var(--color-rule); }
+.ligne { display: grid; grid-template-columns: 4.2ch minmax(0, 1fr); column-gap: var(--space-md); align-items: baseline; padding-block: var(--space-sm); text-decoration: none; color: var(--color-ink); transition: color var(--dur-short) var(--ease-out); }
+.ligne .an { font: 400 var(--text-lg)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-muted); transition: color var(--dur-short) var(--ease-out); }
+.ligne .t { font: var(--display-weight) var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.02em; min-width: 0; overflow-wrap: break-word; }
+.ligne:hover .t { color: var(--color-ink-2); }
+.ligne:active .t { color: var(--color-mark); }
+.ligne[aria-current="true"] .an, .ligne[aria-current="true"] .t { color: var(--color-mark); }
+.ligne:focus-visible { outline-offset: var(--space-2xs); }
+
+.apercu { grid-column: 8 / 13; position: sticky; top: var(--space-lg); display: grid; gap: var(--space-lg); }
+.apercu .couv { aspect-ratio: 16 / 10; }
+.apercu .couv > img { object-position: center top; transition: opacity var(--dur-short) var(--ease-out); }
+.apercu .couv.change > img { opacity: 0; }
+.apercu .fiche { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-lg); align-items: start; }
+.apercu .an { font: var(--display-weight) var(--text-figure)/0.82 var(--font-display); letter-spacing: -0.045em; color: var(--color-mark); font-variant-numeric: tabular-nums; }
+.apercu .resume { font-size: var(--text-md); max-width: 46ch; }
+.apercu .infos { margin-top: var(--space-xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.apercu .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); }
+.etat { font-size: var(--text-sm); color: var(--color-muted); }
+.erreur { color: var(--color-error); font-weight: 500; }
+
+/* ---------- jouer avec les téléphones (le champ outremer) ---------- */
+.champ { background: var(--color-field); color: var(--color-field-ink); --color-focus: var(--color-field-ink); padding-block: var(--section-gap-s); }
+.champ .cols { align-items: center; row-gap: var(--space-2xl); }
+.champ .texte { grid-column: 1 / 7; display: grid; gap: var(--space-xl); }
+.etapes { list-style: none; margin: 0; padding: 0; counter-reset: etape; display: grid; gap: var(--space-lg); }
+.etapes li { counter-increment: etape; display: grid; grid-template-columns: 2ch minmax(0, 1fr); column-gap: var(--space-md); font-size: var(--text-lead); line-height: 1.35; max-width: 34ch; }
+.etapes li::before { content: counter(etape); font: var(--display-weight) var(--text-lead)/1.35 var(--font-display); }
+.champ .lien { font-size: var(--text-md); }
+.champ .lien:hover { color: var(--color-field-muted); }
+.champ .tel { grid-column: 8 / 12; justify-self: center; width: min(100%, 300px); aspect-ratio: 390 / 844; margin: 0; }
+
+/* ---------- ajouter une enquête ---------- */
+.ajout { padding-block: var(--section-gap) var(--section-gap-s); }
+.ajout .cols { align-items: start; row-gap: var(--space-xl); }
+.ajout .texte { grid-column: 1 / 6; display: grid; gap: var(--space-lg); }
+.ajout .texte p { font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink-2); max-width: 34ch; }
+.champs { grid-column: 6 / 13; margin: 0; }
+.champs > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-columns); padding-block: var(--space-md); }
+.champs > div + div { border-top: var(--rule-hair) solid var(--color-rule); }
+.champs dt { font-weight: 500; }
+.champs dd { margin: 0; color: var(--color-ink-2); }
+.champs code { font-family: var(--font-code); font-size: 0.94em; }
+
+/* ---------- colophon ---------- */
+.colophon { padding-block: var(--space-2xl) var(--space-3xl); background: var(--color-paper-2); }
+.colophon .cols { align-items: end; row-gap: var(--space-lg); }
+.colophon .wordmark { grid-column: 1 / 4; justify-self: start; }
+.colophon p { grid-column: 4 / 13; font-size: var(--text-sm); color: var(--color-muted); max-width: 70ch; }
+
+/* écrans bas (portable, télé en 720p) : l'index et son aperçu tiennent sous la barre */
+@media (min-width: 60.01rem) and (max-height: 860px) {
+  .index { padding-block: var(--space-xs) var(--space-lg); gap: var(--space-lg); }
+  .ligne { padding-block: var(--space-xs); }
+  .apercu { gap: var(--space-md); }
+  .apercu .couv { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; }
+  .index { min-height: 0; }
+  .tete h1, .tete .lede, .liste, .apercu, .champ .texte, .champ .tel, .ajout .texte, .champs, .colophon .wordmark, .colophon p { grid-column: 1 / -1; }
+  .apercu { position: static; order: -1; }
+  .corps { row-gap: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --gap-columns: 16px; }
+  .barre .lien { font-size: var(--text-xs); }
+  .apercu .fiche { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <div>
-      <h1>Escape games</h1>
-      <p>Choisissez une enquête. Les jeux marqués « télé et téléphones » s’affichent sur cet écran, et chaque joueur rejoint la partie avec son téléphone.</p>
+<header class="container barre">
+  <a class="wordmark" href="/" aria-label="Escape games, accueil"><span>Escape</span><span>games</span></a>
+  <a class="lien" href="/m">Rejoindre depuis un téléphone</a>
+</header>
+
+<main>
+  <section class="index container" id="enquetes" aria-labelledby="titre">
+    <div class="tete cols">
+      <h1 id="titre">Onze enquêtes, de 1899 à 1962</h1>
+      <p class="lede">Choisissez une affaire, puis lancez-la sur cet écran.</p>
     </div>
-    <p class="astuce">Touche F11 pour passer en plein écran.</p>
-  </header>
-  <main id="liste"><p class="vide">Chargement du catalogue…</p></main>
-  <p class="erreur" id="erreur" role="alert" hidden></p>
-</div>
+    <div class="corps cols">
+      <ol class="liste" id="liste" aria-label="Les enquêtes, de la plus ancienne à la plus récente"></ol>
+      <aside class="apercu" id="apercu" aria-live="polite" aria-label="L’enquête choisie">
+        <div class="couv" data-slot="couverture" data-kind="product" data-alt="L’écran d’accueil de l’enquête choisie">
+          <img id="aCouv" src="/jeux/silence_orque/couverture.jpg" alt="L’écran d’accueil du Silence de l’Orque" width="1600" height="1000">
+        </div>
+        <div class="fiche">
+          <p class="an" id="aAn">1962</p>
+          <div>
+            <p class="resume" id="aResume">Un sous-marin échoué à 118 mètres, un commandant assommé, des plans disparus.</p>
+            <p class="infos" id="aInfos">De 2 à 6 joueurs, 45 min, télé et téléphones</p>
+          </div>
+        </div>
+        <div class="actions" id="aActions">
+          <noscript><p class="etat">Le catalogue a besoin de JavaScript pour s’afficher.</p></noscript>
+        </div>
+        <p class="erreur" id="erreur" role="alert" hidden></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="champ" aria-labelledby="titreTel">
+    <div class="container cols">
+      <div class="texte">
+        <h2 id="titreTel">Jouer avec les téléphones</h2>
+        <ol class="etapes">
+          <li>Lancez l’enquête sur la télé.</li>
+          <li>Chaque joueur scanne le QR code affiché.</li>
+          <li>Chacun fouille, tape les codes et lit ses documents sur son téléphone.</li>
+        </ol>
+        <p><a class="lien" href="/m">Rejoindre une partie en cours</a></p>
+      </div>
+      <figure class="tel" data-slot="manette" data-kind="product" data-alt="La manette sur un téléphone, en pleine partie">
+        <img src="/plateforme/images/manette.jpg" alt="La manette sur un téléphone, pendant une partie du Silence de l’Orque : compartiments, objets examinés et commandes" width="780" height="1688" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <section class="ajout" aria-labelledby="titreAjout">
+    <div class="container cols">
+      <div class="texte">
+        <h2 id="titreAjout">Ajouter une enquête</h2>
+        <p>Un dossier avec son jeu.json : l’enquête apparaît ici aussitôt.</p>
+      </div>
+      <dl class="champs">
+        <div><dt><code>titre</code></dt><dd>Le nom affiché dans la liste.</dd></div>
+        <div><dt><code>fichier</code></dt><dd>La page du jeu.</dd></div>
+        <div><dt><code>annee</code> et <code>cadre</code></dt><dd>Quand et où se passe l’enquête.</dd></div>
+        <div><dt><code>resume</code></dt><dd>Une phrase pour donner envie.</dd></div>
+        <div><dt><code>joueurs</code> et <code>duree</code></dt><dd>Affichés sous le résumé.</dd></div>
+        <div><dt><code>multi</code></dt><dd><code>true</code> si le jeu se joue avec les téléphones.</dd></div>
+        <div><dt><code>couverture.jpg</code></dt><dd>Facultative, à côté du jeu.json.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="container cols">
+    <a class="wordmark" href="/" aria-label="Escape games, accueil"><span>Escape</span><span>games</span></a>
+    <p>Un serveur qui tourne sur ce PC. Sur la télé, la touche F11 passe en plein écran.</p>
+  </div>
+</footer>
+
 <script>
 (function(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function carte(j){
-  return `<article class="jeu ${j.multi?'multi':''}"><h3>${esc(j.titre)}</h3><p>${esc(j.resume||'')}</p>
-  <p class="infos">${esc(j.joueurs||'2')} joueurs, ${esc(j.duree||'45 min')}${j.multi?', télé et téléphones':', sur un seul écran'}</p>
-  <div class="acts">${j.multi?`<button class="btn principal" type="button" data-lancer="${esc(j.dossier)}">Lancer sur la télé</button><a class="btn" href="${esc(j.lien)}">Jouer sur un seul écran</a>`:`<a class="btn" href="${esc(j.lien)}">Jouer</a>`}</div></article>`}
-fetch('/api/jeux').then(r=>r.json()).then(jeux=>{
-  const m=jeux.filter(j=>j.multi),s=jeux.filter(j=>!j.multi);
-  $('#liste').innerHTML=(m.length?`<h2>Télé et téléphones</h2><div class="jeux">${m.map(carte).join('')}</div>`:'')+(s.length?`<h2>Sur un seul écran</h2><div class="jeux">${s.map(carte).join('')}</div>`:'')||'<p class="vide">Aucun jeu trouvé : chaque dossier de jeu doit contenir un fichier jeu.json.</p>';
-}).catch(()=>{$('#liste').innerHTML='';const e=$('#erreur');e.hidden=false;e.textContent='Impossible de lire le catalogue. Le serveur est-il lancé ?'});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-lancer]');if(!b)return;
-  b.setAttribute('aria-busy','true');
-  try{const r=await fetch('/api/salles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jeu:b.dataset.lancer})});
-    const s=await r.json();if(!r.ok)throw new Error(s.erreur||'erreur');location.href=s.lancer}
-  catch(err){b.removeAttribute('aria-busy');const el=$('#erreur');el.hidden=false;el.textContent='La partie n’a pas pu être créée : '+err.message}});
+const NOMBRES=['Aucune','Une','Deux','Trois','Quatre','Cinq','Six','Sept','Huit','Neuf','Dix','Onze','Douze','Treize','Quatorze','Quinze','Seize','Dix-sept','Dix-huit','Dix-neuf','Vingt'];
+let jeux=[],courant=null;
+
+function joueurs(j){const n=String(j.joueurs||'2');return /^\d+$/.test(n)?(n==='1'?'1 joueur':n+' joueurs'):'De '+n+' joueurs'}
+function infos(j){return [joueurs(j),j.duree||'45 min',j.multi?'télé et téléphones':'sur un seul écran'].join(', ')}
+
+function choisir(d,focusAction){
+  const j=jeux.find(x=>x.dossier===d);if(!j)return;
+  document.querySelectorAll('.ligne').forEach(a=>a.setAttribute('aria-current',a.dataset.dossier===d?'true':'false'));
+  if(courant===d){if(focusAction)focusPremiere();return}
+  courant=d;
+  const box=$('#aCouv').parentElement,img=$('#aCouv');
+  if(j.couverture){box.classList.add('change');const n=new Image();n.onload=()=>{img.src=j.couverture;img.alt='L’écran d’accueil de '+j.titre;box.classList.remove('change')};n.onerror=()=>box.classList.remove('change');n.src=j.couverture;img.hidden=false}
+  else img.hidden=true;
+  $('#aAn').textContent=j.annee||'';
+  // l'année est déjà affichée en grand : on la retire du début du résumé
+  const r=String(j.resume||'').replace(/^\d{4}\s*[.,]\s*/,'');$('#aResume').textContent=r.charAt(0).toUpperCase()+r.slice(1);
+  $('#aInfos').textContent=infos(j);
+  $('#aActions').innerHTML=j.multi
+    ?`<button class="btn btn--primary" type="button" data-lancer="${esc(j.dossier)}">Lancer sur la télé</button><a class="lien" href="${esc(j.lien)}">Jouer sur un seul écran</a>`
+    :`<a class="btn btn--primary" href="${esc(j.lien)}">Jouer</a>`;
+  if(focusAction)focusPremiere();
+}
+const focusPremiere=()=>{const b=$('#aActions .btn');if(b)b.focus({preventScroll:true})};
+
+async function lancer(dossier,el){
+  if(el)el.setAttribute('aria-busy','true');
+  try{const r=await fetch('/api/salles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jeu:dossier})});
+    const s=await r.json();if(!r.ok)throw new Error(s.erreur||'erreur inconnue');location.href=s.lancer}
+  catch(err){if(el)el.removeAttribute('aria-busy');const e=$('#erreur');e.hidden=false;e.textContent='La partie n’a pas pu être créée : '+err.message}
+}
+
+fetch('/api/jeux').then(r=>r.json()).then(liste=>{
+  jeux=liste;
+  if(!jeux.length){$('#liste').innerHTML='<li class="etat">Aucune enquête trouvée : chaque dossier de jeu doit contenir un fichier jeu.json.</li>';return}
+  const ans=jeux.map(j=>j.annee).filter(Boolean);
+  $('#titre').textContent=`${NOMBRES[jeux.length]||jeux.length} enquête${jeux.length>1?'s':''}`+(ans.length>1?`, de ${Math.min(...ans)} à ${Math.max(...ans)}`:'');
+  // une ligne par enquête : un vrai lien vers le jeu ; celles qui se jouent sur la télé y lancent une partie
+  $('#liste').innerHTML=jeux.map(j=>`<li><a class="ligne" href="${esc(j.lien)}" data-dossier="${esc(j.dossier)}" aria-current="false"><span class="an">${esc(j.annee||'')}</span><span class="t">${esc(j.titre)}</span></a></li>`).join('');
+  const premier=jeux.find(j=>j.multi)||jeux[0];
+  choisir(premier.dossier);
+  const l=$(`.ligne[data-dossier="${CSS.escape(premier.dossier)}"]`);if(l)l.focus({preventScroll:true});
+}).catch(()=>{const e=$('#erreur');e.hidden=false;e.textContent='Impossible de lire le catalogue. Le serveur est-il lancé ?'});
+
+const liste=$('#liste');
+// le survol déplace aussi le focus : Entrée lance toujours l'enquête affichée en rouge
+liste.addEventListener('pointerover',e=>{const a=e.target.closest('.ligne');if(a&&document.activeElement!==a){a.focus({preventScroll:true});choisir(a.dataset.dossier)}});
+liste.addEventListener('focusin',e=>{const a=e.target.closest('.ligne');if(a)choisir(a.dataset.dossier)});
+// au clavier ou à la télécommande : flèches pour parcourir, Entrée pour jouer
+liste.addEventListener('keydown',e=>{const a=e.target.closest('.ligne');if(!a)return;
+  const ls=[...liste.querySelectorAll('.ligne')],i=ls.indexOf(a);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=ls[Math.max(0,Math.min(ls.length-1,i+(e.key==='ArrowDown'?1:-1)))];n.focus()}
+  else if(e.key==='ArrowRight'){e.preventDefault();focusPremiere()}});
+liste.addEventListener('click',e=>{const a=e.target.closest('.ligne');if(!a)return;const j=jeux.find(x=>x.dossier===a.dataset.dossier);
+  if(j&&j.multi){e.preventDefault();lancer(j.dossier,a)}});
+$('#aActions').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){const l=$('.ligne[aria-current="true"]');if(l){e.preventDefault();l.focus()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lancer]');if(b)lancer(b.dataset.lancer,b)});
 })();
 </script>
 </body>
