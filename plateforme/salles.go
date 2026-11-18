@@ -85,6 +85,27 @@ func apiCreerSalle(w http.ResponseWriter, r *http.Request) {
 	ecrireJSON(w, 200, map[string]string{"code": s.Code, "lien": lienManette(s.Code), "lancer": j.Lien + "?salle=" + s.Code})
 }
 
+// recreerSalle permet à une télé de retrouver sa salle après un redémarrage du serveur
+// (les salles ne vivent qu'en mémoire) : elle revient avec le même code, les téléphones aussi.
+var reCode = regexp.MustCompile(`^[A-Z]{4}$`)
+
+func recreerSalle(code, dossier string) *Salle {
+	code = strings.ToUpper(code)
+	j := jeuParDossier(dossier)
+	if !reCode.MatchString(code) || j == nil || !j.Multi {
+		return nil
+	}
+	sallesMu.Lock()
+	defer sallesMu.Unlock()
+	if s := salles[code]; s != nil {
+		return s
+	}
+	s := &Salle{Code: code, Jeu: *j, maj: time.Now()}
+	salles[code] = s
+	log.Printf("salle %s recréée par la télé : %s", code, j.Titre)
+	return s
+}
+
 func apiSalle(w http.ResponseWriter, r *http.Request) {
 	s := trouverSalle(r.PathValue("code"))
 	if s == nil {
@@ -167,12 +188,15 @@ func (c *Conn) lire(f func([]byte)) {
 // connexion : /ws?salle=CODE&role=tele  ou  /ws?salle=CODE&role=joueur&id=...&nom=...
 func connexion(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	role, id := q.Get("role"), q.Get("id")
 	s := trouverSalle(q.Get("salle"))
+	if s == nil && role == "tele" {
+		s = recreerSalle(q.Get("salle"), q.Get("jeu"))
+	}
 	if s == nil {
 		http.Error(w, "salle introuvable", 404)
 		return
 	}
-	role, id := q.Get("role"), q.Get("id")
 	if role != "tele" && (role != "joueur" || !reID.MatchString(id)) {
 		http.Error(w, "paramètres invalides", 400)
 		return
@@ -298,6 +322,10 @@ func (s *Salle) brancherJoueur(c *Conn, id, nom string) {
 	s.mu.Unlock()
 
 	c.lire(func(m []byte) {
+		if string(m) == "ping" { // battement du téléphone : il vérifie que la connexion est vivante
+			c.envoyer(map[string]string{"t": "pong"})
+			return
+		}
 		if !json.Valid(m) {
 			return
 		}

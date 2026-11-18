@@ -11,6 +11,8 @@
   'use strict';
   const salle = (new URLSearchParams(location.search).get('salle') || '').toUpperCase();
   if (!salle) return;
+  // dossier du jeu, d'après l'adresse /jeux/<dossier>/… : permet de recréer la salle si le serveur a redémarré
+  const dossier = decodeURIComponent((location.pathname.split('/')[2]) || '');
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let ws = null, joueurs = [], lien = '', titreJeu = '';
@@ -21,7 +23,7 @@
   /* ---------- connexion ---------- */
   function connecter() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    ws = new WebSocket(`${proto}://${location.host}/ws?salle=${encodeURIComponent(salle)}&role=tele`);
+    ws = new WebSocket(`${proto}://${location.host}/ws?salle=${encodeURIComponent(salle)}&role=tele&jeu=${encodeURIComponent(dossier)}`);
     ws.onmessage = e => {
       let m; try { m = JSON.parse(e.data) } catch (_) { return }
       if (m.t === 'joueurs') {
@@ -35,14 +37,16 @@
       }
     };
     ws.onclose = () => { etat(false); setTimeout(connecter, 1500) };
-    ws.onopen = () => { etat(true); dernieres.clear() };
+    ws.onopen = () => { etat(true); dernieres.clear(); infoSalle() };
   }
   function brut(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)) }
   function envoyer(id, d) { brut({ t: 'envoi', a: id, d }) }
 
-  fetch('/api/salles/' + salle).then(r => r.ok ? r.json() : Promise.reject()).then(s => {
-    lien = s.lien; titreJeu = s.titre; majPanneaux();
-  }).catch(() => { lien = ''; majPanneaux(true) });
+  function infoSalle() {
+    fetch('/api/salles/' + salle).then(r => r.ok ? r.json() : Promise.reject()).then(s => {
+      lien = s.lien; titreJeu = s.titre; majPanneaux();
+    }).catch(() => { if (!lien) majPanneaux(true) });
+  }
 
   /* ---------- styles des éléments ajoutés par la plateforme ---------- */
   const css = document.createElement('style');
@@ -224,7 +228,9 @@
         let k = [el.tagName, el.name || '', el.type === 'radio' ? el.value : '', JSON.stringify({ ...el.dataset }), l].join('|');
         const n = (vus.get(k) || 0) + 1; vus.set(k, n); if (n > 1) k += '#' + n;
         regSuivant.set(k, el);
-        boutons.push({ k, l, on: !!(el.checked || el.classList.contains('on') || el.getAttribute('aria-pressed') === 'true'), off: !!el.disabled });
+        // p : l'action principale de l'écran (le jeu la marque déjà comme bouton plein : solid, primary…)
+        const p = el.matches('.solid, .primary, .btn--primary, .btn-primary, .principal') || undefined;
+        boutons.push({ k, l, on: !!(el.checked || el.classList.contains('on') || el.getAttribute('aria-pressed') === 'true'), off: !!el.disabled, p });
       }
       if (boutons.length) groupes.push({ l: titre, boutons });
     }

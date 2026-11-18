@@ -126,6 +126,19 @@ func fichierJeu(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// ServeContent plutôt que ServeFile : ServeFile redirige …/index.html vers le dossier,
+	// ce qui casse les jeux dont le fichier s'appelle index.html
+	f, err := os.Open(filepath.Join(racine, dossier, filepath.FromSlash(fichier)))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil || st.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
 	w.Header().Set("Cache-Control", "no-store")
-	http.ServeFile(w, r, filepath.Join(racine, dossier, filepath.FromSlash(fichier)))
+	http.ServeContent(w, r, st.Name(), st.ModTime(), f)
 }
