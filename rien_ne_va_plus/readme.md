@@ -11,7 +11,7 @@ Escape game coopératif pour **2 joueurs sur un seul écran**, à jouer dans le 
 
 Monte-Carlo, 31 décembre 1930. Le casino Belvédère expose ce soir le saphir de Mandalay, avant de le rendre à sa propriétaire à minuit.
 
-Vous êtes les Lynx, deux cambrioleurs. Votre plan est prêt : la porte des coulisses, la clé de la galerie, la combinaison du coffre. Il vous reste 45 minutes avant que le directeur ouvre le coffre.
+Vous êtes les Lynx, deux cambrioleurs, avec un complice au bar. Il vous reste 45 minutes avant que le directeur ouvre le coffre.
 
 La suite, vous la découvrirez en jouant.
 
@@ -26,7 +26,7 @@ Après la porte du personnel, deux pistes avancent en parallèle : l'un peut che
 
 ## Pour ne pas se perdre
 
-- **Le plan**, à droite de l'écran, dit toujours ce qu'il reste à faire. Les étapes en cours sont numérotées en or.
+- Aucune liste d'objectifs : c'est le casino qui guide. Les personnages, les portes fermées et les documents disent où aller ensuite.
 - Tout ce qu'on peut examiner est listé sous chaque décor : pas besoin de chercher au pixel près.
 - Le premier indice de chaque énigme est gratuit. Le deuxième coûte 1 minute, la solution 3 minutes.
 

@@ -8,9 +8,9 @@ Un petit serveur qui tourne sur le PC. Il affiche le catalogue des escape games 
   - déplacer **son propre curseur** sur la télé avec le pavé tactile, pour fouiller les décors ;
   - taper les codes des cadenas avec le clavier du téléphone ;
   - lire les documents découverts sur son propre écran ;
-  - tenir son poste pendant les épreuves à plusieurs (dans *Le Silence de l'Orque*, la remontée).
+  - tenir son poste pendant les épreuves à plusieurs (la remontée du *Silence de l'Orque*, la galerie de *Rien ne va plus*).
 
-Pour l'instant, seul **Le Silence de l'Orque** se joue de cette façon. Les autres jeux s'ouvrent depuis l'accueil, sur un seul écran, comme avant.
+Pour l'instant, **Le Silence de l'Orque** et **Rien ne va plus** se jouent de cette façon. Les autres jeux s'ouvrent depuis l'accueil, sur un seul écran, comme avant.
 
 ## Lancer
 
@@ -31,7 +31,7 @@ Le serveur affiche deux adresses :
 1. Sur le PC branché à la télé, ouvrez `http://localhost:8080` (F11 pour le plein écran).
 2. Cliquez sur **Lancer sur la télé**.
 3. Chaque joueur scanne le QR code. Les téléphones doivent être sur le même Wi-Fi que le PC.
-4. Quand tout le monde est là, cliquez sur **Prendre le quart**, à la souris ou depuis un téléphone.
+4. Quand tout le monde est là, lancez la partie (**Prendre le quart**, **Entrer dans le casino**…), à la souris ou depuis un téléphone.
 
 Pour en faire un exécutable autonome : `go build -o escape-games .` puis `./escape-games`.
 
@@ -114,4 +114,4 @@ Le fichier HTML d'un jeu reste jouable seul, en double-cliquant dessus : le mode
 
 3. Passer `"multi": true` dans `jeu.json`.
 
-*Le Silence de l'Orque* en donne un exemple complet : la fonction `modeTele()`, à la fin de son script.
+*Le Silence de l'Orque* et *Rien ne va plus* en donnent deux exemples complets : la fonction `modeTele()`, à la fin de leur script.

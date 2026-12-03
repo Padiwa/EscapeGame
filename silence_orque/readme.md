@@ -38,3 +38,5 @@ Chaque joueur a un rôle différent : l'un envoie l'air pour garder la bonne vit
 Le jeu peut aussi se lancer depuis la [plateforme](../plateforme/README.md), de 2 à 6 joueurs : le sous-marin s'affiche sur la télé, et chacun agit depuis son téléphone. On y déplace son curseur dans les décors, on tape les codes des cadenas, on lit les documents sur son propre écran.
 
 Pour la remontée, les joueurs sont répartis à tour de rôle entre la barre de plongée et la chasse d'air, dans l'ordre où ils ont rejoint la partie. Chacun maintient son poste sur son téléphone et y voit sa propre jauge.
+
+Dans ce mode, cinq documents n'existent qu'en un seul exemplaire et ne se lisent que sur les téléphones d'un poste : le manuel des signaux, le calepin du commandant et les consignes de chasse pour la barre de plongée, l'aide-mémoire du sonariste et les manomètres pour la chasse d'air. Ils vont par paires à croiser, il faut donc se les lire à voix haute. Sur un seul écran, sans la plateforme, le jeu reste inchangé.

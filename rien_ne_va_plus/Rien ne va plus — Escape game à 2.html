@@ -262,7 +262,7 @@ table.reg td:first-child { white-space: nowrap; font-weight: 700; }
 <div class="layout">
   <main><nav class="tabs" id="tabs" aria-label="Pièces du casino"></nav><section class="room" id="room"></section></main>
   <aside class="side">
-    <div class="card"><h3>Les Lynx</h3><div id="team"></div><p class="tip">Après la porte du personnel, partagez-vous le travail : l’un va au bureau du directeur, l’autre à la caisse.</p></div>
+    <div class="card"><h3>Les Lynx</h3><div id="team"></div><p class="tip">Une fois dans les coulisses, séparez-vous pour aller plus vite.</p></div>
     <div class="card"><h3>Vos poches</h3><div class="inv" id="inv"></div></div>
     <div class="card"><h3><label for="notes">Carnet</label></h3><textarea id="notes" placeholder="Codes, heures, noms…"></textarea></div>
   </aside>
@@ -279,7 +279,7 @@ table.reg td:first-child { white-space: nowrap; font-weight: 700; }
     <div class="frontGrid">
       <div class="story">
         <p>On vous appelle <b>les Lynx</b>. Ce soir, le casino Belvédère expose le <b>saphir de Mandalay</b>, quarante et un carats, avant de le rendre à sa propriétaire, la comtesse Volkova, à minuit.</p>
-        <p>Votre plan est prêt depuis des semaines : Tonio, le barman, vous donnera le code des coulisses ; la caisse garde la clé de la galerie ; le directeur cache la combinaison du coffre dans son bureau.</p>
+        <p>Le coffre est quelque part derrière les coulisses. Tonio, le barman, est dans le coup : il vous attend au bar. Le reste, vous le trouverez sur place.</p>
         <p>À minuit, le directeur ouvrira le coffre. D’ici là, le saphir doit être dans votre poche.</p>
       </div>
       <div class="frontSide">
@@ -328,10 +328,10 @@ function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)
 function tone(f,dur=1,type='sine',vol=.2,when=0){if(S.muted)return;const c=ac();if(!c)return;const t=c.currentTime+when;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05)}
 function burst(dur=.05,vol=.2,freq=3000,when=0){if(S.muted)return;const c=ac();if(!c)return;const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+when)}
-function sfx(k){
-  if(k==='ok')[523,659,784].forEach((f,i)=>tone(f,.45,'triangle',.12,i*.08));
+function sfx(k){if(S.muted)return;
+  if(k==='ok'){const c=ac();if(c)[72,76,79,84].forEach((m,i)=>pno(m,c.currentTime+i*.07,.5,.13,c.destination))}
   else if(k==='bad'){tone(147,.3,'square',.06);tone(139,.35,'square',.05,.07)}
-  else if(k==='win')[392,494,587,784,740,988].forEach((f,i)=>tone(f,.8,'triangle',.12,i*.14));
+  else if(k==='win'){const c=ac();if(c){[67,71,74,79,83,86,91].forEach((m,i)=>pno(m,c.currentTime+i*.09,.6,.12,c.destination));[48,55,64,67,71].forEach(m=>pno(m,c.currentTime+.75,2.5,.08,c.destination))}}
   else if(k==='click')burst(.025,.18,4200);
   else if(k==='tick')burst(.02,.22,5200);
   else if(k==='clac'){burst(.09,.6,900);tone(180,.18,'sine',.12)}
@@ -339,12 +339,45 @@ function sfx(k){
   else if(k==='bille'){for(let i=0;i<9;i++)burst(.015,.14,3600-i*200,i*.06+Math.random()*.02)}
   else if(k==='alarm'){tone(880,.15,'square',.05);tone(660,.2,'square',.05,.16)}}
 function toggleMute(){S.muted=!S.muted;save();$('#mute').textContent=S.muted?'Son coupé':'Son';$('#mute').setAttribute('aria-pressed',S.muted?'true':'false');ambUpdate()}
-/* ambiance : la rumeur du salon et, de temps en temps, une bille qui roule */
+/* ambiance : Jo Ventura au piano du salon, la rumeur des joueurs, et de temps en temps une bille qui roule */
 let AMB=null;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+/* une note de piano : partiels légèrement inharmoniques, attaque nette, aigus qui s'éteignent plus vite */
+function pno(m,when,dur,vol,dest){const c=AC;if(!c)return;const f=mf(m),t=when,ring=Math.max(.9,3.2-(m-48)*.05),end=t+Math.min(ring,dur+.35);
+  [[1,1],[2,.42],[3,.2],[4,.09],[5,.05],[6,.025]].forEach(([n,a])=>{const fn=f*n*Math.sqrt(1+.0004*n*n);if(fn>9000)return;
+    const o=c.createOscillator(),g=c.createGain();o.frequency.value=fn;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.004);
+    g.gain.setTargetAtTime(vol*a*.35,t+.004,ring/(n*3));g.gain.setTargetAtTime(0,t+dur,.09);o.connect(g).connect(dest);o.start(t);o.stop(end+.4)})}
+/* une ballade en ut, en stride : basse sur 1 et 3, accord sur 2 et 4, mélodie balancée */
+const SONG=[
+ {b:[48,43],c:[[64,67,71]],m:[[0,76,1.5],[1.66,79,.34],[2,83,2]]},
+ {b:[45,40],c:[[61,64,67]],m:[[0,81,1.5],[1.66,79,.34],[2,76,2]]},
+ {b:[50,45],c:[[65,69,72]],m:[[0,77,1],[1,76,.66],[1.66,74,.34],[2,72,2]]},
+ {b:[43,50],c:[[65,71,74]],m:[[0,71,1.5],[1.66,74,.34],[2,77,1],[3,74,1]]},
+ {b:[52,47],c:[[62,67,71]],m:[[0,79,1.5],[1.66,76,.34],[2,74,2]]},
+ {b:[45,40],c:[[61,67,69]],m:[[0,73,1],[1,76,1],[2,79,1],[3,81,1]]},
+ {b:[50,43],c:[[65,69,72],[65,71,74]],m:[[0,77,1],[1,74,1],[2,77,.66],[2.66,76,.34],[3,74,1]]},
+ {b:[48,43],c:[[64,69,72]],m:[[0,72,2.5],[2.66,67,.34],[3,71,1]]}];
+const BEAT=60/76;
+function bar(k,t0){const B=SONG[k%SONG.length],v=AMB.pno,h=()=>(Math.random()-.5)*.02,ve=()=>.85+Math.random()*.3;
+  pno(B.b[0],t0+h(),BEAT*.9,.11*ve(),v);pno(B.b[1],t0+2*BEAT+h(),BEAT*.9,.1*ve(),v);
+  const c1=B.c[0],c2=B.c[1]||B.c[0];c1.forEach(m=>pno(m,t0+BEAT+h(),BEAT*.55,.045*ve(),v));c2.forEach(m=>pno(m,t0+3*BEAT+h(),BEAT*.55,.045*ve(),v));
+  B.m.forEach(([o,m,d])=>pno(m,t0+o*BEAT+h(),d*BEAT,.075*ve(),v))}
 function ambStart(){const c=ac();if(!c||AMB)return;const n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;
   for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3}
-  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=700;g.gain.value=0;s.connect(f).connect(g).connect(c.destination);s.start();AMB={g};ambUpdate()}
-function ambUpdate(){if(!AMB||!AC)return;const v=S.muted||!S.start||S.end?0:S.room==='salon'?.16:S.room==='coffres'?.03:.07;AMB.g.gain.setTargetAtTime(v,AC.currentTime,.4)}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=700;g.gain.value=0;s.connect(f).connect(g).connect(c.destination);s.start();
+  /* le piano passe par un filtre (étouffé derrière les murs) et un peu d'écho de salle */
+  const pno=c.createGain(),pf=c.createBiquadFilter(),pg=c.createGain(),dl=c.createDelay(),fb=c.createGain(),wet=c.createGain();
+  pf.type='lowpass';pf.frequency.value=6000;pg.gain.value=0;dl.delayTime.value=.11;fb.gain.value=.28;wet.gain.value=.22;
+  pno.connect(pf).connect(pg).connect(c.destination);pg.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(c.destination);
+  AMB={g,pno,pf,pg,next:0,k:0};ambUpdate()}
+function ambOn(){return S.start&&!S.end&&!S.muted}
+function ambUpdate(){if(!AMB||!AC)return;const on=ambOn(),r=S.room,t=AC.currentTime;
+  AMB.g.gain.setTargetAtTime(!on?0:r==='salon'?.09:r==='coffres'?.02:.04,t,.4);
+  AMB.pg.gain.setTargetAtTime(!on?0:r==='salon'?1:r==='coffres'?.35:.6,t,.4);
+  AMB.pf.frequency.setTargetAtTime(r==='salon'?6000:r==='coffres'?380:850,t,.3)}
+setInterval(()=>{if(!AMB||!AC||AC.state!=='running')return;if(!ambOn()){AMB.next=0;return}
+  const now=AC.currentTime;if(AMB.next<now){AMB.next=now+.1;AMB.k=0}
+  while(AMB.next<now+.8){bar(AMB.k++,AMB.next);AMB.next+=4*BEAT}},200);
 setInterval(()=>{if(S.start&&!S.end&&S.room==='salon'&&Math.random()<.35)sfx('bille')},7000);
 
 /* ---------- utilitaires ---------- */
@@ -398,8 +431,8 @@ const DOCS={
   <tr><td colspan="2" class="center">table fermée de 22h55 à 23h00</td></tr>
   <tr><td>22h53</td><td>17</td></tr><tr><td>22h51</td><td>8</td></tr><tr><td>22h47</td><td>29</td></tr><tr><td>22h44</td><td>11</td></tr><tr><td>22h41</td><td>5</td></tr><tr><td>22h38</td><td>22</td></tr></table></div>`},
  programme:{t:'Programme de la soirée',d:'Une affiche dorée sur un chevalet, près de l’entrée.',h:()=>`<div class="paper typed center"><h3>Grand réveillon du Belvédère</h3>
-  <p>21h00 : ouverture des salons de jeu</p><p>22h00 : présentation du saphir de Mandalay, puis dépôt au coffre</p><p>22h30 : discours de M. Victor Delorme, directeur, dans la salle des fêtes (jusqu’à 22h45)</p>
-  <p>23h00 : orchestre de Jo Ventura</p><p>Minuit : remise du saphir à la comtesse Volkova, puis feu d’artifice sur la terrasse</p>
+  <p>21h00 : ouverture des salons de jeu, Jo Ventura au piano</p><p>22h00 : présentation du saphir de Mandalay, puis dépôt au coffre</p><p>22h30 : discours de M. Victor Delorme, directeur, dans la salle des fêtes (jusqu’à 22h45)</p>
+  <p>Minuit : remise du saphir à la comtesse Volkova, puis feu d’artifice sur la terrasse</p>
   <p><i>Les portes du casino restent closes de 21h00 jusqu’au feu d’artifice.</i></p></div>`},
  journal:{t:'Le Petit Monégasque',d:'Le journal du jour, abandonné sur un guéridon.',h:()=>`<div class="paper typed"><h3>Le Petit Monégasque, mercredi 31 décembre 1930</h3>
   <p><b>Le saphir de Mandalay ce soir au Belvédère.</b> La comtesse Irina Volkova est arrivée hier soir à Monte-Carlo par le Train Bleu, venant de Paris. Sa pierre, un saphir de quarante et un carats taillé en coussin, dont nous avons publié la photographie le 15 décembre, sera présentée au réveillon du casino Belvédère.</p>

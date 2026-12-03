@@ -1035,6 +1035,8 @@ function modeTele(){
   // écran d'accueil : le QR code remplace la saisie des noms
   const r0=document.querySelector('#intro .rules li');
   if(r0)r0.innerHTML='Coopératif, <b>de 2 à 6 joueurs</b> : le sous-marin s’affiche sur la télé, chacun agit depuis son téléphone. Niveau : <b>difficile</b>.';
+  const r1=document.querySelector('#intro .rules li:nth-child(4)');
+  if(r1)r1.innerHTML='Plusieurs pistes en parallèle, des fausses pistes, et des documents en <b>un seul exemplaire</b> : chacun ne se lit que sur les téléphones d’un poste. Il faudra vous les lire.';
   const names=document.querySelector('#intro .names');names.hidden=true;
   const pan=document.createElement('div');names.after(pan);T.panneau(pan,{role:nomRole});
   const tip=document.querySelector('.side .tip');
@@ -1050,13 +1052,28 @@ function modeTele(){
   const titreDe=h=>{const m=/<h2 class="mtitle">([^<]*)<\/h2>/.exec(h);return m?m[1]:''};
   const nom={},parTitre={};
   for(const k of [...Object.keys(D),'pv']){const t=titreDe(capture(k));if(t){nom[k]=t;parTitre[t]=k}}
-  function docsDispo(){const l=Object.keys(D).filter(k=>S.seen[k]);
+
+  // documents en un seul exemplaire : chacun ne se lit que sur les téléphones d'un poste.
+  // Ils vont par paires à croiser (calepin et aide-mémoire pour le sonar, consignes et manomètres pour les vannes),
+  // et le manuel des signaux se lit loin des pavillons, affichés sur la télé : il faut se parler.
+  const PRIVE={manuel:'a',calepin:'a',consignes:'a',aide:'l',mano:'l'};
+  const detenteurs=k=>T.joueurs().filter((_,i)=>postes(i).includes(PRIVE[k]));
+  const aDroit=(k,i)=>!PRIVE[k]||postes(i).includes(PRIVE[k]);
+  const avertis=new Set();
+  const noms=l=>l.length<2?l.map(j=>j.nom).join(''):l.slice(0,-1).map(j=>j.nom).join(', ')+' et '+l[l.length-1].nom;
+  const modal0=modal;
+  modal=(html,o)=>{const k=!CAP&&parTitre[titreDe(html)];
+    if(k&&PRIVE[k]){const dt=detenteurs(k);
+      if(dt.length){html=`<h2 class="mtitle">${nom[k]}</h2><div class="paper typed"><p>Ce document n’existe qu’en un seul exemplaire. Il ne se lit que sur ${dt.length>1?'les téléphones':'le téléphone'} du poste ${POSTE[PRIVE[k]].toLowerCase()} : <b>${esc(noms(dt))}</b>.</p><p style="margin:0">Demandez-${dt.length>1?'leur':'lui'} de vous le lire.</p></div>`;
+        if(!avertis.has(k)){avertis.add(k);dt.forEach(j=>T.envoyer(j.id,{t:'toast',texte:`Nouveau document à vous seul : ${nom[k]}. Il est dans l’onglet Documents.`}))}}}
+    return modal0(html,o)};
+  function docsDispo(i){const l=Object.keys(D).filter(k=>S.seen[k]);
     if(F().fouille)l.push('grille','cle');if(F().cahier)l.push('cahier');if(Object.keys(S.pv||{}).length)l.push('pv');
-    return [...new Set(l)].filter(k=>nom[k]).map(k=>({k,l:nom[k]}))}
+    return [...new Set(l)].filter(k=>nom[k]&&aDroit(k,i)).map(k=>({k,l:nom[k],prive:!!PRIVE[k]}))}
   const docOuvert=()=>$('#overlay').classList.contains('hidden')?null:(parTitre[($('#mbody h2.mtitle')||{}).textContent]||null);
 
   T.surMessage((j,d)=>{
-    if(d.a==='doc'){const k=String(d.k);if(!docsDispo().some(x=>x.k===k)&&docOuvert()!==k)return;
+    if(d.a==='doc'){const k=String(d.k),i=T.joueurs().findIndex(x=>x.id===j.id);if(!aDroit(k,i)||(!docsDispo(i).some(x=>x.k===k)&&docOuvert()!==k))return;
       const h=capture(k);T.envoyer(j.id,{t:'doc',titre:titreDe(h)||nom[k]||'Document',html:h})}
     else if(d.a==='tenir'&&(d.k==='a'||d.k==='l')){const s=tenus[d.k];if(d.on&&rm&&rm.on)s.add(j.id);else s.delete(j.id);held[d.k]=s.size>0}});
   T.surJoueurs(l=>{for(const k of ['a','l'])for(const id of [...tenus[k]])if(!l.some(j=>j.id===id&&j.enLigne)){tenus[k].delete(id);held[k]=tenus[k].size>0}});
@@ -1069,7 +1086,7 @@ function modeTele(){
 
   T.vue((j,i)=>{
     const v={titreJeu:'Le Silence de l’Orque',chrono:$('#timer').textContent,role:S.start?'Remontée : '+nomRole(j,i):'',
-      docs:S.start?docsDispo():[],clavier:false,lecture:null,tenir:null};
+      docs:S.start?docsDispo(i):[],clavier:false,lecture:null,tenir:null};
     if(!(rm&&rm.on)&&(tenus.a.size||tenus.l.size)){tenus.a.clear();tenus.l.clear()}
     const cs=document.querySelector('.cutscene');
     if(cs){v.ctx=T.contexte({titre:cs.getAttribute('aria-label'),lignes:['Regardez la télé.'],groupes:[['Séquence',cs.querySelectorAll('.csSkip')]]});return v}
@@ -1091,7 +1108,7 @@ function modeTele(){
       const groupes=[...mb.querySelectorAll('.q')].map(q=>[txt(q,'h3')||'Votre choix',q.querySelectorAll('input[type=radio]')]);
       groupes.push(['Questions',mb.querySelectorAll('.asks [data-act]')],['Lui montrer une pièce',mb.querySelectorAll('.evid [data-act]')],
         ['Actions',[...mb.querySelectorAll('[data-act]')].filter(e=>!e.closest('.q, .asks, .evid, #wheels'))],['Fenêtre',[$('#modal > .xclose')]]);
-      v.ctx=T.contexte({titre:t,lignes,groupes,etiquette});v.clavier=!!modalKey;v.lecture=docOuvert();return v}
+      v.ctx=T.contexte({titre:t,lignes,groupes,etiquette});v.clavier=!!modalKey;const o=docOuvert();v.lecture=o&&aDroit(o,i)?o:null;return v}
     v.ctx=T.contexte({titre:ROOMS[S.room].n,lignes:['Pour fouiller le décor, déplacez votre curseur sur la télé avec l’onglet Pavé.'],
       groupes:[['Compartiments','#tabs [data-act]'],['Déjà examiné','#room .seenlist [data-act]'],['Équipage présent','#room .crew [data-act]'],
         ['Inventaire','#inv [data-act]'],['À bord','#room .scenebar [data-act], .topActs [data-act]']],etiquette});
